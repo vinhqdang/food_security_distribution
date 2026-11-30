@@ -34,6 +34,8 @@ Grounded in the **Responsiveness View** and **Design Science Research (CIMO logi
 ```text
 food_security_distribution/
 ├── manuscript/
+│   ├── IJPDLM_Manuscript_Preprint.pdf   # Full typeset 16-page journal PDF (with author block)
+│   ├── IJPDLM_Manuscript_Blinded.pdf    # Double-anonymous review 16-page PDF
 │   ├── IJPDLM_Manuscript_Blinded.docx   # ScholarOne double-anonymous review Word file
 │   ├── IJPDLM_Title_Page.docx           # ScholarOne separate author title page
 │   ├── IJPDLM_Manuscript.md             # Full Markdown manuscript source

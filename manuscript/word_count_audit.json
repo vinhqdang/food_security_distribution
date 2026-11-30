@@ -1,0 +1,13 @@
+{
+  "structured_abstract_body_words": 241,
+  "abstract_limit_250_compliant": true,
+  "prose_and_references_words": 6421,
+  "all_text_including_table_cells_words": 6987,
+  "n_figures": 5,
+  "n_tables": 4,
+  "figure_table_word_equivalent_280_each": 2520,
+  "ijpdlm_effective_total_words": 8941,
+  "ijpdlm_strict_upper_bound_incl_cells": 8387,
+  "ijpdlm_limit": 10000,
+  "compliant_under_10000": true
+}

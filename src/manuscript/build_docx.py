@@ -246,14 +246,25 @@ def count_words_in_markdown(md_text: str) -> dict[str, int]:
             continue
 
         clean_ln = re.sub(r"^#+\s*", "", stripped)
+        clean_ln = re.sub(r"\$([^$]+)\$", lambda m: latex_to_readable_unicode(m.group(1)), clean_ln)
+        clean_ln = re.sub(r"[*_`]", "", clean_ln)
         prose_lines.append(clean_ln)
         all_lines_incl_tables.append(clean_ln)
 
-    prose_words = len(re.findall(r"\b[\w\-']+\b", "\n".join(prose_lines)))
-    all_text_words = len(re.findall(r"\b[\w\-']+\b", "\n".join(all_lines_incl_tables)))
+    # Count structured abstract body words (Purpose..Originality/value)
+    abs_match = re.search(r"## Structured Abstract\s+(.*?)\n\*\*Keywords:", md_text, flags=re.S)
+    abs_text = abs_match.group(1) if abs_match else ""
+    abs_text = re.sub(r"\*\*[^*]+\*\*\s*[–\-]?\s*", "", abs_text)
+    abs_text = re.sub(r"\$([^$]+)\$", lambda m: latex_to_readable_unicode(m.group(1)), abs_text)
+    abstract_words = len(abs_text.split())
+
+    prose_words = len("\n".join(prose_lines).split())
+    all_text_words = len("\n".join(all_lines_incl_tables).split())
     fig_table_equiv = 280 * (n_figures + n_tables)
 
     return {
+        "structured_abstract_body_words": abstract_words,
+        "abstract_limit_250_compliant": bool(abstract_words <= 250),
         "prose_and_references_words": prose_words,
         "all_text_including_table_cells_words": all_text_words,
         "n_figures": n_figures,

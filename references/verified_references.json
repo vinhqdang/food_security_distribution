@@ -1,0 +1,1486 @@
+[
+  {
+    "key": "abowd2018census",
+    "authors": [
+      {
+        "family": "Abowd",
+        "given": "John M."
+      }
+    ],
+    "year": 2018,
+    "title": "The U.S. Census Bureau Adopts Differential Privacy",
+    "container": "Proceedings of the 24th ACM SIGKDD International Conference on Knowledge Discovery &amp; Data Mining",
+    "volume": "",
+    "issue": "",
+    "pages": "2867-2867",
+    "doi": "10.1145/3219819.3226070",
+    "harvard_inline": "(Abowd, 2018)",
+    "harvard_ref": "Abowd, J.M. (2018), \"The U.S. Census Bureau Adopts Differential Privacy\", Proceedings of the 24th ACM SIGKDD International Conference on Knowledge Discovery &amp; Data Mining, pp. 2867-2867, doi: 10.1145/3219819.3226070."
+  },
+  {
+    "key": "vanaken2004management",
+    "authors": [
+      {
+        "family": "Aken",
+        "given": "Joan E. van"
+      }
+    ],
+    "year": 2004,
+    "title": "Management Research Based on the Paradigm of the Design Sciences: The Quest for Field‐Tested and Grounded Technological Rules",
+    "container": "Journal of Management Studies",
+    "volume": "41",
+    "issue": "2",
+    "pages": "219-246",
+    "doi": "10.1111/j.1467-6486.2004.00430.x",
+    "harvard_inline": "(Aken, 2004)",
+    "harvard_ref": "Aken, J.E.V. (2004), \"Management Research Based on the Paradigm of the Design Sciences: The Quest for Field‐Tested and Grounded Technological Rules\", Journal of Management Studies, Vol. 41, No. 2, pp. 219-246, doi: 10.1111/j.1467-6486.2004.00430.x."
+  },
+  {
+    "key": "akkerman2010quality",
+    "authors": [
+      {
+        "family": "Akkerman",
+        "given": "Renzo"
+      },
+      {
+        "family": "Farahani",
+        "given": "Poorya"
+      },
+      {
+        "family": "Grunow",
+        "given": "Martin"
+      }
+    ],
+    "year": 2010,
+    "title": "Quality, safety and sustainability in food distribution: a review of quantitative operations management approaches and challenges",
+    "container": "OR Spectrum",
+    "volume": "32",
+    "issue": "4",
+    "pages": "863-904",
+    "doi": "10.1007/s00291-010-0223-2",
+    "harvard_inline": "(Akkerman et al., 2010)",
+    "harvard_ref": "Akkerman, R., Farahani, P. and Grunow, M. (2010), \"Quality, safety and sustainability in food distribution: a review of quantitative operations management approaches and challenges\", OR Spectrum, Vol. 32, No. 4, pp. 863-904, doi: 10.1007/s00291-010-0223-2."
+  },
+  {
+    "key": "allcott2019fooddeserts",
+    "authors": [
+      {
+        "family": "Allcott",
+        "given": "Hunt"
+      },
+      {
+        "family": "Diamond",
+        "given": "Rebecca"
+      },
+      {
+        "family": "Dubé",
+        "given": "Jean-Pierre"
+      },
+      {
+        "family": "Handbury",
+        "given": "Jessie"
+      },
+      {
+        "family": "Rahkovsky",
+        "given": "Ilya"
+      },
+      {
+        "family": "Schnell",
+        "given": "Molly"
+      }
+    ],
+    "year": 2019,
+    "title": "Food Deserts and the Causes of Nutritional Inequality",
+    "container": "The Quarterly Journal of Economics",
+    "volume": "134",
+    "issue": "4",
+    "pages": "1793-1844",
+    "doi": "10.1093/qje/qjz015",
+    "harvard_inline": "(Allcott et al., 2019)",
+    "harvard_ref": "Allcott, H., Diamond, R., Dubé, J.P., Handbury, J., Rahkovsky, I. and Schnell, M. (2019), \"Food Deserts and the Causes of Nutritional Inequality\", The Quarterly Journal of Economics, Vol. 134, No. 4, pp. 1793-1844, doi: 10.1093/qje/qjz015."
+  },
+  {
+    "key": "atkinson1970measurement",
+    "authors": [
+      {
+        "family": "Atkinson",
+        "given": "Anthony B"
+      }
+    ],
+    "year": 1970,
+    "title": "On the measurement of inequality",
+    "container": "Journal of Economic Theory",
+    "volume": "2",
+    "issue": "3",
+    "pages": "244-263",
+    "doi": "10.1016/0022-0531(70)90039-6",
+    "harvard_inline": "(Atkinson, 1970)",
+    "harvard_ref": "Atkinson, A.B. (1970), \"On the measurement of inequality\", Journal of Economic Theory, Vol. 2, No. 3, pp. 244-263, doi: 10.1016/0022-0531(70)90039-6."
+  },
+  {
+    "key": "balcik2010coordination",
+    "authors": [
+      {
+        "family": "Balcik",
+        "given": "Burcu"
+      },
+      {
+        "family": "Beamon",
+        "given": "Benita M."
+      },
+      {
+        "family": "Krejci",
+        "given": "Caroline C."
+      },
+      {
+        "family": "Muramatsu",
+        "given": "Kyle M."
+      },
+      {
+        "family": "Ramirez",
+        "given": "Magaly"
+      }
+    ],
+    "year": 2010,
+    "title": "Coordination in humanitarian relief chains: Practices, challenges and opportunities",
+    "container": "International Journal of Production Economics",
+    "volume": "126",
+    "issue": "1",
+    "pages": "22-34",
+    "doi": "10.1016/j.ijpe.2009.09.008",
+    "harvard_inline": "(Balcik et al., 2010)",
+    "harvard_ref": "Balcik, B., Beamon, B.M., Krejci, C.C., Muramatsu, K.M. and Ramirez, M. (2010), \"Coordination in humanitarian relief chains: Practices, challenges and opportunities\", International Journal of Production Economics, Vol. 126, No. 1, pp. 22-34, doi: 10.1016/j.ijpe.2009.09.008."
+  },
+  {
+    "key": "balcik2014multi",
+    "authors": [
+      {
+        "family": "Balcik",
+        "given": "Burcu"
+      },
+      {
+        "family": "Iravani",
+        "given": "Seyed"
+      },
+      {
+        "family": "Smilowitz",
+        "given": "Karen"
+      }
+    ],
+    "year": 2014,
+    "title": "Multi-vehicle sequential resource allocation for a nonprofit distribution system",
+    "container": "IIE Transactions",
+    "volume": "46",
+    "issue": "12",
+    "pages": "1279-1297",
+    "doi": "10.1080/0740817x.2013.876240",
+    "harvard_inline": "(Balcik et al., 2014)",
+    "harvard_ref": "Balcik, B., Iravani, S. and Smilowitz, K. (2014), \"Multi-vehicle sequential resource allocation for a nonprofit distribution system\", IIE Transactions, Vol. 46, No. 12, pp. 1279-1297, doi: 10.1080/0740817x.2013.876240."
+  },
+  {
+    "key": "barratt2007Antecedents",
+    "authors": [
+      {
+        "family": "Barratt",
+        "given": "Mark"
+      },
+      {
+        "family": "Oke",
+        "given": "Adegoke"
+      }
+    ],
+    "year": 2007,
+    "title": "Antecedents of supply chain visibility in retail supply chains: A resource‐based theory perspective",
+    "container": "Journal of Operations Management",
+    "volume": "25",
+    "issue": "6",
+    "pages": "1217-1233",
+    "doi": "10.1016/j.jom.2007.01.003",
+    "harvard_inline": "(Barratt and Oke, 2007)",
+    "harvard_ref": "Barratt, M. and Oke, A. (2007), \"Antecedents of supply chain visibility in retail supply chains: A resource‐based theory perspective\", Journal of Operations Management, Vol. 25, No. 6, pp. 1217-1233, doi: 10.1016/j.jom.2007.01.003."
+  },
+  {
+    "key": "bertsimas2012price",
+    "authors": [
+      {
+        "family": "Bertsimas",
+        "given": "Dimitris"
+      },
+      {
+        "family": "Farias",
+        "given": "Vivek F."
+      },
+      {
+        "family": "Trichakis",
+        "given": "Nikolaos"
+      }
+    ],
+    "year": 2011,
+    "title": "The Price of Fairness",
+    "container": "Operations Research",
+    "volume": "59",
+    "issue": "1",
+    "pages": "17-31",
+    "doi": "10.1287/opre.1100.0865",
+    "harvard_inline": "(Bertsimas et al., 2011)",
+    "harvard_ref": "Bertsimas, D., Farias, V.F. and Trichakis, N. (2011), \"The Price of Fairness\", Operations Research, Vol. 59, No. 1, pp. 17-31, doi: 10.1287/opre.1100.0865."
+  },
+  {
+    "key": "boyd2011admm",
+    "authors": [
+      {
+        "family": "Boyd",
+        "given": "Stephen"
+      },
+      {
+        "family": "Parikh",
+        "given": "Neal"
+      },
+      {
+        "family": "Chu",
+        "given": "Eric"
+      },
+      {
+        "family": "Peleato",
+        "given": "Borja"
+      },
+      {
+        "family": "Eckstein",
+        "given": "Jonathan"
+      }
+    ],
+    "year": 2011,
+    "title": "Distributed Optimization and Statistical Learning via the Alternating Direction Method of Multipliers",
+    "container": "Foundations and Trends® in Machine Learning",
+    "volume": "3",
+    "issue": "1",
+    "pages": "1-122",
+    "doi": "10.1561/2200000016",
+    "harvard_inline": "(Boyd et al., 2011)",
+    "harvard_ref": "Boyd, S., Parikh, N., Chu, E., Peleato, B. and Eckstein, J. (2011), \"Distributed Optimization and Statistical Learning via the Alternating Direction Method of Multipliers\", Foundations and Trends® in Machine Learning, Vol. 3, No. 1, pp. 1-122, doi: 10.1561/2200000016."
+  },
+  {
+    "key": "chenarides2021foodaccess",
+    "authors": [
+      {
+        "family": "Chenarides",
+        "given": "Lauren"
+      },
+      {
+        "family": "Grebitus",
+        "given": "Carola"
+      },
+      {
+        "family": "Lusk",
+        "given": "Jayson L."
+      },
+      {
+        "family": "Printezis",
+        "given": "Iryna"
+      }
+    ],
+    "year": 2021,
+    "title": "Food consumption behavior during the COVID‐19 pandemic",
+    "container": "Agribusiness",
+    "volume": "37",
+    "issue": "1",
+    "pages": "44-81",
+    "doi": "10.1002/agr.21679",
+    "harvard_inline": "(Chenarides et al., 2021)",
+    "harvard_ref": "Chenarides, L., Grebitus, C., Lusk, J.L. and Printezis, I. (2021), \"Food consumption behavior during the COVID‐19 pandemic\", Agribusiness, Vol. 37, No. 1, pp. 44-81, doi: 10.1002/agr.21679."
+  },
+  {
+    "key": "christopher2004mitigating",
+    "authors": [
+      {
+        "family": "Christopher",
+        "given": "Martin"
+      },
+      {
+        "family": "Lee",
+        "given": "Hau"
+      }
+    ],
+    "year": 2004,
+    "title": "Mitigating supply chain risk through improved confidence",
+    "container": "International Journal of Physical Distribution &amp; Logistics Management",
+    "volume": "34",
+    "issue": "5",
+    "pages": "388-396",
+    "doi": "10.1108/09600030410545436",
+    "harvard_inline": "(Christopher and Lee, 2004)",
+    "harvard_ref": "Christopher, M. and Lee, H. (2004), \"Mitigating supply chain risk through improved confidence\", International Journal of Physical Distribution &amp; Logistics Management, Vol. 34, No. 5, pp. 388-396, doi: 10.1108/09600030410545436."
+  },
+  {
+    "key": "conde2026ai",
+    "authors": [
+      {
+        "family": "Condé",
+        "given": "Lansiné"
+      },
+      {
+        "family": "Voß",
+        "given": "Simon"
+      },
+      {
+        "family": "Küffner",
+        "given": "Christoph"
+      },
+      {
+        "family": "Hartmann",
+        "given": "Evi"
+      }
+    ],
+    "year": 2026,
+    "title": "Back to the future: orchestrating dynamic capabilities for AI-enabled supply chain design",
+    "container": "International Journal of Physical Distribution &amp; Logistics Management",
+    "volume": "",
+    "issue": "",
+    "pages": "1-41",
+    "doi": "10.1108/ijpdlm-01-2026-0022",
+    "harvard_inline": "(Condé et al., 2026)",
+    "harvard_ref": "Condé, L., Voß, S., Küffner, C. and Hartmann, E. (2026), \"Back to the future: orchestrating dynamic capabilities for AI-enabled supply chain design\", International Journal of Physical Distribution &amp; Logistics Management, pp. 1-41, doi: 10.1108/ijpdlm-01-2026-0022."
+  },
+  {
+    "key": "davis2014scheduling",
+    "authors": [
+      {
+        "family": "Davis",
+        "given": "Lauren B."
+      },
+      {
+        "family": "Sengul",
+        "given": "Irem"
+      },
+      {
+        "family": "Ivy",
+        "given": "Julie S."
+      },
+      {
+        "family": "Brock",
+        "given": "Luther G."
+      },
+      {
+        "family": "Miles",
+        "given": "Lastella"
+      }
+    ],
+    "year": 2014,
+    "title": "Scheduling food bank collections and deliveries to ensure food safety and improve access",
+    "container": "Socio-Economic Planning Sciences",
+    "volume": "48",
+    "issue": "3",
+    "pages": "175-188",
+    "doi": "10.1016/j.seps.2014.04.001",
+    "harvard_inline": "(Davis et al., 2014)",
+    "harvard_ref": "Davis, L.B., Sengul, I., Ivy, J.S., Brock, L.G. and Miles, L. (2014), \"Scheduling food bank collections and deliveries to ensure food safety and improve access\", Socio-Economic Planning Sciences, Vol. 48, No. 3, pp. 175-188, doi: 10.1016/j.seps.2014.04.001."
+  },
+  {
+    "key": "delage2010moment",
+    "authors": [
+      {
+        "family": "Delage",
+        "given": "Erick"
+      },
+      {
+        "family": "Ye",
+        "given": "Yinyu"
+      }
+    ],
+    "year": 2010,
+    "title": "Distributionally Robust Optimization Under Moment Uncertainty with Application to Data-Driven Problems",
+    "container": "Operations Research",
+    "volume": "58",
+    "issue": "3",
+    "pages": "595-612",
+    "doi": "10.1287/opre.1090.0741",
+    "harvard_inline": "(Delage and Ye, 2010)",
+    "harvard_ref": "Delage, E. and Ye, Y. (2010), \"Distributionally Robust Optimization Under Moment Uncertainty with Application to Data-Driven Problems\", Operations Research, Vol. 58, No. 3, pp. 595-612, doi: 10.1287/opre.1090.0741."
+  },
+  {
+    "key": "denyer2008cimo",
+    "authors": [
+      {
+        "family": "Denyer",
+        "given": "David"
+      },
+      {
+        "family": "Tranfield",
+        "given": "David"
+      },
+      {
+        "family": "van Aken",
+        "given": "Joan Ernst"
+      }
+    ],
+    "year": 2008,
+    "title": "Developing Design Propositions through Research Synthesis",
+    "container": "Organization Studies",
+    "volume": "29",
+    "issue": "3",
+    "pages": "393-413",
+    "doi": "10.1177/0170840607088020",
+    "harvard_inline": "(Denyer et al., 2008)",
+    "harvard_ref": "Denyer, D., Tranfield, D. and van Aken, J.E. (2008), \"Developing Design Propositions through Research Synthesis\", Organization Studies, Vol. 29, No. 3, pp. 393-413, doi: 10.1177/0170840607088020."
+  },
+  {
+    "key": "dwork2014algorithmic",
+    "authors": [
+      {
+        "family": "Dwork",
+        "given": "Cynthia"
+      },
+      {
+        "family": "Roth",
+        "given": "Aaron"
+      }
+    ],
+    "year": 2014,
+    "title": "The Algorithmic Foundations of Differential Privacy",
+    "container": "Foundations and Trends® in Theoretical Computer Science",
+    "volume": "9",
+    "issue": "3-4",
+    "pages": "211-487",
+    "doi": "10.1561/0400000042",
+    "harvard_inline": "(Dwork and Roth, 2014)",
+    "harvard_ref": "Dwork, C. and Roth, A. (2014), \"The Algorithmic Foundations of Differential Privacy\", Foundations and Trends® in Theoretical Computer Science, Vol. 9, No. 3-4, pp. 211-487, doi: 10.1561/0400000042."
+  },
+  {
+    "key": "grover2026food",
+    "authors": [
+      {
+        "family": "Grover",
+        "given": "Abhay K."
+      },
+      {
+        "family": "Herron",
+        "given": "Charles Brock"
+      },
+      {
+        "family": "Fleitman",
+        "given": "Dimitri"
+      },
+      {
+        "family": "Goldsby",
+        "given": "Thomas J."
+      }
+    ],
+    "year": 2026,
+    "title": "Food insecurity as a source of supply chain risk? An alternate perspective on a vicious cycle",
+    "container": "International Journal of Physical Distribution &amp; Logistics Management",
+    "volume": "56",
+    "issue": "11",
+    "pages": "529-547",
+    "doi": "10.1108/ijpdlm-06-2026-0347",
+    "harvard_inline": "(Grover et al., 2026)",
+    "harvard_ref": "Grover, A.K., Herron, C.B., Fleitman, D. and Goldsby, T.J. (2026), \"Food insecurity as a source of supply chain risk? An alternate perspective on a vicious cycle\", International Journal of Physical Distribution &amp; Logistics Management, Vol. 56, No. 11, pp. 529-547, doi: 10.1108/ijpdlm-06-2026-0347."
+  },
+  {
+    "key": "gupta2024dsr",
+    "authors": [
+      {
+        "family": "Gupta",
+        "given": "Mahesh"
+      },
+      {
+        "family": "Lowalekar",
+        "given": "Harshal"
+      },
+      {
+        "family": "Chaudhari",
+        "given": "Chandrashekhar V."
+      },
+      {
+        "family": "Groop",
+        "given": "Johan"
+      }
+    ],
+    "year": 2024,
+    "title": "A design science approach to manage spare parts distribution: combining design logic and Goldratt’s thinking processes",
+    "container": "International Journal of Physical Distribution &amp; Logistics Management",
+    "volume": "54",
+    "issue": "7/8",
+    "pages": "775-801",
+    "doi": "10.1108/ijpdlm-08-2023-0288",
+    "harvard_inline": "(Gupta et al., 2024)",
+    "harvard_ref": "Gupta, M., Lowalekar, H., Chaudhari, C.V. and Groop, J. (2024), \"A design science approach to manage spare parts distribution: combining design logic and Goldratt’s thinking processes\", International Journal of Physical Distribution &amp; Logistics Management, Vol. 54, No. 7/8, pp. 775-801, doi: 10.1108/ijpdlm-08-2023-0288."
+  },
+  {
+    "key": "hevner2004design",
+    "authors": [
+      {
+        "family": "Hevner",
+        "given": "Alan R."
+      },
+      {
+        "family": "March",
+        "given": "Salvatore T."
+      },
+      {
+        "family": "Park",
+        "given": "Jinsoo"
+      },
+      {
+        "family": "Ram",
+        "given": "Sudha"
+      }
+    ],
+    "year": 2004,
+    "title": "Design Science in Information Systems Research",
+    "container": "MIS Quarterly",
+    "volume": "28",
+    "issue": "1",
+    "pages": "75-106",
+    "doi": "10.2307/25148625",
+    "harvard_inline": "(Hevner et al., 2004)",
+    "harvard_ref": "Hevner, A.R., March, S.T., Park, J. and Ram, S. (2004), \"Design Science in Information Systems Research\", MIS Quarterly, Vol. 28, No. 1, pp. 75-106, doi: 10.2307/25148625."
+  },
+  {
+    "key": "hohenstein2015resilience",
+    "authors": [
+      {
+        "family": "Hohenstein",
+        "given": "Nils-Ole"
+      },
+      {
+        "family": "Feisel",
+        "given": "Edda"
+      },
+      {
+        "family": "Hartmann",
+        "given": "Evi"
+      },
+      {
+        "family": "Giunipero",
+        "given": "Larry"
+      }
+    ],
+    "year": 2015,
+    "title": "Research on the phenomenon of supply chain resilience",
+    "container": "International Journal of Physical Distribution &amp; Logistics Management",
+    "volume": "45",
+    "issue": "1/2",
+    "pages": "90-117",
+    "doi": "10.1108/ijpdlm-05-2013-0128",
+    "harvard_inline": "(Hohenstein et al., 2015)",
+    "harvard_ref": "Hohenstein, N.O., Feisel, E., Hartmann, E. and Giunipero, L. (2015), \"Research on the phenomenon of supply chain resilience\", International Journal of Physical Distribution &amp; Logistics Management, Vol. 45, No. 1/2, pp. 90-117, doi: 10.1108/ijpdlm-05-2013-0128."
+  },
+  {
+    "key": "holmstrom2009bridging",
+    "authors": [
+      {
+        "family": "Holmström",
+        "given": "Jan"
+      },
+      {
+        "family": "Ketokivi",
+        "given": "Mikko"
+      },
+      {
+        "family": "Hameri",
+        "given": "Ari‐Pekka"
+      }
+    ],
+    "year": 2009,
+    "title": "Bridging Practice and Theory: A Design Science Approach",
+    "container": "Decision Sciences",
+    "volume": "40",
+    "issue": "1",
+    "pages": "65-87",
+    "doi": "10.1111/j.1540-5915.2008.00221.x",
+    "harvard_inline": "(Holmström et al., 2009)",
+    "harvard_ref": "Holmström, J., Ketokivi, M. and Hameri, A. (2009), \"Bridging Practice and Theory: A Design Science Approach\", Decision Sciences, Vol. 40, No. 1, pp. 65-87, doi: 10.1111/j.1540-5915.2008.00221.x."
+  },
+  {
+    "key": "ivanov2020viability",
+    "authors": [
+      {
+        "family": "Ivanov",
+        "given": "Dmitry"
+      },
+      {
+        "family": "Dolgui",
+        "given": "Alexandre"
+      }
+    ],
+    "year": 2020,
+    "title": "Viability of intertwined supply networks: extending the supply chain resilience angles towards survivability. A position paper motivated by COVID-19 outbreak",
+    "container": "International Journal of Production Research",
+    "volume": "58",
+    "issue": "10",
+    "pages": "2904-2915",
+    "doi": "10.1080/00207543.2020.1750727",
+    "harvard_inline": "(Ivanov and Dolgui, 2020)",
+    "harvard_ref": "Ivanov, D. and Dolgui, A. (2020), \"Viability of intertwined supply networks: extending the supply chain resilience angles towards survivability. A position paper motivated by COVID-19 outbreak\", International Journal of Production Research, Vol. 58, No. 10, pp. 2904-2915, doi: 10.1080/00207543.2020.1750727."
+  },
+  {
+    "key": "kalaiarasan2022visibility",
+    "authors": [
+      {
+        "family": "Kalaiarasan",
+        "given": "Ravi"
+      },
+      {
+        "family": "Agrawal",
+        "given": "Tarun Kumar"
+      },
+      {
+        "family": "Olhager",
+        "given": "Jan"
+      },
+      {
+        "family": "Wiktorsson",
+        "given": "Magnus"
+      },
+      {
+        "family": "Hauge",
+        "given": "Jannicke Baalsrud"
+      }
+    ],
+    "year": 2023,
+    "title": "Supply chain visibility for improving inbound logistics: a design science approach",
+    "container": "International Journal of Production Research",
+    "volume": "61",
+    "issue": "15",
+    "pages": "5228-5243",
+    "doi": "10.1080/00207543.2022.2099321",
+    "harvard_inline": "(Kalaiarasan et al., 2023)",
+    "harvard_ref": "Kalaiarasan, R., Agrawal, T.K., Olhager, J., Wiktorsson, M. and Hauge, J.B. (2023), \"Supply chain visibility for improving inbound logistics: a design science approach\", International Journal of Production Research, Vol. 61, No. 15, pp. 5228-5243, doi: 10.1080/00207543.2022.2099321."
+  },
+  {
+    "key": "kembro2014information",
+    "authors": [
+      {
+        "family": "Kembro",
+        "given": "Joakim"
+      },
+      {
+        "family": "Näslund",
+        "given": "Dag"
+      }
+    ],
+    "year": 2014,
+    "title": "Information sharing in supply chains, myth or reality? A critical analysis of empirical literature",
+    "container": "International Journal of Physical Distribution &amp; Logistics Management",
+    "volume": "44",
+    "issue": "3",
+    "pages": "179-200",
+    "doi": "10.1108/ijpdlm-09-2012-0287",
+    "harvard_inline": "(Kembro and Näslund, 2014)",
+    "harvard_ref": "Kembro, J. and Näslund, D. (2014), \"Information sharing in supply chains, myth or reality? A critical analysis of empirical literature\", International Journal of Physical Distribution &amp; Logistics Management, Vol. 44, No. 3, pp. 179-200, doi: 10.1108/ijpdlm-09-2012-0287."
+  },
+  {
+    "key": "kovacs2009identifying",
+    "authors": [
+      {
+        "family": "Kovács",
+        "given": "Gyöngyi"
+      },
+      {
+        "family": "Spens",
+        "given": "Karen"
+      }
+    ],
+    "year": 2009,
+    "title": "Identifying challenges in humanitarian logistics",
+    "container": "International Journal of Physical Distribution &amp; Logistics Management",
+    "volume": "39",
+    "issue": "6",
+    "pages": "506-528",
+    "doi": "10.1108/09600030910985848",
+    "harvard_inline": "(Kovács and Spens, 2009)",
+    "harvard_ref": "Kovács, G. and Spens, K. (2009), \"Identifying challenges in humanitarian logistics\", International Journal of Physical Distribution &amp; Logistics Management, Vol. 39, No. 6, pp. 506-528, doi: 10.1108/09600030910985848."
+  },
+  {
+    "key": "kovacs2007humanitarian",
+    "authors": [
+      {
+        "family": "Kovács",
+        "given": "Gyöngyi"
+      },
+      {
+        "family": "Spens",
+        "given": "Karen M."
+      }
+    ],
+    "year": 2007,
+    "title": "Humanitarian logistics in disaster relief operations",
+    "container": "International Journal of Physical Distribution &amp; Logistics Management",
+    "volume": "37",
+    "issue": "2",
+    "pages": "99-114",
+    "doi": "10.1108/09600030710734820",
+    "harvard_inline": "(Kovács and Spens, 2007)",
+    "harvard_ref": "Kovács, G. and Spens, K.M. (2007), \"Humanitarian logistics in disaster relief operations\", International Journal of Physical Distribution &amp; Logistics Management, Vol. 37, No. 2, pp. 99-114, doi: 10.1108/09600030710734820."
+  },
+  {
+    "key": "lee2004tripleA",
+    "authors": [
+      {
+        "family": "Lee",
+        "given": "H. L."
+      }
+    ],
+    "year": 2004,
+    "title": "The triple-A supply chain",
+    "container": "Harvard Business Review",
+    "volume": "82",
+    "issue": "10",
+    "pages": "102–112",
+    "doi": "",
+    "url": "",
+    "harvard_inline": "(Lee, 2004)",
+    "harvard_ref": "Lee, H.L. (2004), \"The triple-A supply chain\", Harvard Business Review, Vol. 82, No. 10, pp. 102–112."
+  },
+  {
+    "key": "lee1997bullwhip",
+    "authors": [
+      {
+        "family": "Lee",
+        "given": "Hau L."
+      },
+      {
+        "family": "Padmanabhan",
+        "given": "V."
+      },
+      {
+        "family": "Whang",
+        "given": "Seungjin"
+      }
+    ],
+    "year": 1997,
+    "title": "Information Distortion in a Supply Chain: The Bullwhip Effect",
+    "container": "Management Science",
+    "volume": "43",
+    "issue": "4",
+    "pages": "546-558",
+    "doi": "10.1287/mnsc.43.4.546",
+    "harvard_inline": "(Lee et al., 1997)",
+    "harvard_ref": "Lee, H.L., Padmanabhan, V. and Whang, S. (1997), \"Information Distortion in a Supply Chain: The Bullwhip Effect\", Management Science, Vol. 43, No. 4, pp. 546-558, doi: 10.1287/mnsc.43.4.546."
+  },
+  {
+    "key": "lien2014sequential",
+    "authors": [
+      {
+        "family": "Lien",
+        "given": "Robert W."
+      },
+      {
+        "family": "Iravani",
+        "given": "Seyed M. R."
+      },
+      {
+        "family": "Smilowitz",
+        "given": "Karen R."
+      }
+    ],
+    "year": 2014,
+    "title": "Sequential Resource Allocation for Nonprofit Operations",
+    "container": "Operations Research",
+    "volume": "62",
+    "issue": "2",
+    "pages": "301-317",
+    "doi": "10.1287/opre.2013.1244",
+    "harvard_inline": "(Lien et al., 2014)",
+    "harvard_ref": "Lien, R.W., Iravani, S.M.R. and Smilowitz, K.R. (2014), \"Sequential Resource Allocation for Nonprofit Operations\", Operations Research, Vol. 62, No. 2, pp. 301-317, doi: 10.1287/opre.2013.1244."
+  },
+  {
+    "key": "lotspeich2025distances",
+    "authors": [
+      {
+        "family": "Lotspeich",
+        "given": "Sarah C."
+      },
+      {
+        "family": "Mullan",
+        "given": "Ashley E."
+      },
+      {
+        "family": "McGowan",
+        "given": "Lucy D'Agostino"
+      },
+      {
+        "family": "Hepler",
+        "given": "Staci A."
+      }
+    ],
+    "year": 2025,
+    "title": "Combining Straight‐Line and Map‐Based Distances to Investigate the Connection Between Proximity to Healthy Foods and Disease",
+    "container": "Statistics in Medicine",
+    "volume": "44",
+    "issue": "7",
+    "pages": "",
+    "doi": "10.1002/sim.70054",
+    "harvard_inline": "(Lotspeich et al., 2025)",
+    "harvard_ref": "Lotspeich, S.C., Mullan, A.E., McGowan, L.D. and Hepler, S.A. (2025), \"Combining Straight‐Line and Map‐Based Distances to Investigate the Connection Between Proximity to Healthy Foods and Disease\", Statistics in Medicine, Vol. 44, No. 7, doi: 10.1002/sim.70054."
+  },
+  {
+    "key": "marzolf2026beef",
+    "authors": [
+      {
+        "family": "Marzolf",
+        "given": "Micah J."
+      },
+      {
+        "family": "Miller",
+        "given": "Jason W."
+      },
+      {
+        "family": "Peinkofer",
+        "given": "Simone T."
+      }
+    ],
+    "year": 2026,
+    "title": "Where's the beef? Consumer stockpiling of fresh meat during and following a disruption",
+    "container": "International Journal of Physical Distribution &amp; Logistics Management",
+    "volume": "56",
+    "issue": "11",
+    "pages": "417-434",
+    "doi": "10.1108/ijpdlm-05-2025-0261",
+    "harvard_inline": "(Marzolf et al., 2026)",
+    "harvard_ref": "Marzolf, M.J., Miller, J.W. and Peinkofer, S.T. (2026), \"Where's the beef? Consumer stockpiling of fresh meat during and following a disruption\", International Journal of Physical Distribution &amp; Logistics Management, Vol. 56, No. 11, pp. 417-434, doi: 10.1108/ijpdlm-05-2025-0261."
+  },
+  {
+    "key": "mironov2017renyi",
+    "authors": [
+      {
+        "family": "Mironov",
+        "given": "Ilya"
+      }
+    ],
+    "year": 2017,
+    "title": "Rényi Differential Privacy",
+    "container": "2017 IEEE 30th Computer Security Foundations Symposium (CSF)",
+    "volume": "",
+    "issue": "",
+    "pages": "263-275",
+    "doi": "10.1109/csf.2017.11",
+    "harvard_inline": "(Mironov, 2017)",
+    "harvard_ref": "Mironov, I. (2017), \"Rényi Differential Privacy\", 2017 IEEE 30th Computer Security Foundations Symposium (CSF), pp. 263-275, doi: 10.1109/csf.2017.11."
+  },
+  {
+    "key": "esfahani2018wasserstein",
+    "authors": [
+      {
+        "family": "Mohajerin Esfahani",
+        "given": "Peyman"
+      },
+      {
+        "family": "Kuhn",
+        "given": "Daniel"
+      }
+    ],
+    "year": 2018,
+    "title": "Data-driven distributionally robust optimization using the Wasserstein metric: performance guarantees and tractable reformulations",
+    "container": "Mathematical Programming",
+    "volume": "171",
+    "issue": "1-2",
+    "pages": "115-166",
+    "doi": "10.1007/s10107-017-1172-1",
+    "harvard_inline": "(Mohajerin Esfahani and Kuhn, 2018)",
+    "harvard_ref": "Mohajerin Esfahani, P. and Kuhn, D. (2018), \"Data-driven distributionally robust optimization using the Wasserstein metric: performance guarantees and tractable reformulations\", Mathematical Programming, Vol. 171, No. 1-2, pp. 115-166, doi: 10.1007/s10107-017-1172-1."
+  },
+  {
+    "key": "orgut2016capacity",
+    "authors": [
+      {
+        "family": "Orgut",
+        "given": "Irem Sengul"
+      },
+      {
+        "family": "Ivy",
+        "given": "Julie"
+      },
+      {
+        "family": "Uzsoy",
+        "given": "Reha"
+      },
+      {
+        "family": "Wilson",
+        "given": "James R."
+      }
+    ],
+    "year": 2016,
+    "title": "Modeling for the equitable and effective distribution of donated food under capacity constraints",
+    "container": "IIE Transactions",
+    "volume": "48",
+    "issue": "3",
+    "pages": "252-266",
+    "doi": "10.1080/0740817x.2015.1063792",
+    "harvard_inline": "(Orgut et al., 2016)",
+    "harvard_ref": "Orgut, I.S., Ivy, J., Uzsoy, R. and Wilson, J.R. (2016), \"Modeling for the equitable and effective distribution of donated food under capacity constraints\", IIE Transactions, Vol. 48, No. 3, pp. 252-266, doi: 10.1080/0740817x.2015.1063792."
+  },
+  {
+    "key": "peffers2007dsrm",
+    "authors": [
+      {
+        "family": "Peffers",
+        "given": "Ken"
+      },
+      {
+        "family": "Tuunanen",
+        "given": "Tuure"
+      },
+      {
+        "family": "Rothenberger",
+        "given": "Marcus A."
+      },
+      {
+        "family": "Chatterjee",
+        "given": "Samir"
+      }
+    ],
+    "year": 2007,
+    "title": "A Design Science Research Methodology for Information Systems Research",
+    "container": "Journal of Management Information Systems",
+    "volume": "24",
+    "issue": "3",
+    "pages": "45-77",
+    "doi": "10.2753/mis0742-1222240302",
+    "harvard_inline": "(Peffers et al., 2007)",
+    "harvard_ref": "Peffers, K., Tuunanen, T., Rothenberger, M.A. and Chatterjee, S. (2007), \"A Design Science Research Methodology for Information Systems Research\", Journal of Management Information Systems, Vol. 24, No. 3, pp. 45-77, doi: 10.2753/mis0742-1222240302."
+  },
+  {
+    "key": "pettit2013ensuring",
+    "authors": [
+      {
+        "family": "Pettit",
+        "given": "Timothy J."
+      },
+      {
+        "family": "Croxton",
+        "given": "Keely L."
+      },
+      {
+        "family": "Fiksel",
+        "given": "Joseph"
+      }
+    ],
+    "year": 2013,
+    "title": "Ensuring Supply Chain Resilience: Development and Implementation of an Assessment Tool",
+    "container": "Journal of Business Logistics",
+    "volume": "34",
+    "issue": "1",
+    "pages": "46-76",
+    "doi": "10.1111/jbl.12009",
+    "harvard_inline": "(Pettit et al., 2013)",
+    "harvard_ref": "Pettit, T.J., Croxton, K.L. and Fiksel, J. (2013), \"Ensuring Supply Chain Resilience: Development and Implementation of an Assessment Tool\", Journal of Business Logistics, Vol. 34, No. 1, pp. 46-76, doi: 10.1111/jbl.12009."
+  },
+  {
+    "key": "pujol2020fairdecision",
+    "authors": [
+      {
+        "family": "Pujol",
+        "given": "David"
+      },
+      {
+        "family": "McKenna",
+        "given": "Ryan"
+      },
+      {
+        "family": "Kuppam",
+        "given": "Satya"
+      },
+      {
+        "family": "Hay",
+        "given": "Michael"
+      },
+      {
+        "family": "Machanavajjhala",
+        "given": "Ashwin"
+      },
+      {
+        "family": "Miklau",
+        "given": "Gerome"
+      }
+    ],
+    "year": 2020,
+    "title": "Fair decision making using privacy-protected data",
+    "container": "Proceedings of the 2020 Conference on Fairness, Accountability, and Transparency",
+    "volume": "",
+    "issue": "",
+    "pages": "189-199",
+    "doi": "10.1145/3351095.3372872",
+    "harvard_inline": "(Pujol et al., 2020)",
+    "harvard_ref": "Pujol, D., McKenna, R., Kuppam, S., Hay, M., Machanavajjhala, A. and Miklau, G. (2020), \"Fair decision making using privacy-protected data\", Proceedings of the 2020 Conference on Fairness, Accountability, and Transparency, pp. 189-199, doi: 10.1145/3351095.3372872."
+  },
+  {
+    "key": "russo2026stewardship",
+    "authors": [
+      {
+        "family": "Rao",
+        "given": "Shashank"
+      },
+      {
+        "family": "Russo",
+        "given": "Ivan"
+      }
+    ],
+    "year": 2026,
+    "title": "Editorial: On the stewardship of IJPDLM in 2026 – from Polestars to practice",
+    "container": "International Journal of Physical Distribution &amp; Logistics Management",
+    "volume": "56",
+    "issue": "1",
+    "pages": "1-8",
+    "doi": "10.1108/ijpdlm-02-2026-562",
+    "harvard_inline": "(Rao and Russo, 2026)",
+    "harvard_ref": "Rao, S. and Russo, I. (2026), \"Editorial: On the stewardship of IJPDLM in 2026 – from Polestars to practice\", International Journal of Physical Distribution &amp; Logistics Management, Vol. 56, No. 1, pp. 1-8, doi: 10.1108/ijpdlm-02-2026-562."
+  },
+  {
+    "key": "rea2021unequal",
+    "authors": [
+      {
+        "family": "Rea",
+        "given": "David"
+      },
+      {
+        "family": "Froehle",
+        "given": "Craig"
+      },
+      {
+        "family": "Masterson",
+        "given": "Suzanne"
+      },
+      {
+        "family": "Stettler",
+        "given": "Brian"
+      },
+      {
+        "family": "Fermann",
+        "given": "Gregory"
+      },
+      {
+        "family": "Pancioli",
+        "given": "Arthur"
+      }
+    ],
+    "year": 2021,
+    "title": "Unequal but Fair: Incorporating Distributive Justice in Operational Allocation Models",
+    "container": "Production and Operations Management",
+    "volume": "30",
+    "issue": "7",
+    "pages": "2304-2320",
+    "doi": "10.1111/poms.13369",
+    "harvard_inline": "(Rea et al., 2021)",
+    "harvard_ref": "Rea, D., Froehle, C., Masterson, S., Stettler, B., Fermann, G. and Pancioli, A. (2021), \"Unequal but Fair: Incorporating Distributive Justice in Operational Allocation Models\", Production and Operations Management, Vol. 30, No. 7, pp. 2304-2320, doi: 10.1111/poms.13369."
+  },
+  {
+    "key": "rhone2022low",
+    "authors": [
+      {
+        "family": "Rhone",
+        "given": "A."
+      },
+      {
+        "family": "Williams",
+        "given": "R."
+      },
+      {
+        "family": "Dicken",
+        "given": "C."
+      }
+    ],
+    "year": 2022,
+    "title": "Low-income and low-foodstore-access Census tracts, 2015–19",
+    "container": "Economic Information Bulletin No. EIB-236, U.S. Department of Agriculture, Economic Research Service",
+    "volume": "",
+    "issue": "EIB-236",
+    "pages": "1-33",
+    "doi": "",
+    "url": "https://www.ers.usda.gov/publications/pub-details?pubid=104157",
+    "harvard_inline": "(Rhone et al., 2022)",
+    "harvard_ref": "Rhone, A., Williams, R. and Dicken, C. (2022), Low-Income and Low-Foodstore-Access Census Tracts, 2015–19, Economic Information Bulletin No. EIB-236, U.S. Department of Agriculture, Economic Research Service, Washington, DC."
+  },
+  {
+    "key": "richey2022responsiveness",
+    "authors": [
+      {
+        "family": "Richey",
+        "given": "Robert Glenn"
+      },
+      {
+        "family": "Roath",
+        "given": "Anthony S."
+      },
+      {
+        "family": "Adams",
+        "given": "Frank G."
+      },
+      {
+        "family": "Wieland",
+        "given": "Andreas"
+      }
+    ],
+    "year": 2022,
+    "title": "A Responsiveness View of logistics and supply chain management",
+    "container": "Journal of Business Logistics",
+    "volume": "43",
+    "issue": "1",
+    "pages": "62-91",
+    "doi": "10.1111/jbl.12290",
+    "harvard_inline": "(Richey et al., 2022)",
+    "harvard_ref": "Richey, R.G., Roath, A.S., Adams, F.G. and Wieland, A. (2022), \"A Responsiveness View of logistics and supply chain management\", Journal of Business Logistics, Vol. 43, No. 1, pp. 62-91, doi: 10.1111/jbl.12290."
+  },
+  {
+    "key": "rockafellar2000cvar",
+    "authors": [
+      {
+        "family": "Rockafellar",
+        "given": "R. Tyrrell"
+      },
+      {
+        "family": "Uryasev",
+        "given": "Stanislav"
+      }
+    ],
+    "year": 2000,
+    "title": "Optimization of conditional value-at-risk",
+    "container": "The Journal of Risk",
+    "volume": "2",
+    "issue": "3",
+    "pages": "21-41",
+    "doi": "10.21314/jor.2000.038",
+    "harvard_inline": "(Rockafellar and Uryasev, 2000)",
+    "harvard_ref": "Rockafellar, R.T. and Uryasev, S. (2000), \"Optimization of conditional value-at-risk\", The Journal of Risk, Vol. 2, No. 3, pp. 21-41, doi: 10.21314/jor.2000.038."
+  },
+  {
+    "key": "russo2025polestars",
+    "authors": [
+      {
+        "family": "Russo",
+        "given": "Ivan"
+      },
+      {
+        "family": "Rao",
+        "given": "Shashank"
+      }
+    ],
+    "year": 2025,
+    "title": "Editorial: Our polestars: articulating the vision and future of IJPDLM",
+    "container": "International Journal of Physical Distribution &amp; Logistics Management",
+    "volume": "55",
+    "issue": "2",
+    "pages": "121-129",
+    "doi": "10.1108/ijpdlm-03-2025-558",
+    "harvard_inline": "(Russo and Rao, 2025)",
+    "harvard_ref": "Russo, I. and Rao, S. (2025), \"Editorial: Our polestars: articulating the vision and future of IJPDLM\", International Journal of Physical Distribution &amp; Logistics Management, Vol. 55, No. 2, pp. 121-129, doi: 10.1108/ijpdlm-03-2025-558."
+  },
+  {
+    "key": "orgut2023perishable",
+    "authors": [
+      {
+        "family": "Sengul Orgut",
+        "given": "Irem"
+      },
+      {
+        "family": "Lodree",
+        "given": "Emmett J."
+      }
+    ],
+    "year": 2023,
+    "title": "Equitable distribution of perishable items in a food bank supply chain",
+    "container": "Production and Operations Management",
+    "volume": "32",
+    "issue": "10",
+    "pages": "3002-3021",
+    "doi": "10.1111/poms.14019",
+    "harvard_inline": "(Sengul Orgut and Lodree, 2023)",
+    "harvard_ref": "Sengul Orgut, I. and Lodree, E.J. (2023), \"Equitable distribution of perishable items in a food bank supply chain\", Production and Operations Management, Vol. 32, No. 10, pp. 3002-3021, doi: 10.1111/poms.14019."
+  },
+  {
+    "key": "hasnain2021achievement",
+    "authors": [
+      {
+        "family": "Sengul Orgut",
+        "given": "Irem"
+      },
+      {
+        "family": "Brock III",
+        "given": "Luther G."
+      },
+      {
+        "family": "Davis",
+        "given": "Lauren Berrings"
+      },
+      {
+        "family": "Ivy",
+        "given": "Julie Simmons"
+      },
+      {
+        "family": "Jiang",
+        "given": "Steven"
+      },
+      {
+        "family": "Morgan",
+        "given": "Shona D."
+      },
+      {
+        "family": "Uzsoy",
+        "given": "Reha"
+      },
+      {
+        "family": "Hale",
+        "given": "Charlie"
+      },
+      {
+        "family": "Middleton",
+        "given": "Earline"
+      }
+    ],
+    "year": 2016,
+    "title": "Achieving Equity, Effectiveness, and Efficiency in Food Bank Operations: Strategies for Feeding America with Implications for Global Hunger Relief",
+    "container": "International Series in Operations Research &amp; Management Science",
+    "volume": "",
+    "issue": "",
+    "pages": "229-256",
+    "doi": "10.1007/978-3-319-24418-1_11",
+    "harvard_inline": "(Sengul Orgut et al., 2016)",
+    "harvard_ref": "Sengul Orgut, I., Brock III, L.G., Davis, L.B., Ivy, J.S., Jiang, S., Morgan, S.D., Uzsoy, R., Hale, C. and Middleton, E. (2016), \"Achieving Equity, Effectiveness, and Efficiency in Food Bank Operations: Strategies for Feeding America with Implications for Global Hunger Relief\", International Series in Operations Research &amp; Management Science, pp. 229-256, doi: 10.1007/978-3-319-24418-1_11."
+  },
+  {
+    "key": "orgut2017stochastic",
+    "authors": [
+      {
+        "family": "Sengul Orgut",
+        "given": "Irem"
+      },
+      {
+        "family": "Ivy",
+        "given": "Julie"
+      },
+      {
+        "family": "Uzsoy",
+        "given": "Reha"
+      }
+    ],
+    "year": 2017,
+    "title": "Modeling for the equitable and effective distribution of food donations under stochastic receiving capacities",
+    "container": "IISE Transactions",
+    "volume": "49",
+    "issue": "6",
+    "pages": "567-578",
+    "doi": "10.1080/24725854.2017.1300358",
+    "harvard_inline": "(Sengul Orgut et al., 2017)",
+    "harvard_ref": "Sengul Orgut, I., Ivy, J. and Uzsoy, R. (2017), \"Modeling for the equitable and effective distribution of food donations under stochastic receiving capacities\", IISE Transactions, Vol. 49, No. 6, pp. 567-578, doi: 10.1080/24725854.2017.1300358."
+  },
+  {
+    "key": "orgut2018robust",
+    "authors": [
+      {
+        "family": "Sengul Orgut",
+        "given": "Irem"
+      },
+      {
+        "family": "Ivy",
+        "given": "Julie S."
+      },
+      {
+        "family": "Uzsoy",
+        "given": "Reha"
+      },
+      {
+        "family": "Hale",
+        "given": "Charlie"
+      }
+    ],
+    "year": 2018,
+    "title": "Robust optimization approaches for the equitable and effective distribution of donated food",
+    "container": "European Journal of Operational Research",
+    "volume": "269",
+    "issue": "2",
+    "pages": "516-531",
+    "doi": "10.1016/j.ejor.2018.02.017",
+    "harvard_inline": "(Sengul Orgut et al., 2018)",
+    "harvard_ref": "Sengul Orgut, I., Ivy, J.S., Uzsoy, R. and Hale, C. (2018), \"Robust optimization approaches for the equitable and effective distribution of donated food\", European Journal of Operational Research, Vol. 269, No. 2, pp. 516-531, doi: 10.1016/j.ejor.2018.02.017."
+  },
+  {
+    "key": "somapa2018visibility",
+    "authors": [
+      {
+        "family": "Somapa",
+        "given": "Sirirat"
+      },
+      {
+        "family": "Cools",
+        "given": "Martine"
+      },
+      {
+        "family": "Dullaert",
+        "given": "Wout"
+      }
+    ],
+    "year": 2018,
+    "title": "Characterizing supply chain visibility – a literature review",
+    "container": "The International Journal of Logistics Management",
+    "volume": "29",
+    "issue": "1",
+    "pages": "308-339",
+    "doi": "10.1108/ijlm-06-2016-0150",
+    "harvard_inline": "(Somapa et al., 2018)",
+    "harvard_ref": "Somapa, S., Cools, M. and Dullaert, W. (2018), \"Characterizing supply chain visibility – a literature review\", The International Journal of Logistics Management, Vol. 29, No. 1, pp. 308-339, doi: 10.1108/ijlm-06-2016-0150."
+  },
+  {
+    "key": "fioretto2022fairness",
+    "authors": [
+      {
+        "family": "Tran",
+        "given": "Cuong"
+      },
+      {
+        "family": "Fioretto",
+        "given": "Ferdinando"
+      },
+      {
+        "family": "Van Hentenryck",
+        "given": "Pascal"
+      },
+      {
+        "family": "Yao",
+        "given": "Zhiyan"
+      }
+    ],
+    "year": 2021,
+    "title": "Decision Making with Differential Privacy under a Fairness Lens",
+    "container": "Proceedings of the Thirtieth International Joint Conference on Artificial Intelligence",
+    "volume": "",
+    "issue": "",
+    "pages": "560-566",
+    "doi": "10.24963/ijcai.2021/78",
+    "harvard_inline": "(Tran et al., 2021)",
+    "harvard_ref": "Tran, C., Fioretto, F., Van Hentenryck, P. and Yao, Z. (2021), \"Decision Making with Differential Privacy under a Fairness Lens\", Proceedings of the Thirtieth International Joint Conference on Artificial Intelligence, pp. 560-566, doi: 10.24963/ijcai.2021/78."
+  },
+  {
+    "key": "usda_sram2026",
+    "authors": [
+      {
+        "family": "U.S. Department of Agriculture, Economic Research Service",
+        "given": ""
+      }
+    ],
+    "year": 2026,
+    "title": "Food Access Research Atlas: SNAP-authorized Retailer Access Map (SRAM) Data and Technical Documentation",
+    "container": "U.S. Department of Agriculture, Economic Research Service, Washington, DC",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "doi": "",
+    "url": "https://www.ers.usda.gov/data-products/food-access-research-atlas",
+    "harvard_inline": "(USDA ERS, 2026)",
+    "harvard_ref": "U.S. Department of Agriculture, Economic Research Service (USDA ERS) (2026), Food Access Research Atlas: SNAP-authorized Retailer Access Map (SRAM) Data and Technical Documentation, U.S. Department of Agriculture, Washington, DC, available at: https://www.ers.usda.gov/data-products/food-access-research-atlas (accessed 29 November 2026)."
+  },
+  {
+    "key": "usda_fna2026",
+    "authors": [
+      {
+        "family": "U.S. Department of Agriculture, Food and Nutrition Administration",
+        "given": ""
+      }
+    ],
+    "year": 2026,
+    "title": "Historical SNAP Retailer Locator Data (2005–2025), Store Tracking and Redemption System (STARS)",
+    "container": "U.S. Department of Agriculture, Food and Nutrition Administration, Alexandria, VA",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "doi": "",
+    "url": "https://www.fna.usda.gov/snap/retailer-locator/data",
+    "harvard_inline": "(USDA FNA, 2026)",
+    "harvard_ref": "U.S. Department of Agriculture, Food and Nutrition Administration (USDA FNA) (2026), Historical SNAP Retailer Locator Data (2005–2025), Store Tracking and Redemption System (STARS), U.S. Department of Agriculture, Alexandria, VA, available at: https://www.fna.usda.gov/snap/retailer-locator/data (accessed 29 November 2026)."
+  },
+  {
+    "key": "vanaken2016conducting",
+    "authors": [
+      {
+        "family": "van Aken",
+        "given": "Joan"
+      },
+      {
+        "family": "Chandrasekaran",
+        "given": "Aravind"
+      },
+      {
+        "family": "Halman",
+        "given": "Joop"
+      }
+    ],
+    "year": 2016,
+    "title": "Conducting and publishing design science research",
+    "container": "Journal of Operations Management",
+    "volume": "47-48",
+    "issue": "1",
+    "pages": "1-8",
+    "doi": "10.1016/j.jom.2016.06.004",
+    "harvard_inline": "(van Aken et al., 2016)",
+    "harvard_ref": "van Aken, J., Chandrasekaran, A. and Halman, J. (2016), \"Conducting and publishing design science research\", Journal of Operations Management, Vol. 47-48, No. 1, pp. 1-8, doi: 10.1016/j.jom.2016.06.004."
+  },
+  {
+    "key": "wieland2021dancing",
+    "authors": [
+      {
+        "family": "Wieland",
+        "given": "Andreas"
+      }
+    ],
+    "year": 2021,
+    "title": "Dancing the Supply Chain: Toward Transformative Supply Chain Management",
+    "container": "Journal of Supply Chain Management",
+    "volume": "57",
+    "issue": "1",
+    "pages": "58-73",
+    "doi": "10.1111/jscm.12248",
+    "harvard_inline": "(Wieland, 2021)",
+    "harvard_ref": "Wieland, A. (2021), \"Dancing the Supply Chain: Toward Transformative Supply Chain Management\", Journal of Supply Chain Management, Vol. 57, No. 1, pp. 58-73, doi: 10.1111/jscm.12248."
+  },
+  {
+    "key": "wieland2021perspectives",
+    "authors": [
+      {
+        "family": "Wieland",
+        "given": "Andreas"
+      },
+      {
+        "family": "Durach",
+        "given": "Christian F."
+      }
+    ],
+    "year": 2021,
+    "title": "Two perspectives on supply chain resilience",
+    "container": "Journal of Business Logistics",
+    "volume": "42",
+    "issue": "3",
+    "pages": "315-322",
+    "doi": "10.1111/jbl.12271",
+    "harvard_inline": "(Wieland and Durach, 2021)",
+    "harvard_ref": "Wieland, A. and Durach, C.F. (2021), \"Two perspectives on supply chain resilience\", Journal of Business Logistics, Vol. 42, No. 3, pp. 315-322, doi: 10.1111/jbl.12271."
+  },
+  {
+    "key": "williams2013visibility",
+    "authors": [
+      {
+        "family": "Williams",
+        "given": "Brent D."
+      },
+      {
+        "family": "Roh",
+        "given": "Joseph"
+      },
+      {
+        "family": "Tokar",
+        "given": "Travis"
+      },
+      {
+        "family": "Swink",
+        "given": "Morgan"
+      }
+    ],
+    "year": 2013,
+    "title": "Leveraging supply chain visibility for responsiveness: The moderating role of internal integration",
+    "container": "Journal of Operations Management",
+    "volume": "31",
+    "issue": "7-8",
+    "pages": "543-554",
+    "doi": "10.1016/j.jom.2013.09.003",
+    "harvard_inline": "(Williams et al., 2013)",
+    "harvard_ref": "Williams, B.D., Roh, J., Tokar, T. and Swink, M. (2013), \"Leveraging supply chain visibility for responsiveness: The moderating role of internal integration\", Journal of Operations Management, Vol. 31, No. 7-8, pp. 543-554, doi: 10.1016/j.jom.2013.09.003."
+  }
+]

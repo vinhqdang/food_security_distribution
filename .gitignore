@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Raw external datasets (reproducibly fetched via src/data/download_data.py)
+data/raw/
+

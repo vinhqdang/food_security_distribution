@@ -96,7 +96,7 @@ Our nationwide audit across all **84,119 US 2020 Census tracts** (331.45 million
 
 ### 4.1 Ecosystem State Space and `DP1`: Vector Rényi-DP with Empirical-Bayes Precision Shrinkage
 
-Consider a regional food-security ecosystem operating over weekly dispatch cycles $t \in \{1, \dots, T\}$. Upstream commercial retail donors $s \in \mathcal{S}$ (active full-line supermarkets, superstores, and large grocers) and public commodity streams (e.g., USDA TEFAP) supply regional cross-docking hubs $h \in \mathcal{H}$, which dispatch commodity classes $k \in \mathcal{K} = \{P \text{ (perishable)}, S \text{ (shelf-stable)}\}$ across populated census tracts $i \in \mathcal{N} = \{1, \dots, N\}$. Each link $(h, i)$ incurs road-adjusted distance $d_{hi} = \tau_i d_{hi}^{\text{hav}}$, where $\tau_i \ge 1$ is tract $i$'s empirical road-to-Euclidean tortuosity factor derived from its `DD_SRAM` versus `SD_SRAM` access gap. Let $x_{h,i,k} \ge 0$ denote cases of commodity $k$ dispatched from hub $h$ to tract $i$, with total tract receipt $q_{i,k} = \sum_{h \in \mathcal{H}} x_{h,i,k}$.
+Consider a regional food-security ecosystem operating over weekly dispatch cycles $t \in \{1, \dots, T\}$. Upstream commercial retail donors $s \in \mathcal{S}$ (active full-line supermarkets, superstores, and large grocers) and public commodity streams (e.g., USDA TEFAP) supply regional cross-docking hubs $h \in \mathcal{H}$, which dispatch commodity classes $k \in \mathcal{K} = \{P, S\}$ (perishable $P$ and shelf-stable $S$) across populated census tracts $i \in \mathcal{N} = \{1, \dots, N\}$. Each link $(h, i)$ incurs road-adjusted distance $d_{hi} = \tau_i d_{hi}^{\text{hav}}$, where $\tau_i \ge 1$ is tract $i$'s empirical road-to-Euclidean tortuosity factor derived from its `DD_SRAM` versus `SD_SRAM` access gap. Let $x_{h,i,k} \ge 0$ denote cases of commodity $k$ dispatched from hub $h$ to tract $i$, with total tract receipt $q_{i,k} = \sum_{h \in \mathcal{H}} x_{h,i,k}$.
 
 Before dispatch in cycle $t$, local community channels observe pre-dispatch demand signal $\mathbf{D}_{i,t}^{\text{sig}} = (D_{i,P,t}^{\text{sig}}, D_{i,S,t}^{\text{sig}})$ across $m$ sub-weekly updates, while realized end-of-week demand $D_{i,k,t} = D_{i,k,t}^{\text{sig}} + \xi_{i,k,t}^{\text{intra}}$ incorporates post-dispatch intra-week shock $\xi_{i,k,t}^{\text{intra}}$. Rather than splitting the cycle privacy budget $\varepsilon$ sequentially across $2m$ scalar Laplace queries—which inflates noise scale linearly in query count—`DP1` applies **joint vector Rényi Differential Privacy (RDP)** (Mironov, 2017) with $L_2$ sensitivity $\Delta_{D} = \sqrt{\Delta_P^2 + \Delta_S^2}$, releasing cycle average $\tilde{Y}_{i,k,t} = D_{i,k,t}^{\text{sig}} + \eta_{i,k,t}$ where $\eta_{i,k,t} \sim \mathcal{N}(0, \sigma_{\text{RDP}}^2(\varepsilon, \delta) / m)$ and:
 
@@ -184,13 +184,13 @@ Four empirical findings emerge:
 3. **Equity in Road-Network Food Deserts and Small Tracts:** `PPERM-DRO` attains an **83.51% road-desert fill rate**, outperforming `No_Share_Siloed` (78.54%), `Naive_DP_Equity_LP` (76.98%), exposed `Full_Vis_Utilitarian_LP` (75.44%; 59.09% vs. 82.51% in Baltimore City), and deterministic `Full_Vis_Equity_LP` (82.80%, $p = 0.0024$). In Q1 small tracts, `PPERM-DRO` lifts fill rates by **+12.91 percentage points** over `Naive_DP_Equity_LP` (82.08% vs. 69.17%), within 1.22 percentage points of `Oracle_Equity_DRO` (83.30%).
 4. **Verification of Individual CIMO Propositions (`Figure 4b`):** Moving from `Naive_DP_DRO` (\$196,565) to `EB_DP_NoDeconv_DRO` (\$168,652) isolates `DP1` (-14.2% cost). Adding `DP2` variance deconvolution (`Deconvolved_Utilitarian_DRO`) cuts cost by another **-14.9% to \$143,528** ($p = 2.4 \times 10^{-32}$). Adding `DP3` (`PPERM-DRO`) reduces weighted tail deprivation by **-21.71%** (0.656 to 0.513) and Atkinson inequality by **-72.47%** (0.0503 to 0.0139) at negligible social cost change (+0.06%, $p = 0.24$).
 
-![Figure 4. Multi-region evaluation and CIMO ablation at ε = 0.5: (a) road-network food desert fill rates across four US regional archetypes; (b) stepwise CIMO proposition ablation across 192 paired ecosystem-weeks. Source(s): Authors' own work.](figures/fig4_regional_ablation_and_equity.png)
+![Figure 4. Multi-region evaluation and CIMO ablation at $\varepsilon = 0.5$: (a) road-network food desert fill rates across four US regional archetypes; (b) stepwise CIMO proposition ablation across 192 paired ecosystem-weeks. Source(s): Authors' own work.](figures/fig4_regional_ablation_and_equity.png)
 
 ### 5.3 The Privacy–Utility–Equity Frontier and Critical Breakdown Threshold
 
 Sweeping $\varepsilon \in \{0.15, 0.25, 0.50, 1.0, 2.0, 5.0\}$ (**Figure 3**) reveals a critical operational crossover. `Naive_DP_Equity_LP` incurs higher social cost than `No_Share_Siloed` (\$155,858) across all $\varepsilon \le 0.50$ (\$205,982 at $\varepsilon = 0.25$; \$257,049 and 27.0% perishable waste at $\varepsilon = 0.15$), while `Naive_DP_DRO` underperforms Siloed even at $\varepsilon = 1.0$. Conversely, `PPERM-DRO` **beats `No_Share_Siloed` down to $\varepsilon = 0.25$** (\$149,801; Q1 fill rate 82.24% vs. 80.19%) and closes **75.6% of the Siloed-to-Oracle cost gap at $\varepsilon = 1.0$** (\$127,380 vs. \$118,163).
 
-![Figure 3. Privacy–utility–equity frontier across ε ∈ [0.15, 5.0]: (a) mean weekly ecosystem social cost; (b) perishable food spoilage rate; (c) Q1 smallest-population tract fill rate. Source(s): Authors' own work.](figures/fig3_privacy_utility_equity_frontier.png)
+![Figure 3. Privacy–utility–equity frontier across $\varepsilon \in [0.15, 5.0]$: (a) mean weekly ecosystem social cost; (b) perishable food spoilage rate; (c) Q1 smallest-population tract fill rate. Source(s): Authors' own work.](figures/fig3_privacy_utility_equity_frontier.png)
 
 ### 5.4 Compound Disruption Stress Tests, Price of Fairness, and State-Wide Scalability
 
@@ -237,7 +237,9 @@ This study involves no human participants, animal subjects, or primary personall
 
 Digital supply chain ecosystems hold immense promise for alleviating food insecurity, yet converting digital visibility into coordinated physical distribution without turning visibility into stakeholder vulnerability remains a defining challenge. Combining a nationwide empirical audit of 84,119 US Census tracts and 703,441 longitudinal SNAP retailers with CIMO-grounded Design Science Research, this paper developed and validated `PPERM-DRO`. By uniting vector Rényi differential privacy, Empirical-Bayes spatial shrinkage, spectral cryptographic variance deconvolution, and road-impedance tail-equity governance, `PPERM-DRO` enables food-security ecosystems to protect sensitive commercial and household records while delivering responsive, low-waste, and spatially just nourishment to the communities that need it most.
 
----## References
+---
+
+## References
 
 Abowd, J.M. (2018), "The U.S. Census Bureau adopts differential privacy", *Proceedings of the 24th ACM SIGKDD International Conference on Knowledge Discovery & Data Mining*, pp. 2867–2867, doi: 10.1145/3219819.3226070.
 

@@ -1,15 +1,15 @@
 {
-  "structured_abstract_body_only_words": 194,
-  "structured_abstract_total_incl_headings_keywords_type_words": 232,
-  "structured_abstract_strict_hyphen_split_tokens": 249,
+  "structured_abstract_body_only_words": 196,
+  "structured_abstract_total_incl_headings_keywords_type_words": 234,
+  "structured_abstract_strict_hyphen_split_tokens": 248,
   "abstract_limit_250_compliant": true,
-  "prose_and_references_words": 6436,
-  "all_text_including_table_cells_words": 7070,
+  "prose_and_references_words": 6749,
+  "all_text_including_table_cells_words": 7383,
   "n_figures": 5,
   "n_tables": 4,
   "figure_table_word_equivalent_280_each": 2520,
-  "ijpdlm_effective_total_words": 8956,
-  "ijpdlm_strict_upper_bound_incl_cells": 8470,
+  "ijpdlm_effective_total_words": 9269,
+  "ijpdlm_strict_upper_bound_incl_cells": 8783,
   "ijpdlm_limit": 10000,
   "compliant_under_10000": true
 }

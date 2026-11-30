@@ -223,7 +223,7 @@ def main() -> None:
 
     # 8. Format all reference lines strictly per Emerald Harvard style
     ref_lines = [format_reference_line(r) for r in refs.splitlines()]
-    full_out = body + "## References" + "\n".join(ref_lines) + "\n"
+    full_out = body.rstrip() + "\n\n## References" + "\n".join(ref_lines) + "\n"
     MD_PATH.write_text(full_out, encoding="utf-8")
     print("[OK] Normalized manuscript/IJPDLM_Manuscript.md to strict Emerald Author Guidelines.")
 

@@ -1,32 +1,25 @@
 #!/usr/bin/env python3
 """
 Build the complete Emerald IJPDLM ScholarOne submission package (.docx + 300-DPI .jpeg/.tif)
-strictly conforming to the official Emerald Publishing Author Guidelines (June 2026) and
-IJPDLM submission rules:
+with 100% NATIVE Microsoft Word Office MathML (`<m:oMath>` / `<m:oMathPara>`) equations,
+strictly conforming to the official Emerald Publishing Author Guidelines (June 2026):
 
 1. `manuscript/IJPDLM_Manuscript_Blinded.docx`
-   - Double-anonymous main manuscript (sterile `.docx` metadata: author="", last_modified_by="")
-   - Structured Abstract <= 250 words TOTAL (including sub-headings, Keywords, and Paper type)
+   - Double-anonymous main manuscript (sterile `.docx` metadata)
+   - Every inline `$...$` and display `$$...$$` equation compiled into genuine Microsoft
+     Word Equation Editor OMML (`<m:oMath>` / `<m:oMathPara>`) objects — zero raw `_`, `^`,
+     or unrendered LaTeX macros!
+   - Structured Abstract <= 250 words TOTAL (including sub-headings, Keywords, Paper type)
    - First-level headings in Bold; second-level sub-headings in Medium Italics (not bold)
    - Clear `[Insert Table I near here]` and `[Insert Figure 1 near here]` position markers
-   - Strict Emerald Harvard references (`Vol. X No. Y`, italicized `*et al.*`, sentence-case titles)
 2. `manuscript/IJPDLM_Tables.docx`
-   - Separate Tables file (`Table I`–`Table IV` in Roman numerals) with matching position labels,
-     titles, footnotes, and mandatory `Source(s): Authors' own work.` attribution.
+   - Separate Tables file (`Table I`–`Table IV` in Roman numerals) with native OMML math
+     inside cells and headers, footnotes, and `Source(s): Authors' own work.`
 3. `manuscript/IJPDLM_Figures.docx` + `manuscript/submission_figures/Figure_1..5.{jpeg,tif}`
-   - Separate Figures Word document + high-resolution 300-DPI `.jpeg` and `.tif` image files
-     (Emerald-accepted formats: `.ai, .eps, .jpeg, .bmp, .tif`) with captions & `Source(s)`.
 4. `manuscript/IJPDLM_Title_Page.docx`
-   - Separate ScholarOne Title Page with author contact details and word-count breakdown.
 5. `manuscript/IJPDLM_Acknowledgements_and_Declarations.docx`
-   - Separate ScholarOne Acknowledgements, Funding, Research Ethics, Data/Code Availability,
-     Editorial/AI Policy compliance, and Author Biography (<= 100 words) file.
-6. `manuscript/IJPDLM_Supplementary_Appendix_S1.docx`
-   - Anonymized Supplementary Appendix S1 containing complete mathematical proofs of
-     Proposition 1, Theorem 1, and Proposition 2 (zero author/GitHub identifiers).
+6. `manuscript/IJPDLM_Supplementary_Appendix_S1.docx` (with native OMML math throughout)
 7. `manuscript/word_count_audit.json`
-   - Automated verification of both the <= 250-word Structured Abstract rule and the
-     <= 10,000-word IJPDLM total word budget (including 280 words per figure/table).
 """
 
 from __future__ import annotations
@@ -34,13 +27,16 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from copy import deepcopy
+import subprocess
+import tempfile
 from PIL import Image
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
-from docx.shared import Inches, Pt, RGBColor
+from docx.shared import Inches, Pt
 
 MANUSCRIPT_MD = Path("manuscript/IJPDLM_Manuscript.md")
 PROOFS_MD = Path("docs/mathematical_proofs.md")
@@ -54,10 +50,10 @@ SUB_FIG_DIR = Path("manuscript/submission_figures")
 AUDIT_JSON = Path("manuscript/word_count_audit.json")
 
 ROMAN = ["I", "II", "III", "IV", "V", "VI"]
+_OMML_CACHE: dict[tuple[str, bool], object] = {}
 
 
 def sterilize_docx_metadata(doc: Document, title: str = "") -> None:
-    """Strip all author/user metadata from double-anonymous peer-review .docx files."""
     cp = doc.core_properties
     cp.author = ""
     cp.last_modified_by = ""
@@ -101,140 +97,201 @@ def shade_cell(cell, hex_color: str) -> None:
     cell._tc.get_or_add_tcPr().append(shading)
 
 
-def latex_to_readable_unicode(expr: str) -> str:
-    """Convert inline/display LaTeX math tokens to clean scholarly Unicode for Word."""
-    s = expr.strip()
-    # Strip sizing macros FIRST so \left never partially matches \le!
-    for mod in [r"\left", r"\right", r"\bigl", r"\bigr", r"\Bigl", r"\Bigr", r"\!"]:
-        s = s.replace(mod, "")
+def warm_pandoc_omml_cache(md_texts: list[str]) -> None:
+    """
+    Batch-compile every unique inline `$...$` and display `$$...$$` LaTeX formula
+    across all input Markdown documents via a single `pandoc` invocation into genuine
+    Microsoft Office MathML (`<m:oMath>` / `<m:oMathPara>`) XML nodes.
+    """
+    unique_exprs: list[tuple[str, bool]] = []
+    seen: set[tuple[str, bool]] = set()
 
-    replacements = [
-        (r"\\varepsilon", "ε"),
-        (r"\\epsilon", "ϵ"),
-        (r"\\delta", "δ"),
-        (r"\\sigma", "σ"),
-        (r"\\Sigma", "Σ"),
-        (r"\\mu", "μ"),
-        (r"\\theta", "θ"),
-        (r"\\lambda", "λ"),
-        (r"\\gamma", "γ"),
-        (r"\\alpha", "α"),
-        (r"\\beta", "β"),
-        (r"\\tau", "τ"),
-        (r"\\zeta", "ζ"),
-        (r"\\xi", "ξ"),
-        (r"\\psi", "ψ"),
-        (r"\\nu", "ν"),
-        (r"\\pi", "π"),
-        (r"\\rho", "ρ"),
-        (r"\\kappa", "κ"),
-        (r"\\Omega", "Ω"),
-        (r"\\Delta", "Δ"),
-        (r"\\eta", "η"),
-        (r"\\geq", "≥"),
-        (r"\\leq", "≤"),
-        (r"\\ge(?=[^A-Za-z]|$)", "≥"),
-        (r"\\le(?=[^A-Za-z]|$)", "≤"),
-        (r"\\neq", "≠"),
-        (r"\\approx", "≈"),
-        (r"\\propto", "∝"),
-        (r"\\times", "×"),
-        (r"\\cdot", "·"),
-        (r"\\pm(?=[^A-Za-z]|$)", "±"),
-        (r"\\infty", "∞"),
-        (r"\\in(?=[^A-Za-z]|$)", "∈"),
-        (r"\\forall", "∀"),
-        (r"\\sum", "∑"),
-        (r"\\min", "min"),
-        (r"\\max", "max"),
-        (r"\\sup", "sup"),
-        (r"\\ln", "ln"),
-        (r"\\log", "log"),
-        (r"\\exp", "exp"),
-        (r"\\gg", "≫"),
-        (r"\\ll", "≪"),
-        (r"\\to(?=[^A-Za-z]|$)", "→"),
-        (r"\\rightarrow", "→"),
-        (r"\\leftrightarrow", "↔"),
-        (r"\\implies", "⇒"),
-        (r"\\sim", "∼"),
-        (r"\\top", "⊤"),
-        (r"\\square", "□"),
-        (r"\\\|", "‖"),
-        (r"\\mathbb\{E\}", "E"),
-        (r"\\mathbb\{Q\}", "Q"),
-        (r"\\mathbb\{P\}", "P"),
-        (r"\\mathbb\{R\}", "R"),
-        (r"\\mathcal\{N\}", "N"),
-        (r"\\mathcal\{H\}", "H"),
-        (r"\\mathcal\{S\}", "S"),
-        (r"\\mathcal\{K\}", "K"),
-        (r"\\mathcal\{P\}", "P"),
-        (r"\\mathcal\{M\}", "M"),
-        (r"\\operatorname\{Var\}", "Var"),
-        (r"\\operatorname\{CVaR\}", "CVaR"),
-        (r"\\underbrace\{([^{}]*)\}_\{\\text\{([^}]*)\}\}", r"[\1 (\2)]"),
-        (r"\\text\{([^}]*)\}", r"\1"),
-        (r"\\mathrm\{([^}]*)\}", r"\1"),
-        (r"\\mathbf\{([^}]*)\}", r"\1"),
-        (r"\\boldsymbol\{([^}]*)\}", r"\1"),
-        (r"\\hat\{([^}]*)\}", r"\1̂"),
-        (r"\\tilde\{([^}]*)\}", r"\1̃"),
-        (r"\\bar\{([^}]*)\}", r"\1̄"),
-        (r"\\underline\{([^}]*)\}", r"\1_"),
-        (r"\\sqrt\{([^}]*)\}", r"√(\1)"),
-        (r"\\begin\{bmatrix\}(.*?)\\end\{bmatrix\}", r"[\1]"),
-        (r"\\\\", ", "),
-        (r"\\middle\|", "|"),
-        (r"\\,", " "),
-        (r"\\;", " "),
-        (r"\\quad", "   "),
-        (r"\\qquad", "     "),
-        (r"\\tag\{([^}]*)\}", r"   (\1)"),
-        (r"\\\$", "$"),
-    ]
-    for pat, rep in replacements:
-        s = re.sub(pat, rep, s)
-    for _ in range(3):
-        s = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"(\1)/(\2)", s)
-    s = s.replace(r"\{", "{").replace(r"\}", "}")
-    s = re.sub(r"(?<!\\)[{}]", "", s)
-    return s
+    for raw in md_texts:
+        masked = raw.replace("\\$", "DOLLAR")
+        for d in re.findall(r"\$\$(.*?)\$\$", masked, flags=re.S):
+            key = (" ".join(d.strip().splitlines()).strip(), True)
+            if key not in seen:
+                seen.add(key)
+                unique_exprs.append(key)
+        no_disp = re.sub(r"\$\$(.*?)\$\$", "", masked, flags=re.S)
+        for inl in re.findall(r"\$([^$\n]+)\$", no_disp):
+            key = (inl.strip(), False)
+            if key not in seen:
+                seen.add(key)
+                unique_exprs.append(key)
+
+    if not unique_exprs:
+        return
+
+    chunks = []
+    tags: dict[int, str | None] = {}
+    for idx, (expr, is_disp) in enumerate(unique_exprs):
+        tag_m = re.search(r"\\tag\{([^}]*)\}", expr)
+        tags[idx] = tag_m.group(1).strip() if tag_m else None
+        clean_expr = re.sub(r"\\tag\{[^}]*\}", "", expr).strip()
+        if is_disp:
+            chunks.append(f"@@EQMARK_{idx}@@\n\n$${clean_expr}$$")
+        else:
+            chunks.append(f"@@EQMARK_{idx}@@ ${clean_expr}$")
+
+    batch_md = "\n\n".join(chunks) + "\n"
+    with tempfile.TemporaryDirectory() as tmpd:
+        in_md = Path(tmpd) / "batch.md"
+        out_docx = Path(tmpd) / "batch.docx"
+        in_md.write_text(batch_md, encoding="utf-8")
+        subprocess.run(
+            ["pandoc", str(in_md), "-f", "markdown+tex_math_dollars", "-t", "docx", "-o", str(out_docx)],
+            check=True,
+        )
+        bdoc = Document(str(out_docx))
+        paras = bdoc.paragraphs
+        p_idx = 0
+        m_ns = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
+        while p_idx < len(paras):
+            ptxt = paras[p_idx].text
+            mm = re.search(r"@@EQMARK_(\d+)@@", ptxt)
+            if mm:
+                eq_id = int(mm.group(1))
+                orig_key = unique_exprs[eq_id]
+                _, is_disp = orig_key
+                if is_disp:
+                    nxt_p = paras[p_idx + 1]._p
+                    omml_node = nxt_p.find(f"{m_ns}oMath")
+                    if omml_node is None:
+                        omml_para = nxt_p.find(f"{m_ns}oMathPara")
+                        if omml_para is not None:
+                            omml_node = omml_para.find(f"{m_ns}oMath")
+                    _OMML_CACHE[orig_key] = (deepcopy(omml_node), tags[eq_id])
+                    p_idx += 2
+                    continue
+                else:
+                    omml_inline = paras[p_idx]._p.find(f"{m_ns}oMath")
+                    if omml_inline is not None:
+                        _OMML_CACHE[orig_key] = (deepcopy(omml_inline), None)
+            p_idx += 1
 
 
-def add_formatted_runs(p, text: str, base_size: float = 11.5) -> None:
-    """Parse **bold**, *italic*, `code`, and inline $math$ into formatted Word runs."""
-    text = text.replace("\\$", "§DOLLAR§")
-    text = re.sub(r"\$([^$]+)\$", lambda m: latex_to_readable_unicode(m.group(1)), text)
-    text = text.replace("§DOLLAR§", "$")
+def append_omml_to_paragraph(p, tex: str, display: bool = False) -> None:
+    key = (" ".join(tex.strip().splitlines()).strip() if display else tex.strip(), display)
+    if key not in _OMML_CACHE:
+        warm_pandoc_omml_cache([f"$${key[0]}$$" if display else f"${key[0]}$"])
+    omml_el, tag_str = _OMML_CACHE[key]
+    p._p.append(deepcopy(omml_el))
+    if display and tag_str:
+        r_tag = p.add_run(f"      ({tag_str})")
+        r_tag.font.name = "Times New Roman"
+        r_tag.font.size = Pt(11.5)
 
+
+def _add_styled_text_segment(p, seg: str, base_size: float, force_bold: bool = False, force_italic: bool = False) -> None:
+    """Add non-math Markdown text (`**bold**`, `*italic*`, `` `code` ``) to paragraph p."""
+    if not seg:
+        return
     token_pattern = re.compile(r"(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)")
     pos = 0
-    for m in token_pattern.finditer(text):
+    for m in token_pattern.finditer(seg):
         if m.start() > pos:
-            r = p.add_run(text[pos : m.start()])
+            r = p.add_run(seg[pos : m.start()])
+            r.bold = force_bold
+            r.italic = force_italic
             r.font.name = "Times New Roman"
             r.font.size = Pt(base_size)
         tok = m.group(0)
         if tok.startswith("**") and tok.endswith("**"):
             r = p.add_run(tok[2:-2])
             r.bold = True
+            r.italic = force_italic
             r.font.name = "Times New Roman"
             r.font.size = Pt(base_size)
         elif tok.startswith("*") and tok.endswith("*"):
             r = p.add_run(tok[1:-1])
+            r.bold = force_bold
             r.italic = True
             r.font.name = "Times New Roman"
             r.font.size = Pt(base_size)
         elif tok.startswith("`") and tok.endswith("`"):
             r = p.add_run(tok[1:-1])
+            r.bold = force_bold
+            r.italic = force_italic
             r.font.name = "Times New Roman"
             r.font.size = Pt(base_size)
         pos = m.end()
-    if pos < len(text):
-        r = p.add_run(text[pos:])
+    if pos < len(seg):
+        r = p.add_run(seg[pos:])
+        r.bold = force_bold
+        r.italic = force_italic
         r.font.name = "Times New Roman"
         r.font.size = Pt(base_size)
+
+
+def add_formatted_runs(p, text: str, base_size: float = 12.0) -> None:
+    """
+    Parse inline `$math$`, `**bold**`, `*italic*`, and `` `code` `` cleanly,
+    converting every `$math$` span into a native Microsoft Word `<m:oMath>` object!
+    Also handles `$math$` wrapped inside `*...*` or `**...**` (such as Theorem/Proposition statements).
+    """
+    s = text.replace("\\$", "§DOLLAR§")
+
+    # Detect if the entire sentence/clause or segments wrap $math$ inside *...* (e.g., Theorem statements)
+    # Split s by inline $...$ FIRST so math tokens (`*`, `_`, `^`) are never mangled by Markdown!
+    math_pattern = re.compile(r"\$([^$\n]+)\$")
+    pos = 0
+    # Track active outer *italic* / **bold** state across math boundaries!
+    bold_open = False
+    italic_open = False
+
+    def update_markdown_state(chunk: str, b_state: bool, i_state: bool) -> tuple[str, bool, bool]:
+        r"""
+        Handle unbalanced ** or * markers that open before a $math$ span and close after it
+        (e.g., `*For all $\varepsilon > 0$ and $\delta \in (0,1)$, ...*`).
+        """
+        # Temporarily mask balanced **...**, *...*, and `...` inside this chunk
+        masked = re.sub(r"`[^`]+`", lambda m: "X" * len(m.group(0)), chunk)
+        masked = re.sub(r"\*\*[^*]+\*\*", lambda m: "X" * len(m.group(0)), masked)
+        masked = re.sub(r"\*[^*]+\*", lambda m: "X" * len(m.group(0)), masked)
+
+        # Check remaining unmatched ** or * in chunk
+        out_chars = list(chunk)
+        idx = 0
+        while idx < len(masked):
+            if masked[idx : idx + 2] == "**":
+                b_state = not b_state
+                out_chars[idx] = ""
+                out_chars[idx + 1] = ""
+                idx += 2
+            elif masked[idx] == "*":
+                i_state = not i_state
+                out_chars[idx] = ""
+                idx += 1
+            else:
+                idx += 1
+        return "".join(out_chars), b_state, i_state
+
+    for m in math_pattern.finditer(s):
+        before = s[pos : m.start()].replace("§DOLLAR§", "$")
+        prev_b, prev_i = bold_open, italic_open
+        cleaned_before, bold_open, italic_open = update_markdown_state(before, bold_open, italic_open)
+        # If state toggled inside `before`, split at the toggle point or apply active style cleanly:
+        # Specifically, if `before` starts with `*` (opening theorem italics), `prev_i` was False and `italic_open` became True -> render `cleaned_before` with `italic_open` if toggle was at start, or `prev_i` if toggle was at end!
+        stripped_b = before.lstrip()
+        toggled_at_start = stripped_b.startswith("*")
+        seg_b = bold_open if toggled_at_start else prev_b
+        seg_i = italic_open if toggled_at_start else prev_i
+        _add_styled_text_segment(p, cleaned_before, base_size, force_bold=seg_b, force_italic=seg_i)
+
+        # Append genuine Word <m:oMath> inline equation!
+        append_omml_to_paragraph(p, m.group(1), display=False)
+        pos = m.end()
+
+    if pos < len(s):
+        tail = s[pos:].replace("§DOLLAR§", "$")
+        prev_b, prev_i = bold_open, italic_open
+        cleaned_tail, bold_open, italic_open = update_markdown_state(tail, bold_open, italic_open)
+        stripped_t = tail.lstrip()
+        toggled_at_start = stripped_t.startswith("*")
+        seg_b = bold_open if toggled_at_start else prev_b
+        seg_i = italic_open if toggled_at_start else prev_i
+        _add_styled_text_segment(p, cleaned_tail, base_size, force_bold=seg_b, force_italic=seg_i)
 
 
 def configure_base_doc(blinded: bool = True, title: str = "") -> Document:
@@ -280,7 +337,6 @@ def render_table_to_doc(doc: Document, parsed_rows: list[list[str]]) -> None:
 
 
 def export_emerald_figure_formats(png_path: Path, fig_num: int) -> tuple[Path, Path]:
-    """Export 300-DPI .jpeg and .tif versions required by Emerald Author Guidelines."""
     SUB_FIG_DIR.mkdir(parents=True, exist_ok=True)
     jpeg_out = SUB_FIG_DIR / f"Figure_{fig_num}.jpeg"
     tif_out = SUB_FIG_DIR / f"Figure_{fig_num}.tif"
@@ -289,6 +345,13 @@ def export_emerald_figure_formats(png_path: Path, fig_num: int) -> tuple[Path, P
         rgb.save(jpeg_out, format="JPEG", quality=96, dpi=(300, 300))
         rgb.save(tif_out, format="TIFF", compression="tiff_deflate", dpi=(300, 300))
     return jpeg_out, tif_out
+
+
+def _math_to_wordcount_tokens(expr: str) -> str:
+    """Clean LaTeX commands purely for accurate word-count estimation."""
+    s = re.sub(r"\\[A-Za-z]+", " ", expr)
+    s = re.sub(r"[{}_^]", " ", s)
+    return s
 
 
 def count_words_in_markdown(md_text: str) -> dict[str, int | bool]:
@@ -305,8 +368,6 @@ def count_words_in_markdown(md_text: str) -> dict[str, int | bool]:
             n_figures += 1
             continue
         if stripped.startswith("**Table ") or stripped.startswith("*Source(s):*") or stripped.startswith("*Note:* Holm–Bonferroni"):
-            # Table metadata lives in the separate Table file (counted in 280w/table allowance),
-            # though we include it in all_lines_incl_tables for strict upper-bound transparency.
             all_lines_incl_tables.append(re.sub(r"[*_`]", "", stripped))
             continue
         if stripped.startswith("|") and stripped.endswith("|"):
@@ -320,33 +381,31 @@ def count_words_in_markdown(md_text: str) -> dict[str, int | bool]:
             in_table = False
 
         if stripped.startswith("$$") and stripped.endswith("$$"):
-            prose_lines.append(latex_to_readable_unicode(stripped[2:-2]))
-            all_lines_incl_tables.append(latex_to_readable_unicode(stripped[2:-2]))
+            toks = _math_to_wordcount_tokens(stripped[2:-2])
+            prose_lines.append(toks)
+            all_lines_incl_tables.append(toks)
             continue
 
         clean_ln = re.sub(r"^#+\s*", "", stripped)
-        clean_ln = re.sub(r"\$([^$]+)\$", lambda m: latex_to_readable_unicode(m.group(1)), clean_ln)
+        clean_ln = re.sub(r"\$([^$]+)\$", lambda m: _math_to_wordcount_tokens(m.group(1)), clean_ln)
         clean_ln = re.sub(r"[*_`]", "", clean_ln)
         prose_lines.append(clean_ln)
         all_lines_incl_tables.append(clean_ln)
 
-    # 1. Body-only Structured Abstract count
     abs_body_m = re.search(r"## Structured Abstract\s+(.*?)\n\*\*Keywords:", md_text, flags=re.S)
     abs_body = abs_body_m.group(1) if abs_body_m else ""
     abs_body = re.sub(r"\*\*[^*]+\*\*\s*[–\-]?\s*", "", abs_body)
-    abs_body = re.sub(r"\$([^$]+)\$", lambda m: latex_to_readable_unicode(m.group(1)), abs_body)
+    abs_body = re.sub(r"\$([^$]+)\$", lambda m: _math_to_wordcount_tokens(m.group(1)), abs_body)
     abs_body = re.sub(r"[*_`]", "", abs_body)
     abstract_body_words = len(abs_body.split())
 
-    # 2. Strict Emerald June 2026 Total Structured Abstract count (INCLUDING sub-headings, Keywords, and Paper type)
     abs_full_m = re.search(r"## Structured Abstract\s+(.*?)\n---", md_text, flags=re.S)
     abs_full = abs_full_m.group(1) if abs_full_m else ""
-    abs_full = re.sub(r"\$([^$]+)\$", lambda m: latex_to_readable_unicode(m.group(1)), abs_full)
+    abs_full = re.sub(r"\$([^$]+)\$", lambda m: _math_to_wordcount_tokens(m.group(1)), abs_full)
     abs_full = re.sub(r"[*_`]", "", abs_full)
-    abstract_total_incl_headings_keywords_words = len(abs_full.split())
-    abstract_strict_hyphen_tokens = len(re.findall(r"[A-Za-z0-9ε⁻³⁰\.]+", abs_full))
+    abstract_total_words = len(abs_full.split())
+    abstract_strict_tokens = len(re.findall(r"[A-Za-z0-9\.]+", abs_full))
 
-    # Position placeholders added in main body (`[Insert Table I near here]`, etc. = 5 words * 9 = 45 words)
     placeholder_words = 5 * (n_figures + n_tables)
     prose_words = len("\n".join(prose_lines).split()) + placeholder_words
     all_text_words = len("\n".join(all_lines_incl_tables).split())
@@ -354,11 +413,9 @@ def count_words_in_markdown(md_text: str) -> dict[str, int | bool]:
 
     return {
         "structured_abstract_body_only_words": abstract_body_words,
-        "structured_abstract_total_incl_headings_keywords_type_words": abstract_total_incl_headings_keywords_words,
-        "structured_abstract_strict_hyphen_split_tokens": abstract_strict_hyphen_tokens,
-        "abstract_limit_250_compliant": bool(
-            abstract_total_incl_headings_keywords_words <= 250 and abstract_strict_hyphen_tokens <= 250
-        ),
+        "structured_abstract_total_incl_headings_keywords_type_words": abstract_total_words,
+        "structured_abstract_strict_hyphen_split_tokens": abstract_strict_tokens,
+        "abstract_limit_250_compliant": bool(abstract_total_words <= 250 and abstract_strict_tokens <= 250),
         "prose_and_references_words": prose_words,
         "all_text_including_table_cells_words": all_text_words,
         "n_figures": n_figures,
@@ -374,10 +431,8 @@ def count_words_in_markdown(md_text: str) -> dict[str, int | bool]:
 
 
 def build_supplementary_appendix_docx() -> None:
-    """Build anonymized `IJPDLM_Supplementary_Appendix_S1.docx` from `docs/mathematical_proofs.md`."""
     doc = configure_base_doc(blinded=True, title="Supplementary Appendix S1: Formal Mathematical Proofs")
     proofs_text = PROOFS_MD.read_text(encoding="utf-8")
-    # Remove Scarf (1958) secondary citation so every citation matches the main reference list
     proofs_text = proofs_text.replace("(Scarf, 1958; Delage and Ye, 2010)", "(Delage and Ye, 2010)")
 
     p_hdr = doc.add_paragraph()
@@ -398,6 +453,7 @@ def build_supplementary_appendix_docx() -> None:
             p = doc.add_paragraph()
             p.paragraph_format.space_before = Pt(12)
             p.paragraph_format.space_after = Pt(4)
+            p.paragraph_format.keep_with_next = True
             r = p.add_run(stripped[3:].strip().replace("`", ""))
             r.bold = True
             r.font.name = "Times New Roman"
@@ -408,6 +464,7 @@ def build_supplementary_appendix_docx() -> None:
             p = doc.add_paragraph()
             p.paragraph_format.space_before = Pt(8)
             p.paragraph_format.space_after = Pt(3)
+            p.paragraph_format.keep_with_next = True
             r = p.add_run(stripped[4:].strip().replace("`", ""))
             r.bold = False
             r.italic = True
@@ -430,9 +487,9 @@ def build_supplementary_appendix_docx() -> None:
                     i += 1
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            r = p.add_run(latex_to_readable_unicode(" ".join(eq_lines)))
-            r.font.name = "Cambria Math"
-            r.font.size = Pt(11.0)
+            p.paragraph_format.space_before = Pt(4)
+            p.paragraph_format.space_after = Pt(6)
+            append_omml_to_paragraph(p, " ".join(eq_lines), display=True)
             continue
         if stripped.startswith("- "):
             p = doc.add_paragraph()
@@ -451,14 +508,13 @@ def build_supplementary_appendix_docx() -> None:
 
 def build_manuscript_docx() -> dict[str, int | bool]:
     md_text = MANUSCRIPT_MD.read_text(encoding="utf-8")
+    warm_pandoc_omml_cache([md_text, PROOFS_MD.read_text(encoding="utf-8")])
     audit = count_words_in_markdown(md_text)
     AUDIT_JSON.write_text(json.dumps(audit, indent=2), encoding="utf-8")
 
     title_line = next((l[2:].strip() for l in md_text.splitlines() if l.strip().startswith("# ")), "Manuscript")
 
-    # 1. Blinded Main Body Document (`IJPDLM_Manuscript_Blinded.docx`)
     doc = configure_base_doc(blinded=True, title=title_line)
-    # 2. Separate Tables Document (`IJPDLM_Tables.docx`)
     tables_doc = configure_base_doc(blinded=True, title="Tables (Table I – Table IV)")
     p_th = tables_doc.add_paragraph()
     p_th.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -467,7 +523,6 @@ def build_manuscript_docx() -> dict[str, int | bool]:
     r_th.font.name = "Times New Roman"
     r_th.font.size = Pt(13.5)
 
-    # 3. Separate Figures Document (`IJPDLM_Figures.docx`)
     figs_doc = configure_base_doc(blinded=True, title="Figures (Figure 1 – Figure 5)")
     p_fh = figs_doc.add_paragraph()
     p_fh.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -492,13 +547,12 @@ def build_manuscript_docx() -> dict[str, int | bool]:
             i += 1
             continue
 
-        # Capture explicit **Table I.** title for separate Tables file
         if re.match(r"^\*\*Table (?:I|II|III|IV)\.\*\*", stripped):
             pending_table_title = stripped
             i += 1
             continue
 
-        # Display equation block $$ ... $$
+        # Display equation block $$ ... $$ -> Native Word <m:oMath>
         if stripped.startswith("$$"):
             eq_lines = []
             if stripped.endswith("$$") and len(stripped) > 4:
@@ -514,17 +568,13 @@ def build_manuscript_docx() -> dict[str, int | bool]:
                     if last_eq:
                         eq_lines.append(last_eq)
                     i += 1
-            eq_str = latex_to_readable_unicode(" ".join(eq_lines))
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            p.paragraph_format.space_before = Pt(4)
-            p.paragraph_format.space_after = Pt(6)
-            r = p.add_run(eq_str)
-            r.font.name = "Cambria Math"
-            r.font.size = Pt(11.0)
+            p.paragraph_format.space_before = Pt(6)
+            p.paragraph_format.space_after = Pt(8)
+            append_omml_to_paragraph(p, " ".join(eq_lines), display=True)
             continue
 
-        # Image block ![caption](path) -> Marker in main body + Separate Figures file + .jpeg/.tif export
         img_m = re.match(r"^!\[(.*)\]\((.*)\)$", stripped)
         if img_m:
             fig_counter += 1
@@ -533,14 +583,12 @@ def build_manuscript_docx() -> dict[str, int | bool]:
             if not img_path.exists():
                 img_path = MANUSCRIPT_MD.parent.parent / img_path_str
 
-            # Insert clear position label in main blinded manuscript
             p_pos = doc.add_paragraph()
             p_pos.alignment = WD_ALIGN_PARAGRAPH.CENTER
             p_pos.paragraph_format.space_before = Pt(8)
             p_pos.paragraph_format.space_after = Pt(8)
-            add_formatted_runs(p_pos, f"**[Insert Figure {fig_counter} near here]**", base_size=11.5)
+            add_formatted_runs(p_pos, f"**[Insert Figure {fig_counter} near here]**", base_size=12.0)
 
-            # Export .jpeg and .tif and add to `IJPDLM_Figures.docx`
             if img_path.exists():
                 jpeg_path, _ = export_emerald_figure_formats(img_path, fig_counter)
                 pf_lbl = figs_doc.add_paragraph()
@@ -556,7 +604,6 @@ def build_manuscript_docx() -> dict[str, int | bool]:
             i += 1
             continue
 
-        # Markdown Table -> Marker in main body + Separate `IJPDLM_Tables.docx`
         if stripped.startswith("|") and stripped.endswith("|"):
             tbl_Roman = ROMAN[tbl_counter]
             tbl_counter += 1
@@ -565,7 +612,6 @@ def build_manuscript_docx() -> dict[str, int | bool]:
                 tbl_lines.append(lines[i].strip())
                 i += 1
 
-            # Also check if immediately followed by *Note:* or *Source(s):* lines
             footnotes = []
             while i < n_lines:
                 peek = lines[i].strip()
@@ -578,14 +624,12 @@ def build_manuscript_docx() -> dict[str, int | bool]:
                 else:
                     break
 
-            # Insert clear position marker in main blinded body per Emerald rule
             p_tpos = doc.add_paragraph()
             p_tpos.alignment = WD_ALIGN_PARAGRAPH.CENTER
             p_tpos.paragraph_format.space_before = Pt(8)
             p_tpos.paragraph_format.space_after = Pt(8)
-            add_formatted_runs(p_tpos, f"**[Insert Table {tbl_Roman} near here]**", base_size=11.5)
+            add_formatted_runs(p_tpos, f"**[Insert Table {tbl_Roman} near here]**", base_size=12.0)
 
-            # Render full table in separate `IJPDLM_Tables.docx`
             parsed_rows = []
             for tl in tbl_lines:
                 if re.match(r"^\|[\s:\-\|]+\|$", tl):
@@ -614,7 +658,6 @@ def build_manuscript_docx() -> dict[str, int | bool]:
                 add_formatted_runs(pt_fn, fn, base_size=9.5)
             continue
 
-        # Article Title (# ...)
         if stripped.startswith("# "):
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -627,7 +670,6 @@ def build_manuscript_docx() -> dict[str, int | bool]:
             i += 1
             continue
 
-        # First-level Headings (## ...) -> BOLD (Emerald preferred format)
         if stripped.startswith("## "):
             sec_title = stripped[3:].strip()
             in_references = sec_title.lower().startswith("references")
@@ -643,7 +685,6 @@ def build_manuscript_docx() -> dict[str, int | bool]:
             i += 1
             continue
 
-        # Subsequent Sub-headings (### ...) -> MEDIUM ITALICS, NOT BOLD (Emerald preferred format!)
         if stripped.startswith("### "):
             p = doc.add_paragraph()
             p.paragraph_format.space_before = Pt(10)
@@ -657,7 +698,6 @@ def build_manuscript_docx() -> dict[str, int | bool]:
             i += 1
             continue
 
-        # Bullet list items
         if stripped.startswith("- ") or stripped.startswith("* "):
             p = doc.add_paragraph()
             p.paragraph_format.left_indent = Inches(0.28)
@@ -667,7 +707,6 @@ def build_manuscript_docx() -> dict[str, int | bool]:
             i += 1
             continue
 
-        # Reference entries (hanging indent) vs Normal paragraphs
         p = doc.add_paragraph()
         if in_references:
             p.paragraph_format.left_indent = Inches(0.35)
@@ -685,7 +724,7 @@ def build_manuscript_docx() -> dict[str, int | bool]:
     tables_doc.save(TABLES_DOCX)
     figs_doc.save(FIGURES_DOCX)
 
-    # 4. Separate Title Page (`IJPDLM_Title_Page.docx`)
+    # Separate Title Page (`IJPDLM_Title_Page.docx`)
     tp = configure_base_doc(blinded=False, title=title_line)
     p_t = tp.add_paragraph()
     p_t.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -704,14 +743,14 @@ def build_manuscript_docx() -> dict[str, int | bool]:
         "**ORCID iD:** [Insert ORCID iD in ScholarOne upon submission]",
         f"**Structured Abstract Word Count:** {audit['structured_abstract_total_incl_headings_keywords_type_words']} words total including sub-headings, Keywords, and Paper type ({audit['structured_abstract_body_only_words']} body words; Emerald maximum: 250 words).",
         f"**Total Manuscript Word Count:** {audit['prose_and_references_words']:,} text & reference words + {audit['n_figures']} figures & {audit['n_tables']} tables × 280 words ({audit['figure_table_word_equivalent_280_each']:,} word-equivalents) = **{audit['ijpdlm_effective_total_words']:,} total words** (IJPDLM maximum: 10,000 words).",
-        "**Accompanying Submission Files:** (1) `IJPDLM_Manuscript_Blinded.docx` (double-anonymous main body), (2) `IJPDLM_Tables.docx` (Tables I–IV), (3) `IJPDLM_Figures.docx` + 300-DPI `Figure_1..5.jpeg/.tif`, (4) `IJPDLM_Acknowledgements_and_Declarations.docx`, and (5) `IJPDLM_Supplementary_Appendix_S1.docx`.",
+        "**Accompanying Submission Files:** (1) `IJPDLM_Manuscript_Blinded.docx` (double-anonymous main body with native Word OMML equations), (2) `IJPDLM_Tables.docx` (Tables I–IV), (3) `IJPDLM_Figures.docx` + 300-DPI `Figure_1..5.jpeg/.tif`, (4) `IJPDLM_Acknowledgements_and_Declarations.docx`, and (5) `IJPDLM_Supplementary_Appendix_S1.docx`.",
     ]
     for item in meta_items:
         pm = tp.add_paragraph()
         add_formatted_runs(pm, item, base_size=11.5)
     tp.save(TITLE_DOCX)
 
-    # 5. Separate Acknowledgements, Funding, Ethics & Author Biography (`IJPDLM_Acknowledgements_and_Declarations.docx`)
+    # Separate Acknowledgements, Funding, Ethics & Author Biography (`IJPDLM_Acknowledgements_and_Declarations.docx`)
     ack = configure_base_doc(blinded=False, title="Acknowledgements, Declarations, and Author Biography")
     p_ah = ack.add_paragraph()
     r_ah = p_ah.add_run("Acknowledgements, Ethical Declarations, and Author Biography (Separate File per Emerald Guidelines)")
@@ -732,9 +771,7 @@ def build_manuscript_docx() -> dict[str, int | bool]:
         add_formatted_runs(pa, item, base_size=11.5)
     ack.save(ACK_DOCX)
 
-    # 6. Anonymized Supplementary Appendix S1 (`IJPDLM_Supplementary_Appendix_S1.docx`)
     build_supplementary_appendix_docx()
-
     return audit
 
 

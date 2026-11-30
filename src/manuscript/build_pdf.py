@@ -1,763 +1,454 @@
 #!/usr/bin/env python3
 """
-Render publication-grade Emerald IJPDLM PDF manuscripts (`IJPDLM_Manuscript_Preprint.pdf`
-and `IJPDLM_Manuscript_Blinded.pdf`) from `manuscript/IJPDLM_Manuscript.md` using WeasyPrint
-with academic serif typography, balanced-brace LaTeX math rendering (stacked fractions,
-radicals, subscripts/superscripts, equation numbers), booktabs tables, 300-DPI figures,
-and running headers/footers.
+Compile publication-grade Emerald IJPDLM PDF manuscripts (`IJPDLM_Manuscript_Preprint.pdf`
+and `IJPDLM_Manuscript_Blinded.pdf`) from `manuscript/IJPDLM_Manuscript.md` using genuine
+XeLaTeX (`amsmath`, `amssymb`, `mathtools`, `bm`, `TeX Gyre Termes`, `booktabs`, `tabularx`,
+`graphicx`, `fancyhdr`, `hyperref`) so 100% of inline and display mathematical formulas
+render with native Knuth-grade TeX math, followed by `qpdf` linearization to universal `PDF-1.4`.
 """
 
 from __future__ import annotations
 
-import html
 import re
+import shutil
+import subprocess
+import tempfile
 from pathlib import Path
-import markdown
-from weasyprint import HTML
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 MANUSCRIPT_MD = ROOT_DIR / "manuscript/IJPDLM_Manuscript.md"
 PREPRINT_PDF = ROOT_DIR / "manuscript/IJPDLM_Manuscript_Preprint.pdf"
 BLINDED_PDF = ROOT_DIR / "manuscript/IJPDLM_Manuscript_Blinded.pdf"
 
-
-def _find_brace_group(s: str, open_idx: int) -> tuple[str, int] | None:
-    """Given index of '{' in s, return (inner_content, index_after_matching_'}')."""
-    if open_idx >= len(s) or s[open_idx] != "{":
-        return None
-    depth = 0
-    for idx in range(open_idx, len(s)):
-        if s[idx] == "{" and (idx == 0 or s[idx - 1] != "\\"):
-            depth += 1
-        elif s[idx] == "}" and (idx == 0 or s[idx - 1] != "\\"):
-            depth -= 1
-            if depth == 0:
-                return s[open_idx + 1 : idx], idx + 1
-    return None
-
-
-def _replace_unary_cmd(s: str, cmd: str, formatter) -> str:
-    r"""Replace balanced \cmd{...} recursively from inside out."""
-    needle = "\\" + cmd + "{"
-    while True:
-        pos = s.find(needle)
-        if pos == -1:
-            break
-        brace_start = pos + len(cmd) + 1
-        grp = _find_brace_group(s, brace_start)
-        if grp is None:
-            break
-        inner, end_idx = grp
-        inner_rendered = _replace_unary_cmd(inner, cmd, formatter)
-        s = s[:pos] + formatter(inner_rendered) + s[end_idx:]
-    return s
-
-
-def _replace_frac(s: str) -> str:
-    """Replace balanced \frac{num}{den} recursively with stacked HTML fraction."""
-    needle = r"\frac{"
-    while True:
-        pos = s.find(needle)
-        if pos == -1:
-            break
-        grp1 = _find_brace_group(s, pos + 5)
-        if grp1 is None:
-            break
-        num_str, pos2 = grp1
-        while pos2 < len(s) and s[pos2].isspace():
-            pos2 += 1
-        grp2 = _find_brace_group(s, pos2)
-        if grp2 is None:
-            break
-        den_str, end_idx = grp2
-        num_r = _replace_frac(num_str)
-        den_r = _replace_frac(den_str)
-        frac_html = f"<span class='mfrac'><span class='mnum'>{num_r}</span><span class='mden'>{den_r}</span></span>"
-        s = s[:pos] + frac_html + s[end_idx:]
-    return s
-
-
-def _replace_sub_sup(s: str) -> str:
-    """Replace _{...} and ^{...} with balanced brace matching, then single-char _x and ^x."""
-    for sym, tag in [("_", "sub"), ("^", "sup")]:
-        i = 0
-        out = []
-        while i < len(s):
-            if s[i] == sym and i + 1 < len(s) and s[i + 1] == "{":
-                grp = _find_brace_group(s, i + 1)
-                if grp is not None:
-                    inner, nxt = grp
-                    out.append(f"<{tag}>{_replace_sub_sup(inner)}</{tag}>")
-                    i = nxt
-                    continue
-            out.append(s[i])
-            i += 1
-        s = "".join(out)
-
-    s = re.sub(r"_([A-Za-z0-9α-ωΑ-Ω∞])", r"<sub>\1</sub>", s)
-    s = re.sub(r"\^([A-Za-z0-9α-ωΑ-Ω\+\-\*⊤])", r"<sup>\1</sup>", s)
-    return s
-
-
-def latex_math_to_html(expr: str) -> str:
-    """Convert inline or display LaTeX math into publication-grade HTML."""
-    s = expr.strip()
-
-    # Extract equation tag if present: \tag{1}
-    tag_str = ""
-    tag_m = re.search(r"\\tag\{([^}]*)\}", s)
-    if tag_m:
-        tag_str = tag_m.group(1)
-        s = re.sub(r"\\tag\{[^}]*\}", "", s).strip()
-
-    # Protect escaped braces \{ and \} and escaped \$
-    s = s.replace(r"\{", "§LBRACE§").replace(r"\}", "§RBRACE§").replace(r"\$", "§DOLLAR§")
-
-    # Strip sizing modifiers FIRST (before \le / \ge so \left never becomes ≤ft!)
-    for mod in [r"\left", r"\right", r"\bigl", r"\bigr", r"\Bigl", r"\Bigr", r"\!"]:
-        s = s.replace(mod, "")
-
-    # Unary text/font macros with balanced braces
-    for tcmd in ["text", "mathrm", "operatorname"]:
-        s = _replace_unary_cmd(s, tcmd, lambda x: f"<span class='mrom'>{html.escape(x)}</span>")
-    for bcmd in ["mathbf", "boldsymbol"]:
-        s = _replace_unary_cmd(s, bcmd, lambda x: f"<b>{x}</b>")
-    s = _replace_unary_cmd(s, "mathbb", lambda x: f"<b>{x}</b>")
-    s = _replace_unary_cmd(s, "mathcal", lambda x: f"<i>{x}</i>")
-
-    # Greek letters & multi-letter operators FIRST so \hat{\mu} sees single char 'μ'
-    greek_ops = [
-        (r"\\varepsilon", "ε"),
-        (r"\\epsilon", "ϵ"),
-        (r"\\delta", "δ"),
-        (r"\\sigma", "σ"),
-        (r"\\Sigma", "Σ"),
-        (r"\\mu", "μ"),
-        (r"\\theta", "θ"),
-        (r"\\lambda", "λ"),
-        (r"\\gamma", "γ"),
-        (r"\\alpha", "α"),
-        (r"\\beta", "β"),
-        (r"\\tau", "τ"),
-        (r"\\zeta", "ζ"),
-        (r"\\xi", "ξ"),
-        (r"\\psi", "ψ"),
-        (r"\\nu", "ν"),
-        (r"\\pi", "π"),
-        (r"\\rho", "ρ"),
-        (r"\\kappa", "κ"),
-        (r"\\Omega", "Ω"),
-        (r"\\Delta", "Δ"),
-        (r"\\eta", "η"),
-        (r"\\ldots", "…"),
-        (r"\\cdots", "⋯"),
-        (r"\\dots", "…"),
-        (r"\\leftrightarrow", "↔"),
-        (r"\\rightarrow", "→"),
-        (r"\\implies", "⇒"),
-        (r"\\approx", "≈"),
-        (r"\\propto", "∝"),
-        (r"\\times", "×"),
-        (r"\\square", "□"),
-        (r"\\infty", "∞"),
-        (r"\\forall", "∀"),
-        (r"\\geq", "≥"),
-        (r"\\leq", "≤"),
-        (r"\\neq", "≠"),
-        (r"\\sim", "∼"),
-        (r"\\top", "⊤"),
-        (r"\\sum", "∑"),
-        (r"\\sup", "<span class='mrom'>sup</span>"),
-        (r"\\min", "<span class='mrom'>min</span>"),
-        (r"\\max", "<span class='mrom'>max</span>"),
-        (r"\\ln", "<span class='mrom'>ln</span>"),
-        (r"\\log", "<span class='mrom'>log</span>"),
-        (r"\\exp", "<span class='mrom'>exp</span>"),
-        (r"\\gg", "≫"),
-        (r"\\ll", "≪"),
-        (r"\\ge(?=[^A-Za-z]|$)", "≥"),
-        (r"\\le(?=[^A-Za-z]|$)", "≤"),
-        (r"\\in(?=[^A-Za-z]|$)", "∈"),
-        (r"\\to(?=[^A-Za-z]|$)", "→"),
-        (r"\\pm(?=[^A-Za-z]|$)", "±"),
-        (r"\\cdot", "·"),
-        (r"\\\|", "‖"),
-        (r"\\,", "&thinsp;"),
-        (r"\\;", "&ensp;"),
-        (r"\\quad", "&emsp;"),
-        (r"\\qquad", "&emsp;&emsp;"),
-    ]
-    for pat, rep in greek_ops:
-        s = re.sub(pat, rep, s)
-
-    # Accents after Greek conversion so 'μ', 'v', '<b>Y</b>' render without extra parentheses
-    def fmt_accent(x: str, comb: str) -> str:
-        plain = re.sub(r"<[^>]+>", "", x).strip()
-        if len(plain) == 1:
-            if x.startswith("<b>") and x.endswith("</b>"):
-                return f"<b>{plain}{comb}</b>"
-            return f"{x}{comb}"
-        return f"({x}){comb}"
-
-    s = _replace_unary_cmd(s, "hat", lambda x: fmt_accent(x, "\u0302"))
-    s = _replace_unary_cmd(s, "tilde", lambda x: fmt_accent(x, "\u0303"))
-    s = _replace_unary_cmd(s, "bar", lambda x: f"<span class='mbar'>{x}</span>")
-    s = _replace_unary_cmd(s, "underline", lambda x: f"<u>{x}</u>")
-    s = _replace_unary_cmd(s, "sqrt", lambda x: f"√<span class='mrad'>({x})</span>")
-
-    # Stacked fractions (handles nested braces cleanly!)
-    s = _replace_frac(s)
-
-    # Subscripts and superscripts (handles nested braces cleanly!)
-    s = _replace_sub_sup(s)
-
-    # Clean remaining grouping braces and restore literal braces/dollars
-    s = s.replace("{", "").replace("}", "")
-    s = s.replace("§LBRACE§", "{").replace("§RBRACE§", "}").replace("§DOLLAR§", "$")
-
-    if tag_str:
-        return f"<div class='eq-row'><span class='eq-expr'>{s}</span><span class='eq-tag'>({html.escape(tag_str)})</span></div>"
-    return s
-
-
 TABLE_CAPTIONS = [
-    "Table I. Context–Intervention–Mechanism–Outcome (CIMO) design propositions instantiated in PPERM-DRO.",
-    "Table II. Complete-territory regional food-security ecosystem benchmarks derived from 2025 USDA SRAM and 2005–2025 STARS.",
-    "Table III. Pooled out-of-sample performance across 192 paired ecosystem-weeks under strict differential privacy (ε = 0.5, δ = 10⁻⁵).",
-    "Table IV. State-wide algorithmic scalability comparing interior-point conic optimization (Clarabel) against PPERM-ADMM.",
+    r"\textbf{Table I.} Context--Intervention--Mechanism--Outcome (CIMO) design propositions instantiated in \texttt{PPERM-DRO}.",
+    r"\textbf{Table II.} Complete-territory regional food-security ecosystem benchmarks derived from 2025 USDA SRAM and 2005--2025 STARS.",
+    r"\textbf{Table III.} Pooled out-of-sample performance across 192 paired ecosystem-weeks under strict differential privacy ($\varepsilon = 0.5, \delta = 10^{-5}$).",
+    r"\textbf{Table IV.} State-wide algorithmic scalability comparing interior-point conic optimization (\texttt{Clarabel}) against \texttt{PPERM-ADMM}.",
 ]
 
 
-def preprocess_markdown(md_text: str, include_author: bool) -> str:
+def _escape_plain_latex(s: str) -> str:
+    """Escape plain non-math text for XeLaTeX while preserving Unicode characters and curly quotes."""
+    # Convert paired ASCII straight quotes to proper opening/closing curly quotes
+    s = re.sub(r'"([^"]*)"', r"“\1”", s)
+    s = s.replace("\\", r"\textbackslash{}")
+    s = s.replace("&", r"\&")
+    s = s.replace("%", r"\%")
+    s = s.replace("$", r"\$")
+    s = s.replace("#", r"\#")
+    s = s.replace("_", r"\_")
+    s = s.replace("{", r"\{")
+    s = s.replace("}", r"\}")
+    s = s.replace("~", r"\textasciitilde{}")
+    s = s.replace("^", r"\textasciicircum{}")
+    # Convert URLs in plain text (e.g., References) to breakable \url{...}
+    s = re.sub(
+        r"(https?://[A-Za-z0-9\-\._~:/\?#\[\]@!\$&'()*+,;=%\\]+)",
+        lambda m: r"\url{" + m.group(1).replace(r"\_", "_").replace(r"\&", "&").replace(r"\%", "%").replace(r"\#", "#") + "}",
+        s,
+    )
+    return s
+
+
+def inline_md_to_latex(line: str) -> str:
+    """
+    Convert a single line/cell of Markdown (containing `$math$`, `` `code` ``,
+    `**bold**`, `*italic*`, and escaped `\\$`) into clean XeLaTeX.
+    """
     placeholders: dict[str, str] = {}
-    counter = 0
+    ph_id = 0
 
-    def save_ph(html_snippet: str) -> str:
-        nonlocal counter
-        key = f"@@MATHPH{counter}@@"
-        counter += 1
-        placeholders[key] = html_snippet
-        return key
+    def save_ph(val: str) -> str:
+        nonlocal ph_id
+        k = f"@@LATEXPH{ph_id}@@"
+        ph_id += 1
+        placeholders[k] = val
+        return k
 
-    # Display equations $$ ... $$
-    def repl_display(m: re.Match) -> str:
-        inner = m.group(1)
-        rendered = latex_math_to_html(inner)
-        if not rendered.startswith("<div class='eq-row'>"):
-            rendered = f"<div class='eq-row'><span class='eq-expr'>{rendered}</span></div>"
-        return "\n\n" + save_ph(rendered) + "\n\n"
+    # 1. Protect escaped \$ first
+    s = line.replace(r"\$", save_ph(r"\$"))
 
-    text = re.sub(r"\$\$(.*?)\$\$", repl_display, md_text, flags=re.S)
+    # 2. Protect inline $...$ math verbatim for XeLaTeX!
+    def repl_math(m: re.Match) -> str:
+        expr = m.group(1).strip()
+        return save_ph(f"${expr}$")
 
-    # Protect escaped \$ before inline math
-    text = text.replace(r"\$", "&#36;")
+    s = re.sub(r"\$([^$\n]+)\$", repl_math, s)
 
-    # Inline math $ ... $
-    def repl_inline(m: re.Match) -> str:
-        return save_ph(f"<span class='math-inline'>{latex_math_to_html(m.group(1))}</span>")
+    # 3. Protect `code` spans (escape special chars and allow break after underscore)
+    def repl_code(m: re.Match) -> str:
+        c = _escape_plain_latex(m.group(1)).replace(r"\_", r"\_\allowbreak{}")
+        return save_ph(rf"\texttt{{{c}}}")
 
-    text = re.sub(r"\$([^$\n]+)\$", repl_inline, text)
+    s = re.sub(r"`([^`]+)`", repl_code, s)
 
-    # Remove standalone **Table I.** lines in PDF preprocess since attach_table_caption styles them cleanly
-    text = re.sub(r"^\*\*Table (?:I|II|III|IV)\.\*\*.*$", "", text, flags=re.M)
+    # 4. Handle balanced **bold** and *italic* (which may contain placeholders!)
+    # First escape plain text outside ** and *, by splitting on ** and * tokens
+    tokens = re.split(r"(\*\*|\*)", s)
+    escaped_parts = []
+    bold_open = False
+    italic_open = False
+    for tok in tokens:
+        if tok == "**":
+            escaped_parts.append(r"\textbf{" if not bold_open else "}")
+            bold_open = not bold_open
+        elif tok == "*":
+            escaped_parts.append(r"\textit{" if not italic_open else "}")
+            italic_open = not italic_open
+        else:
+            # Escape plain substrings while keeping @@LATEXPH...@@ intact
+            sub_parts = re.split(r"(@@LATEXPH\d+@@)", tok)
+            for sp in sub_parts:
+                if sp.startswith("@@LATEXPH") and sp.endswith("@@"):
+                    escaped_parts.append(sp)
+                else:
+                    escaped_parts.append(_escape_plain_latex(sp))
+    if italic_open:
+        escaped_parts.append("}")
+    if bold_open:
+        escaped_parts.append("}")
 
-    # Convert ![caption](figures/...) into crisp <figure> blocks
-    def repl_img(m: re.Match) -> str:
-        cap = m.group(1).strip()
-        rel_path = m.group(2).strip()
-        abs_path = (ROOT_DIR / rel_path).resolve()
-        fig_html = (
-            f"<figure class='paper-fig'>"
-            f"<img src='{abs_path.as_uri()}' alt='{html.escape(cap)}'/>"
-            f"<figcaption>{html.escape(cap)}</figcaption>"
-            f"</figure>"
-        )
-        return "\n\n" + save_ph(fig_html) + "\n\n"
+    res = "".join(escaped_parts)
 
-    text = re.sub(r"^!\[(.*?)\]\((.*?)\)\s*$", repl_img, text, flags=re.M)
-
-    # Extract Title and Structured Abstract
-    title_m = re.search(r"^#\s+(.+)$", text, flags=re.M)
-    title_str = title_m.group(1).strip() if title_m else "Manuscript"
-    text = re.sub(r"^#\s+.+$", "", text, count=1, flags=re.M)
-
-    abs_m = re.search(r"## Structured Abstract\s+(.*?)\n---\n", text, flags=re.S)
-    if abs_m:
-        abs_md = abs_m.group(1).strip()
-        abs_inner = markdown.markdown(abs_md, extensions=["tables", "sane_lists"])
-        abs_html = f"<div class='abstract-box'><div class='abstract-header'>Structured Abstract</div>{abs_inner}</div>"
-        text = text[:abs_m.start()] + "\n\n" + save_ph(abs_html) + "\n\n" + text[abs_m.end():]
-
-    if "## References" in text:
-        before_ref, after_ref = text.split("## References", 1)
-        ref_html = "<section class='references-sec'><h2>References</h2>" + markdown.markdown(after_ref, extensions=["sane_lists"]) + "</section>"
-        body_html = markdown.markdown(before_ref, extensions=["tables", "sane_lists"]) + ref_html
-    else:
-        body_html = markdown.markdown(text, extensions=["tables", "sane_lists"])
-
-    # Expand nested placeholders completely in reverse creation order
+    # 5. Expand placeholders in reverse order
     for _ in range(3):
         for k, v in reversed(list(placeholders.items())):
-            body_html = body_html.replace(f"<p>{k}</p>", v).replace(k, v)
+            res = res.replace(k, v)
+    return res
 
-    # Attach numbered Table captions above each <table>
-    tbl_idx = 0
 
-    def attach_table_caption(m: re.Match) -> str:
-        nonlocal tbl_idx
-        cap = TABLE_CAPTIONS[tbl_idx] if tbl_idx < len(TABLE_CAPTIONS) else f"Table {tbl_idx + 1}."
-        tbl_idx += 1
-        return f"<div class='table-wrap'><div class='table-cap'>{cap}</div>{m.group(0)}</div>"
+def render_markdown_table_to_latex(tbl_idx: int, rows: list[list[str]], footnotes: list[str]) -> str:
+    cap = TABLE_CAPTIONS[tbl_idx] if tbl_idx < len(TABLE_CAPTIONS) else rf"\textbf{{Table {tbl_idx + 1}.}}"
+    n_cols = max(len(r) for r in rows)
+    out = [r"\begin{table}[htbp]", r"\centering", rf"\caption*{{{cap}}}", r"\vspace{2pt}"]
 
-    body_html = re.sub(r"<table>.*?</table>", attach_table_caption, body_html, flags=re.S)
+    if tbl_idx == 0:
+        # Table I: 5 text-rich CIMO columns -> tabularx with wrapping columns
+        col_spec = (
+            r"@{}>{\raggedright\arraybackslash}p{0.15\textwidth}"
+            r">{\raggedright\arraybackslash}X"
+            r">{\raggedright\arraybackslash}X"
+            r">{\raggedright\arraybackslash}X"
+            r">{\raggedright\arraybackslash}X@{}"
+        )
+        out.append(r"{\footnotesize\renewcommand{\arraystretch}{1.22}")
+        out.append(rf"\begin{{tabularx}}{{\textwidth}}{{{col_spec}}}")
+        out.append(r"\toprule")
+        hdr = " & ".join(rf"\textbf{{{inline_md_to_latex(c)}}}" for c in rows[0])
+        out.append(hdr + r" \\ \midrule")
+        for r in rows[1:]:
+            cells = [inline_md_to_latex(r[c] if c < len(r) else "") for c in range(n_cols)]
+            out.append(" & ".join(cells) + r" \\[3pt]")
+        out.append(r"\bottomrule")
+        out.append(r"\end{tabularx}}")
+    else:
+        # Numeric benchmark/results tables -> crisp resizebox booktabs tabular
+        if tbl_idx == 1:
+            col_spec = "@{}llccccccc@{}"
+        elif tbl_idx == 2:
+            col_spec = "@{}lccccccc@{}"
+        else:
+            col_spec = "@{}ccccccc@{}"
+        out.append(r"\resizebox{\textwidth}{!}{%")
+        out.append(r"{\renewcommand{\arraystretch}{1.22}")
+        out.append(rf"\begin{{tabular}}{{{col_spec}}}")
+        out.append(r"\toprule")
+        hdr = " & ".join(rf"\textbf{{{inline_md_to_latex(c)}}}" for c in rows[0])
+        out.append(hdr + r" \\ \midrule")
+        for r in rows[1:]:
+            cells = [inline_md_to_latex(r[c] if c < len(r) else "") for c in range(n_cols)]
+            out.append(" & ".join(cells) + r" \\")
+        out.append(r"\bottomrule")
+        out.append(r"\end{tabular}}}")
+
+    if footnotes:
+        fn_latex = " ".join(inline_md_to_latex(fn) for fn in footnotes)
+        out.append(rf"\vspace{{3pt}}\begin{{flushleft}}\footnotesize {fn_latex}\end{{flushleft}}")
+
+    out.append(r"\end{table}")
+    return "\n".join(out)
+
+
+def markdown_to_xelatex(md_text: str, include_author: bool) -> str:
+    title_m = re.search(r"^#\s+(.+)$", md_text, flags=re.M)
+    title_raw = title_m.group(1).strip() if title_m else "Manuscript"
+    title_tex = inline_md_to_latex(title_raw)
+
+    # Extract Structured Abstract block
+    abs_m = re.search(r"## Structured Abstract\s+(.*?)\n---\n", md_text, flags=re.S)
+    abs_raw = abs_m.group(1).strip() if abs_m else ""
+    abs_lines_tex = []
+    for aln in abs_raw.splitlines():
+        if aln.strip():
+            abs_lines_tex.append(inline_md_to_latex(aln.strip()))
+    abs_body_tex = "\n\n\\vspace{3pt}\n".join(abs_lines_tex)
+
+    # Body after Structured Abstract
+    rest = md_text[abs_m.end() :] if abs_m else md_text
+    lines = rest.splitlines()
+
+    body_chunks: list[str] = []
+    in_refs = False
+    in_itemize = False
+    in_enumerate = False
+    tbl_counter = 0
+    i = 0
+    n = len(lines)
+
+    def close_lists() -> None:
+        nonlocal in_itemize, in_enumerate
+        if in_itemize:
+            body_chunks.append(r"\end{itemize}")
+            in_itemize = False
+        if in_enumerate:
+            body_chunks.append(r"\end{enumerate}")
+            in_enumerate = False
+
+    while i < n:
+        stripped = lines[i].strip()
+        if not stripped or stripped == "---":
+            close_lists()
+            i += 1
+            continue
+
+        # Skip standalone **Table I.** lines (handled by table caption)
+        if re.match(r"^\*\*Table (?:I|II|III|IV)\.\*\*", stripped):
+            i += 1
+            continue
+
+        # Display equation $$ ... $$
+        if stripped.startswith("$$"):
+            close_lists()
+            eq_lines = []
+            if stripped.endswith("$$") and len(stripped) > 4:
+                eq_lines.append(stripped[2:-2])
+                i += 1
+            else:
+                i += 1
+                while i < n and not lines[i].strip().endswith("$$"):
+                    eq_lines.append(lines[i].strip())
+                    i += 1
+                if i < n:
+                    eq_lines.append(lines[i].strip()[:-2])
+                    i += 1
+            eq_raw = " ".join(eq_lines).strip()
+            body_chunks.append(f"\\begin{{equation}}\n{eq_raw}\n\\end{{equation}}")
+            continue
+
+        # Figure ![caption](path)
+        img_m = re.match(r"^!\[(.*)\]\((.*)\)$", stripped)
+        if img_m:
+            close_lists()
+            cap_raw, img_rel = img_m.group(1).strip(), img_m.group(2).strip()
+            abs_img = (ROOT_DIR / img_rel).resolve()
+            cap_tex = inline_md_to_latex(cap_raw)
+            body_chunks.append(
+                "\\begin{figure}[htbp]\n\\centering\n"
+                f"\\includegraphics[width=0.96\\textwidth]{{{abs_img}}}\n"
+                f"\\caption*{{\\footnotesize\\textbf{{{cap_tex.split('.', 1)[0]}.}}{cap_tex[len(cap_tex.split('.', 1)[0]) + 1:]}}}\n"
+                "\\end{figure}"
+            )
+            i += 1
+            continue
+
+        # Table | ... |
+        if stripped.startswith("|") and stripped.endswith("|"):
+            close_lists()
+            tbl_lines = []
+            while i < n and lines[i].strip().startswith("|") and lines[i].strip().endswith("|"):
+                tbl_lines.append(lines[i].strip())
+                i += 1
+            footnotes = []
+            while i < n:
+                pk = lines[i].strip()
+                if not pk:
+                    i += 1
+                    continue
+                if pk.startswith("*Note:*") or pk.startswith("*Source(s):*"):
+                    footnotes.append(pk)
+                    i += 1
+                else:
+                    break
+            parsed_rows = []
+            for tl in tbl_lines:
+                if re.match(r"^\|[\s:\-\|]+\|$", tl):
+                    continue
+                parsed_rows.append([c.strip() for c in tl.strip("|").split("|")])
+            body_chunks.append(render_markdown_table_to_latex(tbl_counter, parsed_rows, footnotes))
+            tbl_counter += 1
+            continue
+
+        # Section Headings
+        if stripped.startswith("## "):
+            close_lists()
+            sec_title = stripped[3:].strip()
+            in_refs = sec_title.lower().startswith("references")
+            body_chunks.append(rf"\section*{{{inline_md_to_latex(sec_title)}}}")
+            i += 1
+            continue
+
+        if stripped.startswith("### "):
+            close_lists()
+            sub_title = stripped[4:].strip()
+            body_chunks.append(rf"\subsection*{{{inline_md_to_latex(sub_title)}}}")
+            i += 1
+            continue
+
+        # Unordered bullet item
+        if stripped.startswith("- "):
+            if in_enumerate:
+                body_chunks.append(r"\end{enumerate}")
+                in_enumerate = False
+            if not in_itemize:
+                body_chunks.append(r"\begin{itemize}[leftmargin=1.6em, itemsep=3pt, topsep=4pt]")
+                in_itemize = True
+            body_chunks.append(rf"\item {inline_md_to_latex(stripped[2:].strip())}")
+            i += 1
+            continue
+
+        # Numbered list item (`1. **...**`)
+        num_m = re.match(r"^(\d+)\.\s+(.+)$", stripped)
+        if num_m and not in_refs:
+            if in_itemize:
+                body_chunks.append(r"\end{itemize}")
+                in_itemize = False
+            if not in_enumerate:
+                body_chunks.append(r"\begin{enumerate}[leftmargin=1.8em, itemsep=4pt, topsep=4pt]")
+                in_enumerate = True
+            body_chunks.append(rf"\item {inline_md_to_latex(num_m.group(2).strip())}")
+            i += 1
+            continue
+
+        close_lists()
+        if in_refs:
+            body_chunks.append(
+                r"{\small\noindent\hangindent=1.8em\hangafter=1 " + inline_md_to_latex(stripped) + r"\par\vspace{3pt}}"
+            )
+        else:
+            body_chunks.append(inline_md_to_latex(stripped) + "\n")
+        i += 1
+
+    close_lists()
 
     if include_author:
-        author_block = """
-        <div class="author-block">
-            <div class="author-name">Quang-Vinh Dang</div>
-            <div class="author-affil">Corresponding Author: <a href="mailto:dqvinh87@gmail.com">dqvinh87@gmail.com</a> &nbsp;|&nbsp; Code &amp; Data Repository: <a href="https://github.com/vinhqdang/food_security_distribution">github.com/vinhqdang/food_security_distribution</a></div>
-        </div>
-        """
+        author_tex = (
+            r"\vspace{4pt}{\large\textbf{Quang-Vinh Dang}}\\[2pt]"
+            r"{\small\textcolor{slate}{Corresponding Author: \href{mailto:dqvinh87@gmail.com}{dqvinh87@gmail.com} "
+            r"\enspace|\enspace Code \& Data Repository: \href{https://github.com/vinhqdang/food_security_distribution}{github.com/vinhqdang/food\_security\_distribution}}}"
+        )
     else:
-        author_block = """
-        <div class="author-block">
-            <div class="author-affil"><i>Double-Anonymous Peer Review Manuscript — Author Identifying Details Omitted</i></div>
-        </div>
-        """
+        author_tex = (
+            r"\vspace{4pt}{\normalsize\textit{\textcolor{slate}{Double-Anonymous Peer Review Manuscript "
+            r"(Author Identity Blinded per IJPDLM Guidelines)}}}"
+        )
 
-    header_html = f"""
-    <div class="journal-banner">
-        <span class="journal-name">International Journal of Physical Distribution &amp; Logistics Management</span>
-        <span class="article-type">Research Paper</span>
-    </div>
-    <h1 class="paper-title">{title_str}</h1>
-    {author_block}
-    """
+    body_joined = "\n\n".join(body_chunks)
 
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8"/>
-<style>
-@page {{
-    size: A4;
-    margin: 20mm 18mm 21mm 18mm;
-    @top-left {{
-        content: "IJPDLM Research Paper";
-        font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
-        font-size: 8pt;
-        color: #627D98;
-    }}
-    @top-right {{
-        content: "Privacy-Preserving Food Security Distribution (PPERM-DRO)";
-        font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
-        font-size: 8pt;
-        color: #627D98;
-    }}
-    @bottom-center {{
-        content: "Page " counter(page) " of " counter(pages);
-        font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
-        font-size: 8.5pt;
-        color: #486581;
-    }}
+    return rf"""\documentclass[11pt,a4paper]{{article}}
+\usepackage[top=22mm,bottom=22mm,left=20mm,right=20mm,headheight=14pt]{{geometry}}
+\usepackage{{fontspec}}
+\setmainfont{{TeX Gyre Termes}}
+\setsansfont{{TeX Gyre Heros}}
+\setmonofont[Scale=0.88]{{DejaVu Sans Mono}}
+\usepackage{{amsmath,amssymb,mathtools,bm}}
+\usepackage{{graphicx}}
+\usepackage{{booktabs,tabularx,array}}
+\usepackage[table]{{xcolor}}
+\usepackage{{fancyhdr,lastpage}}
+\usepackage{{titlesec}}
+\usepackage{{enumitem}}
+\usepackage[font=footnotesize,labelfont=bf]{{caption}}
+\usepackage[colorlinks=true,linkcolor=emeraldnavy,citecolor=emeraldnavy,urlcolor=emeraldblue]{{hyperref}}
+
+\definecolor{{emeraldnavy}}{{HTML}}{{102A43}}
+\definecolor{{emeraldblue}}{{HTML}}{{005A8D}}
+\definecolor{{slate}}{{HTML}}{{486581}}
+\definecolor{{absbg}}{{HTML}}{{F6F9FC}}
+\definecolor{{absborder}}{{HTML}}{{CBD5E1}}
+
+\setlength{{\parindent}}{{0pt}}
+\setlength{{\parskip}}{{5pt}}
+\linespread{{1.14}}
+
+\titleformat{{\section}}{{\large\bfseries\color{{emeraldnavy}}}}{{}}{{0em}}{{}}[\vspace{{1pt}}\titlerule]
+\titlespacing*{{\section}}{{0pt}}{{13pt}}{{5pt}}
+\titleformat{{\subsection}}{{\normalsize\itshape\color{{emeraldnavy}}}}{{}}{{0em}}{{}}
+\titlespacing*{{\subsection}}{{0pt}}{{9pt}}{{3pt}}
+
+\pagestyle{{fancy}}
+\fancyhf{{}}
+\fancyhead[L]{{\footnotesize\sffamily\textcolor{{slate}}{{IJPDLM Research Paper}}}}
+\fancyhead[R]{{\footnotesize\sffamily\textcolor{{slate}}{{Privacy-Preserving Food Security Distribution (PPERM-DRO)}}}}
+\fancyfoot[C]{{\footnotesize\sffamily\textcolor{{slate}}{{Page \thepage\ of \pageref*{{LastPage}}}}}}
+\renewcommand{{\headrulewidth}}{{0.3pt}}
+
+\begin{{document}}
+\thispagestyle{{plain}}
+
+{{\noindent\footnotesize\sffamily\bfseries\textcolor{{emeraldblue}}{{INTERNATIONAL JOURNAL OF PHYSICAL DISTRIBUTION \& LOGISTICS MANAGEMENT \hfill RESEARCH PAPER}}\par}}
+\vspace{{-4pt}}
+{{\color{{emeraldnavy}}\rule{{\textwidth}}{{1.4pt}}}}
+\vspace{{4pt}}
+
+{{\LARGE\bfseries\color{{emeraldnavy}} {title_tex}\par}}
+{author_tex}
+
+\vspace{{8pt}}
+\noindent\fcolorbox{{absborder}}{{absbg}}{{%
+  \begin{{minipage}}{{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}}
+    \vspace{{4pt}}
+    {{\small\sffamily\bfseries\textcolor{{emeraldnavy}}{{STRUCTURED ABSTRACT}}\par\vspace{{4pt}}}}
+    {{\small\linespread{{1.10}}\selectfont
+    {abs_body_tex}
+    \par}}
+    \vspace{{4pt}}
+  \end{{minipage}}%
 }}
-@page :first {{
-    @top-left {{ content: none; }}
-    @top-right {{ content: none; }}
-}}
-body {{
-    font-family: "Liberation Serif", "DejaVu Serif", "Times New Roman", Georgia, serif;
-    font-size: 10.3pt;
-    line-height: 1.46;
-    color: #102A43;
-    text-align: justify;
-    hyphens: auto;
-}}
-.journal-banner {{
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 24px;
-    border-bottom: 2px solid #004C8C;
-    padding-bottom: 5px;
-    margin-bottom: 12px;
-    font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
-    font-size: 8.4pt;
-    font-weight: bold;
-    color: #004C8C;
-    text-transform: uppercase;
-    letter-spacing: 0.35px;
-}}
-.article-type {{
-    white-space: nowrap;
-    text-align: right;
-    color: #0072B2;
-}}
-h1.paper-title {{
-    font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
-    font-size: 16.2pt;
-    line-height: 1.25;
-    color: #102A43;
-    text-align: left;
-    margin: 6px 0 8px 0;
-    font-weight: 700;
-}}
-.author-block {{
-    margin-bottom: 14px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid #BCCCDC;
-    font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
-    text-align: left;
-}}
-.author-name {{
-    font-size: 11pt;
-    font-weight: bold;
-    color: #102A43;
-}}
-.author-affil {{
-    font-size: 8.8pt;
-    color: #486581;
-    margin-top: 2px;
-}}
-.author-affil a {{
-    color: #0072B2;
-    text-decoration: none;
-}}
-.abstract-box {{
-    background-color: #F4F7FA;
-    border-left: 4px solid #0072B2;
-    border-top: 1px solid #D9E2EC;
-    border-right: 1px solid #D9E2EC;
-    border-bottom: 1px solid #D9E2EC;
-    padding: 10px 14px;
-    margin: 10px 0 16px 0;
-    font-size: 9.4pt;
-    line-height: 1.38;
-    border-radius: 2px;
-}}
-.abstract-header {{
-    font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
-    font-size: 10pt;
-    font-weight: bold;
-    color: #004C8C;
-    text-transform: uppercase;
-    margin-bottom: 6px;
-    letter-spacing: 0.3px;
-}}
-.abstract-box p {{
-    margin: 4px 0;
-}}
-h2 {{
-    font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
-    font-size: 12.2pt;
-    color: #004C8C;
-    margin-top: 18px;
-    margin-bottom: 6px;
-    border-bottom: 1px solid #D9E2EC;
-    padding-bottom: 3px;
-    page-break-after: avoid;
-    break-after: avoid;
-    text-align: left;
-}}
-h3 {{
-    font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
-    font-size: 10.6pt;
-    color: #243B53;
-    margin-top: 13px;
-    margin-bottom: 4px;
-    page-break-after: avoid;
-    break-after: avoid;
-    text-align: left;
-}}
-p {{
-    margin: 0 0 7px 0;
-}}
-ul, ol {{
-    margin: 4px 0 8px 0;
-    padding-left: 20px;
-}}
-li {{
-    margin-bottom: 4px;
-}}
-code {{
-    font-family: "DejaVu Sans Mono", "Liberation Mono", monospace;
-    font-size: 8.6pt;
-    background-color: #F0F4F8;
-    padding: 1px 3px;
-    border-radius: 2px;
-    color: #102A43;
-}}
-.math-inline {{
-    font-family: "Liberation Serif", "DejaVu Serif", serif;
-    font-style: italic;
-}}
-.mrom {{
-    font-style: normal;
-}}
-.mbar {{
-    text-decoration: overline;
-}}
-.mrad {{
-    border-top: 0.7px solid #102A43;
-    padding-top: 0.5px;
-}}
-.mfrac {{
-    display: inline-block;
-    vertical-align: middle;
-    text-align: center;
-    font-size: 88%;
-    margin: 0 2px;
-}}
-.mfrac > .mnum {{
-    display: block;
-    border-bottom: 0.8px solid #102A43;
-    padding: 0 3px 1px 3px;
-    line-height: 1.08;
-}}
-.mfrac > .mden {{
-    display: block;
-    padding: 1px 3px 0 3px;
-    line-height: 1.08;
-}}
-.eq-row {{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin: 10px 0 10px 0;
-    padding: 7px 12px;
-    background-color: #FAFCFE;
-    border: 1px solid #E6EEF6;
-    border-radius: 3px;
-    page-break-inside: avoid;
-    break-inside: avoid;
-}}
-.eq-expr {{
-    flex: 1;
-    text-align: center;
-    font-family: "Liberation Serif", "DejaVu Serif", serif;
-    font-style: italic;
-    font-size: 10.2pt;
-}}
-.eq-tag {{
-    font-family: "Liberation Serif", "DejaVu Serif", serif;
-    font-style: normal;
-    font-size: 9.8pt;
-    color: #334E68;
-    margin-left: 12px;
-}}
-.table-wrap {{
-    margin: 11px 0 13px 0;
-    page-break-inside: avoid;
-    break-inside: avoid;
-}}
-.table-cap {{
-    font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
-    font-size: 8.6pt;
-    font-weight: bold;
-    color: #102A43;
-    margin-bottom: 4px;
-    text-align: left;
-}}
-table {{
-    width: 100%;
-    border-collapse: collapse;
-    margin: 0;
-    font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
-    font-size: 7.9pt;
-    line-height: 1.25;
-    border-top: 1.8px solid #102A43;
-    border-bottom: 1.8px solid #102A43;
-    text-align: left;
-}}
-thead th {{
-    background-color: #EAF0F6;
-    color: #102A43;
-    font-weight: bold;
-    padding: 5px 5px;
-    border-bottom: 1.1px solid #486581;
-}}
-tbody td {{
-    padding: 4.5px 5px;
-    border-bottom: 0.5px solid #D9E2EC;
-    vertical-align: top;
-}}
-tbody tr:nth-child(even) td {{
-    background-color: #FAFCFE;
-}}
-figure.paper-fig {{
-    margin: 12px 0 14px 0;
-    text-align: center;
-    page-break-inside: avoid;
-    break-inside: avoid;
-}}
-figure.paper-fig img {{
-    max-width: 100%;
-    height: auto;
-    border: 0.5px solid #D9E2EC;
-    padding: 3px;
-    background: #FFFFFF;
-}}
-figure.paper-fig figcaption {{
-    font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
-    font-size: 8.5pt;
-    font-weight: bold;
-    color: #243B53;
-    margin-top: 5px;
-    text-align: left;
-    line-height: 1.3;
-}}
-.references-sec p {{
-    padding-left: 22px;
-    text-indent: -22px;
-    font-size: 9.1pt;
-    line-height: 1.34;
-    margin-bottom: 5px;
-    text-align: left;
-}}
-hr {{
-    border: none;
-    border-top: 1px solid #D9E2EC;
-    margin: 12px 0;
-}}
-</style>
-</head>
-<body>
-{header_html}
-{body_html}
-</body>
-</html>
+\vspace{{6pt}}
+
+{body_joined}
+
+\end{{document}}
 """
 
 
-def sanitize_to_universal_pdf14(pdf_path: Path) -> None:
-    """
-    Convert WeasyPrint PDF-1.7 output into a universally compatible, linearized PDF-1.4
-    with classic ASCII xref tables (no XRef streams, no non-ASCII header emoji) via Ghostscript + qpdf.
-    """
-    import subprocess
-    gs_tmp = pdf_path.with_suffix(".gs.pdf")
-    lin_tmp = pdf_path.with_suffix(".lin.pdf")
-    subprocess.run(
-        [
-            "gs", "-sDEVICE=pdfwrite",
-            "-dCompatibilityLevel=1.4",
-            "-dNOPAUSE", "-dQUIET", "-dBATCH",
-            "-dEmbedAllFonts=true",
-            "-dSubsetFonts=true",
-            "-dAutoRotatePages=/None",
-            "-dDownsampleColorImages=true",
-            "-dColorImageDownsampleType=/Bicubic",
-            "-dColorImageResolution=220",
-            f"-sOutputFile={gs_tmp}",
-            str(pdf_path),
-        ],
-        check=True,
-    )
-    subprocess.run(
-        [
-            "qpdf",
-            "--linearize",
-            "--object-streams=disable",
-            "--force-version=1.4",
-            str(gs_tmp),
-            str(lin_tmp),
-        ],
-        check=True,
-    )
-    gs_tmp.unlink(missing_ok=True)
-    lin_tmp.replace(pdf_path)
-
-
-def build_self_contained_reader_html(md_text: str) -> str:
-    """Build a standalone single-file interactive HTML preprint reader with base64-embedded figures."""
-    import base64
-    raw_html = preprocess_markdown(md_text, include_author=True)
-
-    def embed_uri(m: re.Match) -> str:
-        uri = m.group(1)
-        if uri.startswith("file://"):
-            fpath = Path(uri.replace("file://", ""))
-            if fpath.exists():
-                b64 = base64.b64encode(fpath.read_bytes()).decode("ascii")
-                return f"src='data:image/png;base64,{b64}'"
-        return m.group(0)
-
-    embedded = re.sub(r"src='(file://[^']+)'", embed_uri, raw_html)
-    # Add clean centered screen reader container + 1-click PDF download bar
-    screen_css = """
-    @media screen {
-        html { background: #E4E7EB; }
-        body {
-            max-width: 860px;
-            margin: 24px auto;
-            padding: 40px 52px;
-            background: #FFFFFF;
-            box-shadow: 0 4px 20px rgba(16, 42, 67, 0.12);
-            border-radius: 6px;
-        }
-        .reader-toolbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #102A43;
-            color: #FFFFFF;
-            padding: 10px 16px;
-            border-radius: 5px;
-            margin-bottom: 22px;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            font-size: 13px;
-        }
-        .reader-toolbar a, .reader-toolbar button {
-            background: #0072B2;
-            color: #FFFFFF;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 4px;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 12.5px;
-            cursor: pointer;
-            margin-left: 8px;
-        }
-        .reader-toolbar a:hover, .reader-toolbar button:hover {
-            background: #005A8D;
-        }
-    }
-    @media print {
-        .reader-toolbar { display: none !important; }
-    }
-    """
-    toolbar_html = """
-    <div class="reader-toolbar">
-        <span><b>IJPDLM Working Preprint</b> — 16 pages · 8,941 / 10,000 words · 5 Figures · 4 Tables</span>
-        <div>
-            <a href="https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript/IJPDLM_Manuscript_Preprint.pdf" target="_blank" rel="noopener">⬇ Download PDF (1.4)</a>
-            <button onclick="window.print()">🖨 Print / Save PDF</button>
-        </div>
-    </div>
-    """
-    embedded = embedded.replace("</style>", screen_css + "\n</style>", 1)
-    embedded = embedded.replace("<body>", "<body>\n" + toolbar_html, 1)
-    return embedded
+def compile_xelatex_to_pdf14(tex_source: str, out_pdf: Path) -> None:
+    with tempfile.TemporaryDirectory() as tmpd:
+        tmp_dir = Path(tmpd)
+        tex_file = tmp_dir / "paper.tex"
+        tex_file.write_text(tex_source, encoding="utf-8")
+        for _ in range(2):
+            proc = subprocess.run(
+                ["xelatex", "-interaction=nonstopmode", "-halt-on-error", "paper.tex"],
+                cwd=str(tmp_dir),
+                capture_output=True,
+                text=True,
+            )
+            if proc.returncode != 0:
+                print("=== XELATEX ERROR LOG TAIL ===")
+                print("\n".join(proc.stdout.splitlines()[-45:]))
+                raise RuntimeError("XeLaTeX compilation failed")
+        raw_pdf = tmp_dir / "paper.pdf"
+        # Linearize to universal PDF-1.4 with uncompressed XRef table so all PDF viewers open cleanly
+        lin_pdf = tmp_dir / "paper_pdf14.pdf"
+        subprocess.run(
+            ["qpdf", "--linearize", "--object-streams=disable", "--force-version=1.4", str(raw_pdf), str(lin_pdf)],
+            check=True,
+        )
+        shutil.copyfile(lin_pdf, out_pdf)
 
 
 def main() -> None:
     md_text = MANUSCRIPT_MD.read_text(encoding="utf-8")
 
-    preprint_html = preprocess_markdown(md_text, include_author=True)
-    HTML(string=preprint_html, base_url=str(ROOT_DIR)).write_pdf(str(PREPRINT_PDF))
-    sanitize_to_universal_pdf14(PREPRINT_PDF)
-    print(f"[OK] Wrote Linearized PDF-1.4 Preprint: {PREPRINT_PDF} ({PREPRINT_PDF.stat().st_size / 1e3:.1f} KB)")
+    preprint_tex = markdown_to_xelatex(md_text, include_author=True)
+    compile_xelatex_to_pdf14(preprint_tex, PREPRINT_PDF)
+    print(f"[OK] Wrote XeLaTeX Linearized PDF-1.4 Preprint: {PREPRINT_PDF} ({PREPRINT_PDF.stat().st_size / 1e3:.1f} KB)")
 
-    blinded_html = preprocess_markdown(md_text, include_author=False)
-    HTML(string=blinded_html, base_url=str(ROOT_DIR)).write_pdf(str(BLINDED_PDF))
-    sanitize_to_universal_pdf14(BLINDED_PDF)
-    print(f"[OK] Wrote Linearized PDF-1.4 Blinded:  {BLINDED_PDF} ({BLINDED_PDF.stat().st_size / 1e3:.1f} KB)")
-
-    reader_html = build_self_contained_reader_html(md_text)
-    reader_out = ROOT_DIR / "manuscript/IJPDLM_Manuscript_Reader.html"
-    reader_out.write_text(reader_html, encoding="utf-8")
-    print(f"[OK] Wrote Self-Contained HTML Reader:  {reader_out} ({reader_out.stat().st_size / 1e6:.2f} MB)")
+    blinded_tex = markdown_to_xelatex(md_text, include_author=False)
+    compile_xelatex_to_pdf14(blinded_tex, BLINDED_PDF)
+    print(f"[OK] Wrote XeLaTeX Linearized PDF-1.4 Blinded:  {BLINDED_PDF} ({BLINDED_PDF.stat().st_size / 1e3:.1f} KB)")
 
 
 if __name__ == "__main__":

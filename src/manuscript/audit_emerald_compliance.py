@@ -185,7 +185,24 @@ def run_audit() -> tuple[list[tuple[str, bool, str]], bool]:
         and PREPRINT_PDF.read_bytes()[:8] == b"%PDF-1.4"
         and BLINDED_PDF.read_bytes()[:8] == b"%PDF-1.4"
     )
-    results.append(("18. Companion Preprint & Blinded PDFs valid PDF-1.4", pdf_ok, "Both %PDF-1.4 verified"))
+    results.append(("18. Companion Preprint & Blinded PDFs valid XeLaTeX PDF-1.4", pdf_ok, "Both %PDF-1.4 verified"))
+
+    # 19. Native Microsoft Word OMML (<m:oMath>) equations & ZERO raw LaTeX tokens in DOCX
+    omath_blinded = bdoc._element.xml.count("<m:oMath")
+    omath_tables = tdoc._element.xml.count("<m:oMath")
+    sdoc = Document(SUPP_DOCX)
+    omath_supp = sdoc._element.xml.count("<m:oMath")
+    bad_math_runs = []
+    for label, d_obj in [("Blinded", bdoc), ("Tables", tdoc), ("Supp", sdoc)]:
+        for p in d_obj.paragraphs:
+            if "\\" in p.text or "^" in p.text:
+                bad_math_runs.append(f"{label}:{p.text[:50]}")
+    omml_ok = omath_blinded >= 130 and omath_tables >= 25 and omath_supp >= 120 and len(bad_math_runs) == 0
+    results.append((
+        "19. Native Word OMML (<m:oMath>) equations & 0 unrendered LaTeX tokens in .docx",
+        omml_ok,
+        f"oMath(Main={omath_blinded}, Tables={omath_tables}, Supp={omath_supp}), RawTokens={len(bad_math_runs)}",
+    ))
 
     all_passed = all(ok for _, ok, _ in results)
     return results, all_passed
@@ -194,7 +211,7 @@ def run_audit() -> tuple[list[tuple[str, bool, str]], bool]:
 if __name__ == "__main__":
     checks, passed = run_audit()
     print("=" * 88)
-    print("EMERALD PUBLISHING & IJPDLM AUTHOR GUIDELINES COMPLIANCE AUDIT (18 CHECKS)")
+    print(f"EMERALD PUBLISHING & IJPDLM AUTHOR GUIDELINES COMPLIANCE AUDIT ({len(checks)} CHECKS)")
     print("=" * 88)
     for name, ok, detail in checks:
         status = "[PASS]" if ok else "[FAIL]"
@@ -203,4 +220,4 @@ if __name__ == "__main__":
     if not passed:
         print("OVERALL RESULT: FAILED ONE OR MORE CHECKS!")
         sys.exit(1)
-    print("OVERALL RESULT: 18 / 18 PASSED (100% EMERALD SCHOLARONE COMPLIANT)")
+    print(f"OVERALL RESULT: {len(checks)} / {len(checks)} PASSED (100% EMERALD SCHOLARONE COMPLIANT)")

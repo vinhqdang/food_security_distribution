@@ -221,10 +221,10 @@ def latex_math_to_html(expr: str) -> str:
 
 
 TABLE_CAPTIONS = [
-    "Table 1. Context–Intervention–Mechanism–Outcome (CIMO) design propositions instantiated in PPERM-DRO.",
-    "Table 2. Complete-territory regional food-security ecosystem benchmarks derived from 2025 USDA SRAM and 2005–2025 STARS.",
-    "Table 3. Pooled out-of-sample performance across 192 paired ecosystem-weeks under strict differential privacy (ε = 0.5, δ = 10⁻⁵).",
-    "Table 4. State-wide algorithmic scalability comparing interior-point conic optimization (Clarabel) against PPERM-ADMM.",
+    "Table I. Context–Intervention–Mechanism–Outcome (CIMO) design propositions instantiated in PPERM-DRO.",
+    "Table II. Complete-territory regional food-security ecosystem benchmarks derived from 2025 USDA SRAM and 2005–2025 STARS.",
+    "Table III. Pooled out-of-sample performance across 192 paired ecosystem-weeks under strict differential privacy (ε = 0.5, δ = 10⁻⁵).",
+    "Table IV. State-wide algorithmic scalability comparing interior-point conic optimization (Clarabel) against PPERM-ADMM.",
 ]
 
 
@@ -257,6 +257,9 @@ def preprocess_markdown(md_text: str, include_author: bool) -> str:
         return save_ph(f"<span class='math-inline'>{latex_math_to_html(m.group(1))}</span>")
 
     text = re.sub(r"\$([^$\n]+)\$", repl_inline, text)
+
+    # Remove standalone **Table I.** lines in PDF preprocess since attach_table_caption styles them cleanly
+    text = re.sub(r"^\*\*Table (?:I|II|III|IV)\.\*\*.*$", "", text, flags=re.M)
 
     # Convert ![caption](figures/...) into crisp <figure> blocks
     def repl_img(m: re.Match) -> str:

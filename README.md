@@ -3,10 +3,16 @@
 **Target Journal:** *International Journal of Physical Distribution & Logistics Management* (IJPDLM, Emerald Publishing)  
 **Article Type:** Regular Research Paper ($\le 10,000$ words including 280 words per figure/table; Harvard reference style; Microsoft Word `.docx` + Linearized `PDF-1.4` + Markdown source)
 
-### Quick Manuscript Downloads
-- **Preprint PDF (16 pages, with author block):** [Download PDF](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript/IJPDLM_Manuscript_Preprint.pdf) · [View on GitHub](manuscript/IJPDLM_Manuscript_Preprint.pdf)
+### Quick Manuscript Downloads (100% Emerald & IJPDLM Author Guidelines Compliant)
+- **Preprint PDF (16 pages, inline figures & tables, with author block):** [Download PDF](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript/IJPDLM_Manuscript_Preprint.pdf) · [View on GitHub](manuscript/IJPDLM_Manuscript_Preprint.pdf)
 - **Blinded Review PDF (16 pages, double-anonymous):** [Download PDF](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript/IJPDLM_Manuscript_Blinded.pdf) · [View on GitHub](manuscript/IJPDLM_Manuscript_Blinded.pdf)
-- **ScholarOne Word Submission (`.docx`):** [Blinded Manuscript (.docx)](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript/IJPDLM_Manuscript_Blinded.docx) · [Separate Title Page (.docx)](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript/IJPDLM_Title_Page.docx)
+- **ScholarOne Word Submission Suite (`.docx` + 300-DPI `.jpeg`/`.tif`):**
+  - [Main Blinded Manuscript (`IJPDLM_Manuscript_Blinded.docx`)](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript/IJPDLM_Manuscript_Blinded.docx)
+  - [Separate Roman-Numeral Tables (`IJPDLM_Tables.docx`)](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript/IJPDLM_Tables.docx)
+  - [Separate Figures Document (`IJPDLM_Figures.docx`)](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript/IJPDLM_Figures.docx) · [300-DPI `.jpeg` & `.tif` Figures](manuscript/submission_figures)
+  - [Separate Author Title Page (`IJPDLM_Title_Page.docx`)](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript/IJPDLM_Title_Page.docx)
+  - [Separate Acknowledgements, Ethics & Biography (`IJPDLM_Acknowledgements_and_Declarations.docx`)](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript/IJPDLM_Acknowledgements_and_Declarations.docx)
+  - [Anonymized Supplementary Proofs (`IJPDLM_Supplementary_Appendix_S1.docx`)](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript/IJPDLM_Supplementary_Appendix_S1.docx)
 - **Markdown Source:** [manuscript/IJPDLM_Manuscript.md](manuscript/IJPDLM_Manuscript.md)
 
 ---
@@ -40,30 +46,38 @@ Grounded in the **Responsiveness View** and **Design Science Research (CIMO logi
 ```text
 food_security_distribution/
 ├── manuscript/
-│   ├── IJPDLM_Manuscript_Preprint.pdf   # Full typeset 16-page journal PDF (with author block)
-│   ├── IJPDLM_Manuscript_Blinded.pdf    # Double-anonymous review 16-page PDF
-│   ├── IJPDLM_Manuscript_Blinded.docx   # ScholarOne double-anonymous review Word file
-│   ├── IJPDLM_Title_Page.docx           # ScholarOne separate author title page
-│   ├── IJPDLM_Manuscript.md             # Full Markdown manuscript source
-│   └── word_count_audit.json            # Automated IJPDLM <= 10,000-word compliance audit
+│   ├── IJPDLM_Manuscript_Preprint.pdf                  # Full typeset 16-page PDF (with author block)
+│   ├── IJPDLM_Manuscript_Blinded.pdf                   # Double-anonymous review 16-page PDF
+│   ├── IJPDLM_Manuscript_Blinded.docx                  # ScholarOne double-anonymous main body (.docx)
+│   ├── IJPDLM_Tables.docx                              # Separate Tables I–IV Word file (Emerald rule)
+│   ├── IJPDLM_Figures.docx                             # Separate Figures 1–5 Word file (Emerald rule)
+│   ├── submission_figures/                             # 300-DPI Figure_1..5.{jpeg,tif} (Emerald formats)
+│   ├── IJPDLM_Title_Page.docx                          # Separate ScholarOne author title page
+│   ├── IJPDLM_Acknowledgements_and_Declarations.docx   # Separate funding, ethics, TOP & bio file
+│   ├── IJPDLM_Supplementary_Appendix_S1.docx           # Anonymized full mathematical proofs
+│   ├── IJPDLM_Manuscript.md                            # Full Markdown manuscript source
+│   └── word_count_audit.json                           # Automated IJPDLM word-count compliance audit
 ├── docs/
-│   ├── literature_and_theory.md         # VVE Trilemma & CIMO Design Propositions (DP1-DP4)
-│   └── mathematical_proofs.md           # Full proofs of Proposition 1, Theorem 1, Proposition 2
+│   ├── literature_and_theory.md                        # VVE Trilemma & CIMO Propositions (DP1-DP4)
+│   └── mathematical_proofs.md                          # Full proofs of Prop. 1, Thm. 1, Prop. 2
 ├── references/
-│   ├── verified_references.json         # 56 Crossref-verified & official USDA references
-│   └── harvard_bibliography.md          # Formatted Emerald Harvard bibliography
-├── data/processed/                      # Curated national macro audit & 4 regional ecosystems
-├── results/                             # Raw & aggregated CSV outputs + statistical tests
-├── figures/                             # 5 publication-grade 300-DPI PNG figures
+│   ├── verified_references.json                        # 56 Crossref-verified & official USDA references
+│   └── harvard_bibliography.md                         # Formatted Emerald Harvard bibliography
+├── data/processed/                                     # Curated national macro audit & 4 regional ecosystems
+├── results/                                            # Raw & aggregated CSV outputs + statistical tests
+├── figures/                                            # 5 publication-grade 300-DPI PNG figures
 └── src/
-    ├── references/verify_references.py  # Crossref API reference verification
-    ├── data/download_data.py            # Federal dataset fetcher (USDA SRAM, STARS, Census)
+    ├── references/verify_references.py                 # Crossref API reference verification
+    ├── data/download_data.py                           # Federal dataset fetcher (USDA SRAM, STARS, Census)
     ├── data/build_empirical_benchmarks.py
-    ├── models/pperm_dro.py              # PPERM-DRO SOCP, PPERM-ADMM, and 8 baselines/ablations
+    ├── models/pperm_dro.py                             # PPERM-DRO SOCP, PPERM-ADMM, and 8 baselines
     ├── experiments/run_all_experiments.py
     ├── experiments/generate_figures.py
-    ├── manuscript/build_docx.py         # Emerald DOCX typesetter & word-count auditor
-    └── manuscript/build_pdf.py          # Linearized PDF-1.4 & standalone HTML typesetter
+    └── manuscript/
+        ├── normalize_emerald_markdown.py               # Emerald Harvard & style normalizer
+        ├── build_docx.py                               # Full ScholarOne .docx + .jpeg/.tif builder
+        ├── build_pdf.py                                # Linearized PDF-1.4 & HTML reader typesetter
+        └── audit_emerald_compliance.py                 # 18-point Emerald Author Guidelines verifier
 ```
 
 ---
@@ -72,7 +86,7 @@ food_security_distribution/
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install numpy scipy pandas matplotlib seaborn scikit-learn statsmodels cvxpy highspy python-docx openpyxl requests tqdm markdown weasyprint
+.venv/bin/pip install numpy scipy pandas matplotlib seaborn scikit-learn statsmodels cvxpy highspy python-docx openpyxl requests tqdm markdown weasyprint Pillow
 
 # 1. Fetch official USDA ERS 2025 SRAM, USDA FNA 2005-2025 STARS, and 2020 Census Gazetteer
 PYTHONPATH=. .venv/bin/python src/data/download_data.py
@@ -83,8 +97,9 @@ PYTHONPATH=. .venv/bin/python src/data/build_empirical_benchmarks.py
 # 3. Run all 4 experimental suites & statistical tests
 PYTHONPATH=. .venv/bin/python src/experiments/run_all_experiments.py
 
-# 4. Generate 300-DPI figures and export Emerald .docx + linearized PDF-1.4 manuscripts
+# 4. Generate figures, export ScholarOne .docx/.pdf package, and run 18-point Emerald compliance audit
 PYTHONPATH=. .venv/bin/python src/experiments/generate_figures.py
 PYTHONPATH=. .venv/bin/python src/manuscript/build_docx.py
 PYTHONPATH=. .venv/bin/python src/manuscript/build_pdf.py
+PYTHONPATH=. .venv/bin/python src/manuscript/audit_emerald_compliance.py
 ```

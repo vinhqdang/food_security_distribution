@@ -1,7 +1,13 @@
 # Converting Protected Visibility into Equitable Responsiveness: Privacy-Preserving Food Security Distribution (`PPERM-DRO`)
 
 **Target Journal:** *International Journal of Physical Distribution & Logistics Management* (IJPDLM, Emerald Publishing)  
-**Article Type:** Regular Research Paper ($\le 10,000$ words including 280 words per figure/table; Harvard reference style; Microsoft Word `.docx` + Markdown source)
+**Article Type:** Regular Research Paper ($\le 10,000$ words including 280 words per figure/table; Harvard reference style; Microsoft Word `.docx` + Linearized `PDF-1.4` + Markdown source)
+
+### Quick Manuscript Downloads
+- **Preprint PDF (16 pages, with author block):** [Download PDF](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript/IJPDLM_Manuscript_Preprint.pdf) · [View on GitHub](manuscript/IJPDLM_Manuscript_Preprint.pdf)
+- **Blinded Review PDF (16 pages, double-anonymous):** [Download PDF](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript/IJPDLM_Manuscript_Blinded.pdf) · [View on GitHub](manuscript/IJPDLM_Manuscript_Blinded.pdf)
+- **ScholarOne Word Submission (`.docx`):** [Blinded Manuscript (.docx)](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript/IJPDLM_Manuscript_Blinded.docx) · [Separate Title Page (.docx)](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript/IJPDLM_Title_Page.docx)
+- **Markdown Source:** [manuscript/IJPDLM_Manuscript.md](manuscript/IJPDLM_Manuscript.md)
 
 ---
 
@@ -56,7 +62,8 @@ food_security_distribution/
     ├── models/pperm_dro.py              # PPERM-DRO SOCP, PPERM-ADMM, and 8 baselines/ablations
     ├── experiments/run_all_experiments.py
     ├── experiments/generate_figures.py
-    └── manuscript/build_docx.py         # Emerald DOCX typesetter & word-count auditor
+    ├── manuscript/build_docx.py         # Emerald DOCX typesetter & word-count auditor
+    └── manuscript/build_pdf.py          # Linearized PDF-1.4 & standalone HTML typesetter
 ```
 
 ---
@@ -65,7 +72,7 @@ food_security_distribution/
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install numpy scipy pandas matplotlib seaborn scikit-learn statsmodels cvxpy highspy python-docx openpyxl requests tqdm
+.venv/bin/pip install numpy scipy pandas matplotlib seaborn scikit-learn statsmodels cvxpy highspy python-docx openpyxl requests tqdm markdown weasyprint
 
 # 1. Fetch official USDA ERS 2025 SRAM, USDA FNA 2005-2025 STARS, and 2020 Census Gazetteer
 PYTHONPATH=. .venv/bin/python src/data/download_data.py
@@ -76,7 +83,8 @@ PYTHONPATH=. .venv/bin/python src/data/build_empirical_benchmarks.py
 # 3. Run all 4 experimental suites & statistical tests
 PYTHONPATH=. .venv/bin/python src/experiments/run_all_experiments.py
 
-# 4. Generate 300-DPI figures and export Emerald .docx manuscript + word-count audit
+# 4. Generate 300-DPI figures and export Emerald .docx + linearized PDF-1.4 manuscripts
 PYTHONPATH=. .venv/bin/python src/experiments/generate_figures.py
 PYTHONPATH=. .venv/bin/python src/manuscript/build_docx.py
+PYTHONPATH=. .venv/bin/python src/manuscript/build_pdf.py
 ```

@@ -1,0 +1,5 @@
+Hub_ID,Region,Latitude,Longitude,TEFAP_Base_Supply,Retail_Donor_Supply,Total_Mean_Hub_Supply,Cold_Storage_Cap
+SE_Texas_Gulf_TX_H1,SE_Texas_Gulf_TX,29.451615,-94.986752,3489.09,5553.25,9042.34,6216.61
+SE_Texas_Gulf_TX_H2,SE_Texas_Gulf_TX,30.039271,-94.024043,3489.09,5571.58,9060.67,6229.21
+SE_Texas_Gulf_TX_H3,SE_Texas_Gulf_TX,29.511389,-95.307475,3489.09,3955.24,7444.33,5117.98
+SE_Texas_Gulf_TX_H4,SE_Texas_Gulf_TX,29.073126,-95.45296,3489.09,1977.62,5466.71,3758.36

@@ -1,0 +1,4 @@
+Hub_ID,Region,Latitude,Longitude,TEFAP_Base_Supply,Retail_Donor_Supply,Total_Mean_Hub_Supply,Cold_Storage_Cap
+Appalachia_Coalfield_KY_H1,Appalachia_Coalfield_KY,37.190252,-83.188778,1568.47,1859.62,3428.09,2356.81
+Appalachia_Coalfield_KY_H2,Appalachia_Coalfield_KY,36.884609,-83.897906,1568.47,1798.59,3367.06,2314.85
+Appalachia_Coalfield_KY_H3,Appalachia_Coalfield_KY,37.522652,-82.625448,1568.47,2092.97,3661.44,2517.24

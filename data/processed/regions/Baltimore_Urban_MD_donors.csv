@@ -1,0 +1,167 @@
+Record ID,Store Name,Store Type,City,State,County,Latitude,Longitude,Mean_Surplus_Cases,Assigned_Hub_ID
+1343424,ALDI 71144,Supermarket,Hanover,MD,ANNE ARUNDEL,39.15263,-76.73037,72.34,Baltimore_Urban_MD_H3
+1429536,ALDI 71183,Supermarket,Severn,MD,ANNE ARUNDEL,39.143,-76.65066,72.34,Baltimore_Urban_MD_H3
+491868,ALDI INC 23,Supermarket,Glen Burnie,MD,ANNE ARUNDEL,39.19601,-76.61323,72.34,Baltimore_Urban_MD_H3
+1621670,Amazon Fresh MAT8,Super Store,Glen Burnie,MD,ANNE ARUNDEL,39.19183,-76.61082,104.9,Baltimore_Urban_MD_H3
+923658,Costco Wholesale 0325,Super Store,Hanover,MD,ANNE ARUNDEL,39.15466,-76.73002,104.9,Baltimore_Urban_MD_H3
+1649990,Costco Wholesale 0203,Super Store,Glen Burnie,MD,ANNE ARUNDEL,39.19659,-76.60069,104.9,Baltimore_Urban_MD_H3
+580911,Food Lion 1543,Supermarket,Glen Burnie,MD,ANNE ARUNDEL,39.16487,-76.62331,72.34,Baltimore_Urban_MD_H3
+654327,Food Lion 2559,Supermarket,Glen Burnie,MD,ANNE ARUNDEL,39.20016,-76.6417,72.34,Baltimore_Urban_MD_H3
+1379146,Geresbeck's Food Market 708,Super Store,Pasadena,MD,ANNE ARUNDEL,39.15884,-76.51617,104.9,Baltimore_Urban_MD_H3
+586140,Giant Food 2312,Super Store,Glen Burnie,MD,ANNE ARUNDEL,39.1953,-76.61353,104.9,Baltimore_Urban_MD_H3
+1429717,Lidl 1437,Super Store,Glen Burnie,MD,ANNE ARUNDEL,39.15217,-76.61587,104.9,Baltimore_Urban_MD_H3
+719989,SAFEWAY  1926,Supermarket,Hanover,MD,ANNE ARUNDEL,39.15191,-76.72263,72.34,Baltimore_Urban_MD_H3
+1549009,Sam's Club 4771,Super Store,Severn,MD,ANNE ARUNDEL,39.14885,-76.65046,104.9,Baltimore_Urban_MD_H3
+1650233,Super 24 Market  ,Supermarket,Glen Burnie,MD,ANNE ARUNDEL,39.16191,-76.62105,72.34,Baltimore_Urban_MD_H3
+783383,TARGET STORES 1938,Super Store,Glen Burnie,MD,ANNE ARUNDEL,39.19027,-76.60993,104.9,Baltimore_Urban_MD_H3
+246076,Walmart 3490,Super Store,Hanover,MD,ANNE ARUNDEL,39.15572,-76.73241,104.9,Baltimore_Urban_MD_H3
+240504,Walmart Supercenter 1875,Super Store,Severn,MD,ANNE ARUNDEL,39.14571,-76.64866,104.9,Baltimore_Urban_MD_H3
+723475,Walmart Supercenter 2279,Super Store,Glen Burnie,MD,ANNE ARUNDEL,39.19006,-76.60577,104.9,Baltimore_Urban_MD_H3
+391658,7 MILE MARKET  ,Super Store,Pikesville,MD,BALTIMORE,39.3659,-76.71259,104.9,Baltimore_Urban_MD_H1
+1107394,A Mart  ,Large Grocery Store,Parkville,MD,BALTIMORE,39.39696,-76.54231,43.41,Baltimore_Urban_MD_H2
+1080557,Aldi 71035,Supermarket,Towson,MD,BALTIMORE,39.38544,-76.57941,72.34,Baltimore_Urban_MD_H2
+1089190,Aldi 71039,Supermarket,Catonsville,MD,BALTIMORE,39.28455,-76.76292,72.34,Baltimore_Urban_MD_H1
+1327580,Aldi 71142,Supermarket,Lutherville Timonium,MD,BALTIMORE,39.43201,-76.62068,72.34,Baltimore_Urban_MD_H2
+808697,ALDI 70038 70038,Supermarket,Dundalk,MD,BALTIMORE,39.27869,-76.50455,72.34,Baltimore_Urban_MD_H2
+1215800,ALDI 71048 71048,Supermarket,Nottingham,MD,BALTIMORE,39.39397,-76.48606,72.34,Baltimore_Urban_MD_H2
+1247963,ALDI 71049 71049,Supermarket,Owings Mill,MD,BALTIMORE,39.40518,-76.75976,72.34,Baltimore_Urban_MD_H1
+853228,ALDI 71088 71088,Supermarket,Baltimore,MD,BALTIMORE,39.33598,-76.48346,72.34,Baltimore_Urban_MD_H2
+550079,ALDI INC 21,Supermarket,Randallstown,MD,BALTIMORE,39.36332,-76.77946,72.34,Baltimore_Urban_MD_H1
+1177712,APNA Desh Grocery Store 1,Large Grocery Store,Rosedale,MD,BALTIMORE,39.32318,-76.50304,43.41,Baltimore_Urban_MD_H2
+880502,B Js Wholesale Club 40,Super Store,Nottingham,MD,BALTIMORE,39.37976,-76.49921,104.9,Baltimore_Urban_MD_H2
+1672952,B Js Wholesale Club 61,Super Store,Owings Mills,MD,BALTIMORE,39.40718,-76.77623,104.9,Baltimore_Urban_MD_H1
+800313,CARIBBEAN SUPERMARKET  ,Supermarket,Windsor Mill,MD,BALTIMORE,39.35341,-76.75723,72.34,Baltimore_Urban_MD_H1
+1557360,Catonsville Grocery Outlet 751,Supermarket,Catonsville,MD,BALTIMORE,39.28692,-76.76205,72.34,Baltimore_Urban_MD_H1
+1422423,Eddies Of Roland Park 2,Super Store,Baltimore,MD,BALTIMORE,39.37812,-76.62603,104.9,Baltimore_Urban_MD_H2
+289397,Food Lion 1412,Supermarket,Randallstown,MD,BALTIMORE,39.36144,-76.77531,72.34,Baltimore_Urban_MD_H1
+592183,Food Lion 1413,Supermarket,Perry Hall,MD,BALTIMORE,39.38879,-76.50748,72.34,Baltimore_Urban_MD_H2
+486886,GIANT FOOD 159,Super Store,Pikesville,MD,BALTIMORE,39.37895,-76.72461,104.9,Baltimore_Urban_MD_H1
+565679,GIANT FOOD 144,Super Store,Nottingham,MD,BALTIMORE,39.37429,-76.51135,104.9,Baltimore_Urban_MD_H2
+305254,GIANT FOOD 353,Super Store,Baltimore,MD,BALTIMORE,39.38636,-76.57591,104.9,Baltimore_Urban_MD_H2
+243159,GIANT FOOD 117,Super Store,Catonsville,MD,BALTIMORE,39.28155,-76.75285,104.9,Baltimore_Urban_MD_H1
+408287,GIANT FOOD 363,Super Store,Dundalk,MD,BALTIMORE,39.27803,-76.50458,104.9,Baltimore_Urban_MD_H2
+680569,GIANT FOOD 166,Super Store,Baltimore,MD,BALTIMORE,39.26619,-76.69885,104.9,Baltimore_Urban_MD_H1
+236910,GIANT FOOD 131,Super Store,Rosedale,MD,BALTIMORE,39.33768,-76.48489,104.9,Baltimore_Urban_MD_H2
+688446,GIANT FOOD 197,Super Store,Nottingham,MD,BALTIMORE,39.37358,-76.47202,104.9,Baltimore_Urban_MD_H2
+1596659,Giant Food 2334,Super Store,Parkville,MD,BALTIMORE,39.39785,-76.54572,104.9,Baltimore_Urban_MD_H2
+1066737,Giant Food Store 2304,Super Store,Nottingham,MD,BALTIMORE,39.39693,-76.47948,104.9,Baltimore_Urban_MD_H2
+1491197,Global Food 8,Supermarket,Gwynn Oak,MD,BALTIMORE,39.31338,-76.73708,72.34,Baltimore_Urban_MD_H1
+1131914,Graul's Market  ,Super Store,Towson,MD,BALTIMORE,39.3987,-76.6451,104.9,Baltimore_Urban_MD_H1
+1662682,Grocery Outlet Of Milford Mill 757,Supermarket,Windsor Mill,MD,BALTIMORE,39.35505,-76.75874,72.34,Baltimore_Urban_MD_H1
+1628336,Grocery Outlet Of Overlea 770,Supermarket,Nottingham,MD,BALTIMORE,39.36756,-76.51952,72.34,Baltimore_Urban_MD_H2
+1121113,"GW Supermarket Of Baltimore, Inc  ",Super Store,Catonsville,MD,BALTIMORE,39.29131,-76.72218,104.9,Baltimore_Urban_MD_H1
+260660,HAN-AH-REUM SUPERMARKET  ,Super Store,Catonsville,MD,BALTIMORE,39.28229,-76.75531,104.9,Baltimore_Urban_MD_H1
+1495039,Heritage International Foods Store  ,Supermarket,Randallstown,MD,BALTIMORE,39.36221,-76.78188,72.34,Baltimore_Urban_MD_H1
+1272569,Jalapenos 1  ,Supermarket,Dundalk,MD,BALTIMORE,39.26788,-76.50627,72.34,Baltimore_Urban_MD_H2
+1392975,Lidl 1413,Super Store,Catonsville,MD,BALTIMORE,39.28481,-76.74517,104.9,Baltimore_Urban_MD_H1
+1392977,Lidl 1419,Super Store,Nottingham,MD,BALTIMORE,39.3908,-76.48828,104.9,Baltimore_Urban_MD_H2
+1076006,Lotte Plaza  ,Super Store,Catonsville,MD,BALTIMORE,39.28773,-76.76438,104.9,Baltimore_Urban_MD_H1
+1361993,Market Maven 01,Super Store,Pikesville,MD,BALTIMORE,39.37951,-76.72814,104.9,Baltimore_Urban_MD_H1
+1430749,Megamart Supermarket  ,Super Store,Halethorpe,MD,BALTIMORE,39.24788,-76.64204,104.9,Baltimore_Urban_MD_H3
+1008466,MOM's Organic Market 7,Super Store,Lutherville Timonium,MD,BALTIMORE,39.43078,-76.62408,104.9,Baltimore_Urban_MD_H2
+1263518,MOM's Organic Market 18,Super Store,White Marsh,MD,BALTIMORE,39.37317,-76.45918,104.9,Baltimore_Urban_MD_H2
+995283,Randallstown African Market Int.  ,Supermarket,Randallstown,MD,BALTIMORE,39.36049,-76.78023,72.34,Baltimore_Urban_MD_H1
+1054985,Redner's Warehouse Market 96,Supermarket,Baltimore,MD,BALTIMORE,39.29629,-76.50725,72.34,Baltimore_Urban_MD_H2
+1640866,Rosedale Grocery Outlet 778,Supermarket,Rosedale,MD,BALTIMORE,39.33023,-76.51969,72.34,Baltimore_Urban_MD_H2
+660618,SAFEWAY  1469,Supermarket,Baltimore,MD,BALTIMORE,39.28978,-76.72994,72.34,Baltimore_Urban_MD_H1
+244292,SAFEWAY  1657,Supermarket,Owings Mills,MD,BALTIMORE,39.41864,-76.77689,72.34,Baltimore_Urban_MD_H1
+394874,SAFEWAY  1758,Supermarket,Nottingham,MD,BALTIMORE,39.41348,-76.46058,72.34,Baltimore_Urban_MD_H2
+372156,SAFEWAY  1880,Supermarket,Parkville,MD,BALTIMORE,39.40181,-76.54282,72.34,Baltimore_Urban_MD_H2
+960133,SAFEWAY 2979,Supermarket,Towson,MD,BALTIMORE,39.4117,-76.60886,72.34,Baltimore_Urban_MD_H2
+1476138,Safeway 73,Supermarket,Baltimore,MD,BALTIMORE,39.37444,-76.6908,72.34,Baltimore_Urban_MD_H1
+878060,Sam's Club 6651,Super Store,Catonsville,MD,BALTIMORE,39.2892,-76.73454,104.9,Baltimore_Urban_MD_H1
+1549457,Sam's Club 6650,Super Store,Rosedale,MD,BALTIMORE,39.33644,-76.48666,104.9,Baltimore_Urban_MD_H2
+1673147,Sam's Club 6650,Super Store,Rosedale,MD,BALTIMORE,39.33405,-76.48752,104.9,Baltimore_Urban_MD_H2
+1129664,Save Mart  ,Super Store,Halethorpe,MD,BALTIMORE,39.24319,-76.6498,104.9,Baltimore_Urban_MD_H3
+1039691,Save-A-Lot 61275,Supermarket,Halethorpe,MD,BALTIMORE,39.25248,-76.6926,72.34,Baltimore_Urban_MD_H3
+1300785,Save-A-Lot 61283,Supermarket,Dundalk,MD,BALTIMORE,39.26888,-76.50404,72.34,Baltimore_Urban_MD_H2
+1009706,Shop-Rite Of Timonium 542,Super Store,Lutherville Timonium,MD,BALTIMORE,39.43725,-76.62753,104.9,Baltimore_Urban_MD_H2
+389617,Shoppers Food Warehouse 2286,Super Store,Essex,MD,BALTIMORE,39.31545,-76.46352,104.9,Baltimore_Urban_MD_H2
+372809,Shoppers Food Warehouse 2287,Super Store,Baltimore,MD,BALTIMORE,39.28993,-76.71811,104.9,Baltimore_Urban_MD_H1
+1056220,Shoprite Of Perring Parkway  ,Super Store,Parkville,MD,BALTIMORE,39.3724,-76.56221,104.9,Baltimore_Urban_MD_H2
+1328058,Sprouts Farmers Market 917,Supermarket,Towson,MD,BALTIMORE,39.39821,-76.5863,72.34,Baltimore_Urban_MD_H2
+829656,Sunfresh Produce Inc  ,Supermarket,Pikesville,MD,BALTIMORE,39.37183,-76.72059,72.34,Baltimore_Urban_MD_H1
+896623,Super Giant 128,Super Store,Lutherville Timonium,MD,BALTIMORE,39.44348,-76.62459,104.9,Baltimore_Urban_MD_H2
+1047869,Super Giant Store 2305,Super Store,Parkville,MD,BALTIMORE,39.37239,-76.54173,104.9,Baltimore_Urban_MD_H2
+873230,Target Store 1142,Super Store,Towson,MD,BALTIMORE,39.39509,-76.58121,104.9,Baltimore_Urban_MD_H2
+823006,Target Stores 1541,Super Store,Pikesville,MD,BALTIMORE,39.38375,-76.7328,104.9,Baltimore_Urban_MD_H1
+1071610,The Fresh Market 086,Supermarket,Baltimore,MD,BALTIMORE,39.38463,-76.68723,72.34,Baltimore_Urban_MD_H1
+1071658,The Fresh Market 129,Supermarket,Towson,MD,BALTIMORE,39.40516,-76.60255,72.34,Baltimore_Urban_MD_H2
+758486,Trader Joe's 655,Supermarket,Pikesville,MD,BALTIMORE,39.38712,-76.73686,72.34,Baltimore_Urban_MD_H1
+1276484,Trader Joe's 649,Supermarket,Towson,MD,BALTIMORE,39.41052,-76.61863,72.34,Baltimore_Urban_MD_H2
+726415,Walmart 2435,Super Store,Dundalk,MD,BALTIMORE,39.28548,-76.49835,104.9,Baltimore_Urban_MD_H2
+832510,Walmart 3720,Super Store,Arbutus,MD,BALTIMORE,39.24839,-76.6675,104.9,Baltimore_Urban_MD_H3
+1074058,Walmart 3804,Super Store,Randallstown,MD,BALTIMORE,39.36601,-76.78159,104.9,Baltimore_Urban_MD_H1
+1673091,Walmart 2248,Super Store,Catonsville,MD,BALTIMORE,39.28175,-76.75118,104.9,Baltimore_Urban_MD_H1
+581804,Walmart Supercenter 2045,Super Store,Nottingham,MD,BALTIMORE,39.37898,-76.506,104.9,Baltimore_Urban_MD_H2
+296004,Walmart Supercenter 3489,Super Store,Rosedale,MD,BALTIMORE,39.33735,-76.48793,104.9,Baltimore_Urban_MD_H2
+1617829,Wegmans Owings Mills 125,Supermarket,Owings Mills,MD,BALTIMORE,39.41216,-76.77291,72.34,Baltimore_Urban_MD_H1
+532697,Weis Markets 123,Supermarket,Nottingham,MD,BALTIMORE,39.39932,-76.48381,72.34,Baltimore_Urban_MD_H2
+1091703,Weis Markets 228,Supermarket,Townson,MD,BALTIMORE,39.3932,-76.58102,72.34,Baltimore_Urban_MD_H2
+1091704,Weis Markets 229,Supermarket,Windsor Mills,MD,BALTIMORE,39.31276,-76.75253,72.34,Baltimore_Urban_MD_H1
+1253889,Weis Markets 85,Supermarket,Baltimore,MD,BALTIMORE,39.26677,-76.49553,72.34,Baltimore_Urban_MD_H2
+1253888,Weis Markets 84,Supermarket,Baltimore,MD,BALTIMORE,39.27277,-76.5171,72.34,Baltimore_Urban_MD_H2
+1253892,Weis Markets 89,Supermarket,Baltimore,MD,BALTIMORE,39.26156,-76.69552,72.34,Baltimore_Urban_MD_H1
+1316181,Weis Markets 206,Supermarket,Nottingham,MD,BALTIMORE,39.37405,-76.50893,72.34,Baltimore_Urban_MD_H2
+1483121,Weis Markets 87,Supermarket,Parkville,MD,BALTIMORE,39.39554,-76.52144,72.34,Baltimore_Urban_MD_H2
+1483612,Whole Foods Market 10769,Super Store,Towson,MD,BALTIMORE,39.39482,-76.61814,104.9,Baltimore_Urban_MD_H2
+1630910,ALDI 41102,Supermarket,Fulton,MD,BALTIMORE CITY,39.30672,-76.6354,72.34,Baltimore_Urban_MD_H3
+778671,ALDI 75056 75056,Supermarket,Baltimore,MD,BALTIMORE CITY,39.33795,-76.55149,72.34,Baltimore_Urban_MD_H2
+362160,ALDI INC 30,Supermarket,Baltimore,MD,BALTIMORE CITY,39.29485,-76.57133,72.34,Baltimore_Urban_MD_H2
+583731,ALDI INC 26,Supermarket,Baltimore,MD,BALTIMORE CITY,39.25867,-76.66206,72.34,Baltimore_Urban_MD_H3
+229627,ALDI INC 31,Supermarket,Baltimore,MD,BALTIMORE CITY,39.33569,-76.67619,72.34,Baltimore_Urban_MD_H1
+1167419,B. Green Cash And Carry  ,Supermarket,Baltimore,MD,BALTIMORE CITY,39.27407,-76.64153,72.34,Baltimore_Urban_MD_H3
+1219958,BJs Wholesale Club 377,Super Store,Baltimore,MD,BALTIMORE CITY,39.27937,-76.55573,104.9,Baltimore_Urban_MD_H3
+1585231,Busy Bee  ,Super Store,Baltimore,MD,BALTIMORE CITY,39.28349,-76.64674,104.9,Baltimore_Urban_MD_H3
+1422445,Eddies Of Roland Park 1,Super Store,Baltimore,MD,BALTIMORE CITY,39.35596,-76.63455,104.9,Baltimore_Urban_MD_H1
+1508971,Falls Road Shell  ,Supermarket,Baltimore,MD,BALTIMORE CITY,39.36177,-76.64598,72.34,Baltimore_Urban_MD_H1
+845100,Food Depot  ,Super Store,Baltimore,MD,BALTIMORE CITY,39.2827,-76.6534,104.9,Baltimore_Urban_MD_H3
+420562,FOOD DEPOT  ,Super Store,BALTIMORE,MD,BALTIMORE CITY,39.31835,-76.57739,104.9,Baltimore_Urban_MD_H2
+246356,GIANT FOOD 108,Super Store,Baltimore,MD,BALTIMORE CITY,39.3732,-76.61163,104.9,Baltimore_Urban_MD_H2
+587084,Giant Food 337,Super Store,Baltimore,MD,BALTIMORE CITY,39.35758,-76.70676,104.9,Baltimore_Urban_MD_H1
+462498,GIANT FOOD 145,Super Store,Baltimore,MD,BALTIMORE CITY,39.32418,-76.54511,104.9,Baltimore_Urban_MD_H2
+460628,GIANT FOOD 303,Super Store,Baltimore,MD,BALTIMORE CITY,39.32829,-76.60775,104.9,Baltimore_Urban_MD_H2
+1525182,Giant Food Store 2333,Super Store,Baltimore,MD,BALTIMORE CITY,39.27066,-76.60251,104.9,Baltimore_Urban_MD_H3
+1654629,Harris Teeter 376,Super Store,Baltimore,MD,BALTIMORE CITY,39.26806,-76.60007,104.9,Baltimore_Urban_MD_H3
+1672974,Harris Teeter 392,Super Store,Baltimore,MD,BALTIMORE CITY,39.27491,-76.56479,104.9,Baltimore_Urban_MD_H3
+1331391,Harvest Fare  ,Super Store,Baltimore,MD,BALTIMORE CITY,39.34636,-76.69782,104.9,Baltimore_Urban_MD_H1
+606263,Harvest Fare Supermarket  ,Super Store,Baltimore,MD,BALTIMORE CITY,39.35301,-76.56248,104.9,Baltimore_Urban_MD_H2
+1596129,Hazlo International Foods  ,Super Store,Baltimore,MD,BALTIMORE CITY,39.29219,-76.56435,104.9,Baltimore_Urban_MD_H2
+797920,La Mart  ,Super Store,Baltimore,MD,BALTIMORE CITY,39.25103,-76.64493,104.9,Baltimore_Urban_MD_H3
+1652696,La Mart 6  ,Super Store,Baltimore,MD,BALTIMORE CITY,39.29388,-76.69593,104.9,Baltimore_Urban_MD_H1
+1507638,Lidl 1459,Super Store,Baltimore,MD,BALTIMORE CITY,39.34075,-76.59177,104.9,Baltimore_Urban_MD_H2
+1331507,Market 21  ,Super Store,Baltimore,MD,BALTIMORE CITY,39.32878,-76.56548,104.9,Baltimore_Urban_MD_H2
+1087095,Mercado Cinco De Mayo  ,Supermarket,Baltimore,MD,BALTIMORE CITY,39.28698,-76.56872,72.34,Baltimore_Urban_MD_H3
+1238980,MOM's Organic Market 15,Super Store,Baltimore,MD,BALTIMORE CITY,39.33709,-76.63068,104.9,Baltimore_Urban_MD_H1
+1342677,Monument Street Market  ,Large Grocery Store,Baltimore,MD,BALTIMORE CITY,39.29809,-76.58753,43.41,Baltimore_Urban_MD_H3
+316013,SAFEWAY  1481,Supermarket,Baltimore,MD,BALTIMORE CITY,39.28023,-76.57961,72.34,Baltimore_Urban_MD_H3
+536714,SAFEWAY  1482,Supermarket,Baltimore,MD,BALTIMORE CITY,39.31657,-76.61688,72.34,Baltimore_Urban_MD_H3
+616907,SAFEWAY  1513,Supermarket,Baltimore,MD,BALTIMORE CITY,39.33998,-76.57235,72.34,Baltimore_Urban_MD_H2
+267518,Save A Lot 277,Supermarket,Baltimore,MD,BALTIMORE CITY,39.3123,-76.61804,72.34,Baltimore_Urban_MD_H3
+1154879,Save A Lot 61277,Supermarket,Baltimore,MD,BALTIMORE CITY,39.31089,-76.67443,72.34,Baltimore_Urban_MD_H1
+1157898,Save A Lot 61276,Supermarket,Baltimore,MD,BALTIMORE CITY,39.29865,-76.62852,72.34,Baltimore_Urban_MD_H3
+1215976,Save A Lot 951,Supermarket,Baltimore,MD,BALTIMORE CITY,39.33916,-76.66721,72.34,Baltimore_Urban_MD_H1
+1263013,Save A Lot 61282,Supermarket,Baltimore,MD,BALTIMORE CITY,39.29848,-76.58176,72.34,Baltimore_Urban_MD_H3
+683654,Save-A-Lot 266,Supermarket,Brooklyn Park,MD,BALTIMORE CITY,39.22498,-76.61346,72.34,Baltimore_Urban_MD_H3
+667153,SAVE-A-LOT  537,Supermarket,Baltimore,MD,BALTIMORE CITY,39.3072,-76.62794,72.34,Baltimore_Urban_MD_H3
+582185,SAVE-A-LOT  540,Supermarket,Baltimore,MD,BALTIMORE CITY,39.36041,-76.70811,72.34,Baltimore_Urban_MD_H1
+457238,SAVE-A-LOT  543,Supermarket,Baltimore,MD,BALTIMORE CITY,39.31403,-76.56811,72.34,Baltimore_Urban_MD_H2
+1508308,Savemart Supermarket Baltimore  ,Super Store,Baltimore,MD,BALTIMORE CITY,39.28904,-76.53619,104.9,Baltimore_Urban_MD_H2
+835257,Shoppers Food Warehouse 2299,Super Store,Baltimore,MD,BALTIMORE CITY,39.31589,-76.65221,104.9,Baltimore_Urban_MD_H1
+1186783,Shoppers Food Warehouse 2399,Super Store,Baltimore,MD,BALTIMORE CITY,39.35868,-76.59586,104.9,Baltimore_Urban_MD_H2
+1156970,Shoprite Of Liberty Heights 568,Super Store,Gwynn Oak,MD,BALTIMORE CITY,39.33015,-76.69565,104.9,Baltimore_Urban_MD_H1
+1412036,Sprouts Famers Market 920,Supermarket,Baltimore,MD,BALTIMORE CITY,39.27728,-76.56174,72.34,Baltimore_Urban_MD_H3
+1209546,STREETS MARKET 4,Supermarket,Baltimore,MD,BALTIMORE CITY,39.29133,-76.61529,72.34,Baltimore_Urban_MD_H3
+1436719,STREETS MARKET Yard 56,Supermarket,Baltimore,MD,BALTIMORE CITY,39.28639,-76.54633,72.34,Baltimore_Urban_MD_H2
+1454701,STREETS MARKET ,Supermarket,Baltimore,MD,BALTIMORE CITY,39.32603,-76.61574,72.34,Baltimore_Urban_MD_H2
+1047872,Super Giant Store 2306,Super Store,Baltimore,MD,BALTIMORE CITY,39.33775,-76.63566,104.9,Baltimore_Urban_MD_H1
+1669771,Superfresh Supermarket  ,Super Store,Baltimore,MD,BALTIMORE CITY,39.28438,-76.63548,104.9,Baltimore_Urban_MD_H3
+1118108,Target Store 2845,Super Store,Baltimore,MD,BALTIMORE CITY,39.27481,-76.5665,104.9,Baltimore_Urban_MD_H3
+720305,The Market at Highlandtown  ,Super Store,Baltimore,MD,BALTIMORE CITY,39.28669,-76.5648,104.9,Baltimore_Urban_MD_H3
+1666187,Tiger Market  ,Super Store,Baltimore,MD,BALTIMORE CITY,39.28301,-76.65347,104.9,Baltimore_Urban_MD_H3
+561217,Whole Foods Market 10064,Super Store,Baltimore,MD,BALTIMORE CITY,39.36786,-76.64915,104.9,Baltimore_Urban_MD_H1
+1400694,Whole Foods Market 10638,Super Store,Baltimore,MD,BALTIMORE CITY,39.28259,-76.59853,104.9,Baltimore_Urban_MD_H3
+450023,GIANT FOOD 344,Super Store,Elkridge,MD,HOWARD,39.20982,-76.77856,104.9,Baltimore_Urban_MD_H1
+1027387,Green Valley Marketplace 51,Super Store,Elkridge,MD,HOWARD,39.20727,-76.72939,104.9,Baltimore_Urban_MD_H3
+801394,MOM's Organic Market 4,Super Store,Jessup,MD,HOWARD,39.16874,-76.7863,104.9,Baltimore_Urban_MD_H1
+1015799,Sysco Discount Food Center  ,Supermarket,Elkridge,MD,HOWARD,39.17904,-76.77109,72.34,Baltimore_Urban_MD_H1

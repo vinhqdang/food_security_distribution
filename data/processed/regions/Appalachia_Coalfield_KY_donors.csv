@@ -1,0 +1,75 @@
+Record ID,Store Name,Store Type,City,State,County,Latitude,Longitude,Mean_Surplus_Cases,Assigned_Hub_ID
+585421,FOOD CITY  428,Supermarket,Middlesboro,KY,BELL,36.60841,-83.70015,71.8,Appalachia_Coalfield_KY_H2
+751052,HOUCHENS SAVE A LOT 171,Supermarket,Middlesboro,KY,BELL,36.61427,-83.70615,71.8,Appalachia_Coalfield_KY_H2
+751125,HOUCHENS SAVE A LOT 172,Supermarket,Pineville,KY,BELL,36.76167,-83.69497,71.8,Appalachia_Coalfield_KY_H2
+698027,KROGER 355,Super Store,Middlesboro,KY,BELL,36.61458,-83.70363,104.11,Appalachia_Coalfield_KY_H2
+674409,Long's Pic Pac  ,Super Store,Pineville,KY,BELL,36.76204,-83.6947,104.11,Appalachia_Coalfield_KY_H2
+276101,Walmart 739,Super Store,Middlesboro,KY,BELL,36.62422,-83.71636,104.11,Appalachia_Coalfield_KY_H2
+955608,Houchen's Save A Lot 418,Supermarket,Jackson,KY,BREATHITT,37.56872,-83.40047,71.8,Appalachia_Coalfield_KY_H1
+758392,Jackson IGA  ,Supermarket,Jackson,KY,BREATHITT,37.55213,-83.35775,71.8,Appalachia_Coalfield_KY_H1
+433824,Walmart 693,Super Store,Jackson,KY,BREATHITT,37.55203,-83.35757,104.11,Appalachia_Coalfield_KY_H1
+577069,HOUCHENS SAVE A LOT 080,Supermarket,Manchester,KY,CLAY,37.16152,-83.76015,71.8,Appalachia_Coalfield_KY_H2
+366941,HOUCHENS SAVE A LOT 082,Supermarket,Manchester,KY,CLAY,37.25145,-83.85138,71.8,Appalachia_Coalfield_KY_H2
+1598752,Manchester IGA 9624,Super Store,Manchester,KY,CLAY,37.13969,-83.77134,104.11,Appalachia_Coalfield_KY_H2
+638809,Walmart STORE 545,Super Store,Manchester,KY,CLAY,37.14007,-83.77197,104.11,Appalachia_Coalfield_KY_H2
+738197,FOOD CITY 471,Supermarket,Prestonsburg,KY,FLOYD,37.6857,-82.7823,71.8,Appalachia_Coalfield_KY_H3
+1179583,Martins Iga 1854,Large Grocery Store,Martin,KY,FLOYD,37.5619,-82.76038,43.08,Appalachia_Coalfield_KY_H3
+623659,McDowell IGA  ,Supermarket,MC Dowell,KY,FLOYD,37.45849,-82.74915,71.8,Appalachia_Coalfield_KY_H3
+290999,Save A Lot Martin 23505,Supermarket,Martin,KY,FLOYD,37.55667,-82.77211,71.8,Appalachia_Coalfield_KY_H3
+408767,Save A Lot Prestonsburg 21614,Supermarket,Prestonsburg,KY,FLOYD,37.65517,-82.78213,71.8,Appalachia_Coalfield_KY_H3
+378049,Super Dollar Discount Foods 2457,Supermarket,Prestonsburg,KY,FLOYD,37.65904,-82.78729,71.8,Appalachia_Coalfield_KY_H3
+720251,Walmart STORE  696,Super Store,Prestonsburg,KY,FLOYD,37.65517,-82.78213,104.11,Appalachia_Coalfield_KY_H3
+1444752,Cash Saver  ,Super Store,Harlan,KY,HARLAN,36.84292,-83.32398,104.11,Appalachia_Coalfield_KY_H1
+709806,Dons Super Saver Inc  ,Super Store,Harlan,KY,HARLAN,36.8194,-83.31824,104.11,Appalachia_Coalfield_KY_H1
+330519,FOOD CITY 437,Supermarket,HARLAN,KY,HARLAN,36.82551,-83.32267,71.8,Appalachia_Coalfield_KY_H1
+491755,FOOD CITY 468,Supermarket,Cumberland,KY,HARLAN,36.9749,-82.98328,71.8,Appalachia_Coalfield_KY_H1
+751096,HOUCHENS SAVE A LOT 426,Supermarket,EVARTS,KY,HARLAN,36.88691,-83.14289,71.8,Appalachia_Coalfield_KY_H1
+751129,HOUCHENS SAVE A LOT 173,Supermarket,Harlan,KY,HARLAN,36.83585,-83.32698,71.8,Appalachia_Coalfield_KY_H1
+360920,Walmart 1743,Super Store,Harlan,KY,HARLAN,36.81957,-83.31715,104.11,Appalachia_Coalfield_KY_H1
+751094,HOUCHENS SAVE A LOT 423,Supermarket,Hindman,KY,KNOTT,37.315,-82.93955,71.8,Appalachia_Coalfield_KY_H1
+730518,HOUCHENS IGA 056,Supermarket,Barbourville,KY,KNOX,36.85941,-83.86932,71.8,Appalachia_Coalfield_KY_H2
+665819,HOUCHENS SAVE A LOT 077,Supermarket,Barbourville,KY,KNOX,36.85772,-83.87189,71.8,Appalachia_Coalfield_KY_H2
+353190,HOUCHENS SAVE A LOT 174,Supermarket,Corbin,KY,KNOX,36.95787,-84.0707,71.8,Appalachia_Coalfield_KY_H2
+666036,Walmart STORE 1189,Super Store,Barbourville,KY,KNOX,36.85941,-83.86932,104.11,Appalachia_Coalfield_KY_H2
+955607,Houchen's Save A Lot 417,Supermarket,Hyden,KY,LESLIE,37.15495,-83.36969,71.8,Appalachia_Coalfield_KY_H1
+754561,Hyden IGA  ,Large Grocery Store,HYDEN,KY,LESLIE,37.13237,-83.44505,43.08,Appalachia_Coalfield_KY_H1
+360363,FOOD CITY 436,Supermarket,Whitesburg,KY,LETCHER,37.12492,-82.84253,71.8,Appalachia_Coalfield_KY_H1
+527913,Food World IGA  ,Supermarket,Neon,KY,LETCHER,37.17847,-82.6789,71.8,Appalachia_Coalfield_KY_H3
+532910,Pic Pac Grocery & Deli  ,Supermarket,ISOM,KY,LETCHER,37.18769,-82.88915,71.8,Appalachia_Coalfield_KY_H1
+1337469,Price Less Foods 483,Supermarket,Whitesburg,KY,LETCHER,37.11612,-82.79607,71.8,Appalachia_Coalfield_KY_H1
+1311148,Save A Lot Jenkins 45107,Supermarket,Jenkins,KY,LETCHER,37.17112,-82.636,71.8,Appalachia_Coalfield_KY_H3
+477248,Save A Lot Whitesburg 23582,Supermarket,Whitesburg,KY,LETCHER,37.12428,-82.8399,71.8,Appalachia_Coalfield_KY_H1
+251734,Walmart STORE 552,Super Store,WHITESBURG,KY,LETCHER,37.11643,-82.79539,104.11,Appalachia_Coalfield_KY_H1
+1142773,"Salyersville Iga, LLC 0798",Supermarket,Salyersville,KY,MAGOFFIN,37.74686,-83.06186,71.8,Appalachia_Coalfield_KY_H3
+696580,Save A Lot Salyersville 24291,Supermarket,Salyersville,KY,MAGOFFIN,37.74044,-83.04833,71.8,Appalachia_Coalfield_KY_H3
+751128,HOUCHENS SAVE A LOT 422,Supermarket,Inez,KY,MARTIN,37.87249,-82.55626,71.8,Appalachia_Coalfield_KY_H3
+1259477,"Warfield Iga, Llc  ",Supermarket,Warfield,KY,MARTIN,37.83527,-82.44063,71.8,Appalachia_Coalfield_KY_H3
+230444,FOOD CITY 438,Supermarket,Hazard,KY,PERRY,37.27904,-83.21838,71.8,Appalachia_Coalfield_KY_H1
+291228,Happy IGA  ,Large Grocery Store,Happy,KY,PERRY,37.20523,-83.09077,43.08,Appalachia_Coalfield_KY_H1
+751098,HOUCHENS SAVE A LOT 424,Supermarket,Hazard,KY,PERRY,37.26015,-83.19968,71.8,Appalachia_Coalfield_KY_H1
+751097,HOUCHENS SAVE A LOT 425,Supermarket,Hazard,KY,PERRY,37.28823,-83.20876,71.8,Appalachia_Coalfield_KY_H1
+803046,United Grocery Outlet 24,Supermarket,Hazard,KY,PERRY,37.27966,-83.23222,71.8,Appalachia_Coalfield_KY_H1
+546650,Walmart Supercenter 1247,Super Store,Hazard,KY,PERRY,37.29827,-83.21423,104.11,Appalachia_Coalfield_KY_H1
+503381,FOOD CITY 425,Supermarket,S Williamson,KY,PIKE,37.65492,-82.26997,71.8,Appalachia_Coalfield_KY_H3
+424917,Food City 458,Supermarket,Pikeville,KY,PIKE,37.5046,-82.53673,71.8,Appalachia_Coalfield_KY_H3
+758992,Food City 475,Supermarket,Pikeville,KY,PIKE,37.44016,-82.50894,71.8,Appalachia_Coalfield_KY_H3
+1547219,Food City Gas N Go Express 3458,Supermarket,Pikeville,KY,PIKE,37.50412,-82.53528,71.8,Appalachia_Coalfield_KY_H3
+751127,HOUCHENS SAVE A LOT 421,Supermarket,Pikeville,KY,PIKE,37.47069,-82.53384,71.8,Appalachia_Coalfield_KY_H3
+566533,JUSTICE QUALITY FOODS 002,Supermarket,Regina,KY,PIKE,37.3681,-82.41455,71.8,Appalachia_Coalfield_KY_H3
+342526,JUSTICE QUALITY FOODS 003,Large Grocery Store,Pikeville,KY,PIKE,37.38686,-82.5386,43.08,Appalachia_Coalfield_KY_H3
+248048,JUSTICE QUALITY FOODS 001,Supermarket,MCCARR,KY,PIKE,37.59398,-82.16837,71.8,Appalachia_Coalfield_KY_H3
+1602558,Pikeville Fresh Market  ,Supermarket,Pikeville,KY,PIKE,37.48547,-82.52468,71.8,Appalachia_Coalfield_KY_H3
+1571304,Quick Market #1  ,Large Grocery Store,Pikeville,KY,PIKE,37.53231,-82.46822,43.08,Appalachia_Coalfield_KY_H3
+1242769,Save A Lot Phelps 45108,Supermarket,Phelps,KY,PIKE,37.51014,-82.1595,71.8,Appalachia_Coalfield_KY_H3
+250276,Save A Lot South Williamson 23506,Supermarket,GOODY,KY,PIKE,37.66034,-82.27358,71.8,Appalachia_Coalfield_KY_H3
+1137979,Save A Lot Virgie 25000,Supermarket,Virgie,KY,PIKE,37.34079,-82.59039,71.8,Appalachia_Coalfield_KY_H3
+257029,SUPER DOLLAR 2446,Supermarket,Pikeville,KY,PIKE,37.49282,-82.49082,71.8,Appalachia_Coalfield_KY_H3
+677615,Walmart 1505,Super Store,Pikeville,KY,PIKE,37.50705,-82.54037,104.11,Appalachia_Coalfield_KY_H3
+581755,Walmart Supercenter 2548,Super Store,South Williamson,KY,PIKE,37.65917,-82.27259,104.11,Appalachia_Coalfield_KY_H3
+590547,HOUCHENS SAVE A LOT 079,Supermarket,Corbin,KY,WHITLEY,36.92505,-84.11298,71.8,Appalachia_Coalfield_KY_H2
+700349,HOUCHENS SAVE A LOT 078,Supermarket,Williamsburg,KY,WHITLEY,36.72282,-84.16248,71.8,Appalachia_Coalfield_KY_H2
+885317,Houchens Save A Lot 170,Supermarket,Williamsburg,KY,WHITLEY,36.71595,-84.15482,71.8,Appalachia_Coalfield_KY_H2
+254822,KROGER #L-00719 L719,Super Store,CORBIN,KY,WHITLEY,36.9285,-84.1045,104.11,Appalachia_Coalfield_KY_H2
+428459,KROGER #L-00760 L760,Super Store,CORBIN,KY,WHITLEY,36.9598,-84.07368,104.11,Appalachia_Coalfield_KY_H2
+418286,Walmart 1048,Super Store,Williamsburg,KY,WHITLEY,36.72183,-84.17044,104.11,Appalachia_Coalfield_KY_H2
+910679,Williamsburg IGA 57,Supermarket,Williamsburg,KY,WHITLEY,36.79323,-84.171,71.8,Appalachia_Coalfield_KY_H2

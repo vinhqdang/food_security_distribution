@@ -1,0 +1,5 @@
+region_id,archetype,state,n_counties,n_tracts,population_2020,snap_households,no_vehicle_households,urban_tract_share,lila_half10_euclidean,lila_half10_driving,lila_1and10_euclidean,lila_1and10_driving,hidden_road_lila_tracts,active_full_line_donors,n_hubs,mean_weekly_demand_cases,mean_weekly_supply_cases,mean_retail_churn_rate,mean_road_tortuosity
+Baltimore_Urban_MD,Dense Transit-Dependent Urban Core,Maryland,1,198,585685,59197,68130,1.0,10,33,0,1,1,166,3,31261.8,26885.2,0.822,1.478
+SE_Texas_Gulf_TX,Sprawling Flood-Prone Sunbelt Corridor,Texas,5,283,1110613,47005,21606,0.788,37,54,12,20,8,119,4,36062.9,31014.1,0.602,1.437
+Mississippi_Delta_MS,Agricultural Persistent-Poverty Rural,Mississippi,18,117,356319,28843,13987,0.35,19,30,4,18,14,46,3,11821.5,10166.5,0.758,1.449
+Appalachia_Coalfield_KY,Mountainous High-Tortuosity Rural,Kentucky,14,132,344216,35491,12950,0.076,5,8,1,5,4,74,3,12158.7,10456.6,0.704,1.329

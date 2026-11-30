@@ -1,0 +1,4 @@
+Hub_ID,Region,Latitude,Longitude,TEFAP_Base_Supply,Retail_Donor_Supply,Total_Mean_Hub_Supply,Cold_Storage_Cap
+Mississippi_Delta_MS_H1,Mississippi_Delta_MS,33.979635,-90.15889,1524.97,2275.4,3800.37,2612.75
+Mississippi_Delta_MS_H2,Mississippi_Delta_MS,32.681497,-90.545025,1524.97,1418.3,2943.27,2023.5
+Mississippi_Delta_MS_H3,Mississippi_Delta_MS,33.510941,-90.791335,1524.97,1897.88,3422.85,2353.21

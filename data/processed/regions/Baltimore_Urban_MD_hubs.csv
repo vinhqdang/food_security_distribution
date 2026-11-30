@@ -1,0 +1,4 @@
+Hub_ID,Region,Latitude,Longitude,TEFAP_Base_Supply,Retail_Donor_Supply,Total_Mean_Hub_Supply,Cold_Storage_Cap
+Baltimore_Urban_MD_H1,Baltimore_Urban_MD,39.322069,-76.677267,4032.77,4640.8,8673.57,5963.08
+Baltimore_Urban_MD_H2,Baltimore_Urban_MD,39.330824,-76.574847,4032.77,5751.28,9784.05,6726.53
+Baltimore_Urban_MD_H3,Baltimore_Urban_MD,39.290428,-76.621654,4032.77,4394.85,8427.62,5793.99

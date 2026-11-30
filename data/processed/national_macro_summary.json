@@ -1,0 +1,23 @@
+{
+  "total_tracts_2020": 84119,
+  "populated_tracts_gt100": 83487,
+  "total_population_2020": 331449281,
+  "total_low_income_population": 234624868,
+  "total_snap_households": 15568158,
+  "total_no_vehicle_households": 10791010,
+  "lila_1and10_euclidean_tracts": 2356,
+  "lila_1and10_driving_tracts": 6301,
+  "hidden_road_lila_1and10_tracts": 3945,
+  "lila_1and10_tract_increase_pct": 167.44,
+  "lila_vehicle_euclidean_tracts": 2194,
+  "lila_vehicle_driving_tracts": 4642,
+  "lalowi_1and10_pop_euclidean": 23324504,
+  "lalowi_1and10_pop_driving": 49667746,
+  "lalowi_1and10_pop_increase_pct": 112.94,
+  "total_historical_snap_retailers_2005_2025": 703441,
+  "active_snap_retailers_2025": 249063,
+  "exited_snap_retailers_2005_2025": 454378,
+  "historical_exit_rate_pct": 64.59,
+  "active_full_line_grocers_2025": 44143,
+  "active_limited_assortment_2025": 183580
+}

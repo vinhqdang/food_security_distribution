@@ -87,7 +87,7 @@ def _replace_sub_sup(s: str) -> str:
                 grp = _find_brace_group(s, i + 1)
                 if grp is not None:
                     inner, nxt = grp
-                    out.append(f"<{tag}>{inner}</{tag}>")
+                    out.append(f"<{tag}>{_replace_sub_sup(inner)}</{tag}>")
                     i = nxt
                     continue
             out.append(s[i])
@@ -626,16 +626,135 @@ hr {{
 """
 
 
+def sanitize_to_universal_pdf14(pdf_path: Path) -> None:
+    """
+    Convert WeasyPrint PDF-1.7 output into a universally compatible, linearized PDF-1.4
+    with classic ASCII xref tables (no XRef streams, no non-ASCII header emoji) via Ghostscript + qpdf.
+    """
+    import subprocess
+    gs_tmp = pdf_path.with_suffix(".gs.pdf")
+    lin_tmp = pdf_path.with_suffix(".lin.pdf")
+    subprocess.run(
+        [
+            "gs", "-sDEVICE=pdfwrite",
+            "-dCompatibilityLevel=1.4",
+            "-dNOPAUSE", "-dQUIET", "-dBATCH",
+            "-dEmbedAllFonts=true",
+            "-dSubsetFonts=true",
+            "-dAutoRotatePages=/None",
+            "-dDownsampleColorImages=true",
+            "-dColorImageDownsampleType=/Bicubic",
+            "-dColorImageResolution=220",
+            f"-sOutputFile={gs_tmp}",
+            str(pdf_path),
+        ],
+        check=True,
+    )
+    subprocess.run(
+        [
+            "qpdf",
+            "--linearize",
+            "--object-streams=disable",
+            "--force-version=1.4",
+            str(gs_tmp),
+            str(lin_tmp),
+        ],
+        check=True,
+    )
+    gs_tmp.unlink(missing_ok=True)
+    lin_tmp.replace(pdf_path)
+
+
+def build_self_contained_reader_html(md_text: str) -> str:
+    """Build a standalone single-file interactive HTML preprint reader with base64-embedded figures."""
+    import base64
+    raw_html = preprocess_markdown(md_text, include_author=True)
+
+    def embed_uri(m: re.Match) -> str:
+        uri = m.group(1)
+        if uri.startswith("file://"):
+            fpath = Path(uri.replace("file://", ""))
+            if fpath.exists():
+                b64 = base64.b64encode(fpath.read_bytes()).decode("ascii")
+                return f"src='data:image/png;base64,{b64}'"
+        return m.group(0)
+
+    embedded = re.sub(r"src='(file://[^']+)'", embed_uri, raw_html)
+    # Add clean centered screen reader container + 1-click PDF download bar
+    screen_css = """
+    @media screen {
+        html { background: #E4E7EB; }
+        body {
+            max-width: 860px;
+            margin: 24px auto;
+            padding: 40px 52px;
+            background: #FFFFFF;
+            box-shadow: 0 4px 20px rgba(16, 42, 67, 0.12);
+            border-radius: 6px;
+        }
+        .reader-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #102A43;
+            color: #FFFFFF;
+            padding: 10px 16px;
+            border-radius: 5px;
+            margin-bottom: 22px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 13px;
+        }
+        .reader-toolbar a, .reader-toolbar button {
+            background: #0072B2;
+            color: #FFFFFF;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 12.5px;
+            cursor: pointer;
+            margin-left: 8px;
+        }
+        .reader-toolbar a:hover, .reader-toolbar button:hover {
+            background: #005A8D;
+        }
+    }
+    @media print {
+        .reader-toolbar { display: none !important; }
+    }
+    """
+    toolbar_html = """
+    <div class="reader-toolbar">
+        <span><b>IJPDLM Working Preprint</b> — 16 pages · 8,941 / 10,000 words · 5 Figures · 4 Tables</span>
+        <div>
+            <a href="https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript/IJPDLM_Manuscript_Preprint.pdf" target="_blank" rel="noopener">⬇ Download PDF (1.4)</a>
+            <button onclick="window.print()">🖨 Print / Save PDF</button>
+        </div>
+    </div>
+    """
+    embedded = embedded.replace("</style>", screen_css + "\n</style>", 1)
+    embedded = embedded.replace("<body>", "<body>\n" + toolbar_html, 1)
+    return embedded
+
+
 def main() -> None:
     md_text = MANUSCRIPT_MD.read_text(encoding="utf-8")
 
     preprint_html = preprocess_markdown(md_text, include_author=True)
     HTML(string=preprint_html, base_url=str(ROOT_DIR)).write_pdf(str(PREPRINT_PDF))
-    print(f"[OK] Wrote Preprint PDF: {PREPRINT_PDF} ({PREPRINT_PDF.stat().st_size / 1e6:.2f} MB)")
+    sanitize_to_universal_pdf14(PREPRINT_PDF)
+    print(f"[OK] Wrote Linearized PDF-1.4 Preprint: {PREPRINT_PDF} ({PREPRINT_PDF.stat().st_size / 1e3:.1f} KB)")
 
     blinded_html = preprocess_markdown(md_text, include_author=False)
     HTML(string=blinded_html, base_url=str(ROOT_DIR)).write_pdf(str(BLINDED_PDF))
-    print(f"[OK] Wrote Blinded PDF:  {BLINDED_PDF} ({BLINDED_PDF.stat().st_size / 1e6:.2f} MB)")
+    sanitize_to_universal_pdf14(BLINDED_PDF)
+    print(f"[OK] Wrote Linearized PDF-1.4 Blinded:  {BLINDED_PDF} ({BLINDED_PDF.stat().st_size / 1e3:.1f} KB)")
+
+    reader_html = build_self_contained_reader_html(md_text)
+    reader_out = ROOT_DIR / "manuscript/IJPDLM_Manuscript_Reader.html"
+    reader_out.write_text(reader_html, encoding="utf-8")
+    print(f"[OK] Wrote Self-Contained HTML Reader:  {reader_out} ({reader_out.stat().st_size / 1e6:.2f} MB)")
 
 
 if __name__ == "__main__":

@@ -128,10 +128,10 @@ def format_reference_line(line: str) -> str:
 def main() -> None:
     text = MD_PATH.read_text(encoding="utf-8")
 
-    # 1. Replace Structured Abstract block
+    # 1. Replace Structured Abstract block (use lambda so \v in \varepsilon is literal!)
     text = re.sub(
         r"## Structured Abstract\s+.*?\n---",
-        NEW_ABSTRACT_BLOCK + "\n\n---",
+        lambda _: NEW_ABSTRACT_BLOCK + "\n\n---",
         text,
         count=1,
         flags=re.S,

@@ -6,8 +6,7 @@
 
 **Design/methodology/approach** – Using Design Science Research and CIMO logic, we merge all 84,119 US Census tracts from the 2025 USDA `SRAM` atlas with 703,441 historical SNAP retailers (2005–2025), formulating and proving deconvolved distributionally robust allocation (`PPERM-DRO`) and solver `PPERM-ADMM` across four regional ecosystems (730 tracts; 192 weeks).
 
-**Findings** – Road driving distances nearly triple `LILA 1&10` food deserts versus Euclidean radii (+167.4%; 49.67M low-income residents) alongside 64.59% 20-year retailer churn. At strict privacy ($
-arepsilon = 0.5$), naive DP performs worse than non-sharing, whereas `PPERM-DRO` cuts social cost by 11.6% versus siloed dispatch and 14.4%–26.9% versus naive DP ($p < 10^{-30}$), reduces perishable waste by 43.0%–48.5%, and raises smallest-quartile fill rates by +12.9 percentage points.
+**Findings** – Road driving distances nearly triple `LILA 1&10` food deserts versus Euclidean radii (+167.4%; 49.67M low-income residents) alongside 64.59% 20-year retailer churn. At strict privacy ($\varepsilon = 0.5$), naive DP performs worse than non-sharing, whereas `PPERM-DRO` cuts social cost by 11.6% versus siloed dispatch and 14.4%–26.9% versus naive DP ($p < 10^{-30}$), reduces perishable waste by 43.0%–48.5%, and raises smallest-quartile fill rates by +12.9 percentage points.
 
 **Practical implications** – Delivers a license-free solver scaling to 2,000 tracts under one second.
 
@@ -238,8 +237,7 @@ This study involves no human participants, animal subjects, or primary personall
 
 Digital supply chain ecosystems hold immense promise for alleviating food insecurity, yet converting digital visibility into coordinated physical distribution without turning visibility into stakeholder vulnerability remains a defining challenge. Combining a nationwide empirical audit of 84,119 US Census tracts and 703,441 longitudinal SNAP retailers with CIMO-grounded Design Science Research, this paper developed and validated `PPERM-DRO`. By uniting vector Rényi differential privacy, Empirical-Bayes spatial shrinkage, spectral cryptographic variance deconvolution, and road-impedance tail-equity governance, `PPERM-DRO` enables food-security ecosystems to protect sensitive commercial and household records while delivering responsive, low-waste, and spatially just nourishment to the communities that need it most.
 
----
-## References
+---## References
 
 Abowd, J.M. (2018), "The U.S. Census Bureau adopts differential privacy", *Proceedings of the 24th ACM SIGKDD International Conference on Knowledge Discovery & Data Mining*, pp. 2867–2867, doi: 10.1145/3219819.3226070.
 

@@ -1,19 +1,13 @@
 # Converting Protected Visibility into Equitable Responsiveness: Privacy-Preserving Food Security Distribution (`PPERM-DRO`)
 
-**Target Journal:** *International Journal of Physical Distribution & Logistics Management* (IJPDLM, Emerald Publishing)  
-**Article Type:** Regular Research Paper ($\le 10,000$ words including 280 words per figure/table; Harvard reference style; Microsoft Word `.docx` + Linearized `PDF-1.4` + Markdown source)
+**Target Journal:** *European Journal of Operational Research* (EJOR, Elsevier — Official `elsarticle` LaTeX Submission Package)  
+**OR Classification:** OR in Societal Problem Analysis · Distributionally Robust Optimization · Conic Programming & Operator Splitting
 
-### Quick Manuscript Downloads (100% Emerald & IJPDLM Author Guidelines Compliant)
-- **Preprint PDF (16 pages, inline figures & tables, with author block):** [Download PDF](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript/IJPDLM_Manuscript_Preprint.pdf) · [View on GitHub](manuscript/IJPDLM_Manuscript_Preprint.pdf)
-- **Blinded Review PDF (16 pages, double-anonymous):** [Download PDF](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript/IJPDLM_Manuscript_Blinded.pdf) · [View on GitHub](manuscript/IJPDLM_Manuscript_Blinded.pdf)
-- **ScholarOne Word Submission Suite (`.docx` + 300-DPI `.jpeg`/`.tif`):**
-  - [Main Blinded Manuscript (`IJPDLM_Manuscript_Blinded.docx`)](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript/IJPDLM_Manuscript_Blinded.docx)
-  - [Separate Roman-Numeral Tables (`IJPDLM_Tables.docx`)](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript/IJPDLM_Tables.docx)
-  - [Separate Figures Document (`IJPDLM_Figures.docx`)](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript/IJPDLM_Figures.docx) · [300-DPI `.jpeg` & `.tif` Figures](manuscript/submission_figures)
-  - [Separate Author Title Page (`IJPDLM_Title_Page.docx`)](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript/IJPDLM_Title_Page.docx)
-  - [Separate Acknowledgements, Ethics & Biography (`IJPDLM_Acknowledgements_and_Declarations.docx`)](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript/IJPDLM_Acknowledgements_and_Declarations.docx)
-  - [Anonymized Supplementary Proofs (`IJPDLM_Supplementary_Appendix_S1.docx`)](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript/IJPDLM_Supplementary_Appendix_S1.docx)
-- **Markdown Source:** [manuscript/IJPDLM_Manuscript.md](manuscript/IJPDLM_Manuscript.md)
+### Quick EJOR Manuscript Downloads (`manuscript_ejor/`)
+- **Complete 1-Click Editorial Manager Submission ZIP (LaTeX + BibTeX + 5 300-DPI Figures + Compiled PDF + Highlights + Cover Letter):** [Download EJOR_EditorialManager_Submission_Package.zip](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript_ejor/EJOR_EditorialManager_Submission_Package.zip)
+- **Compiled EJOR `elsarticle` Manuscript PDF (Linearized `PDF-1.4`):** [Download EJOR_Manuscript.pdf](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript_ejor/EJOR_Manuscript.pdf) · [View on GitHub](manuscript_ejor/EJOR_Manuscript.pdf)
+- **LaTeX Source & BibTeX:** [EJOR_Manuscript.tex](manuscript_ejor/EJOR_Manuscript.tex) · [references_ejor.bib](manuscript_ejor/references_ejor.bib)
+- **Elsevier Highlights ($\le 85$ chars/bullet) & Cover Letter:** [EJOR_Highlights.txt](manuscript_ejor/EJOR_Highlights.txt) · [EJOR_Cover_Letter.docx](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript_ejor/EJOR_Cover_Letter.docx)
 
 ---
 

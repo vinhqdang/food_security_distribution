@@ -1,0 +1,516 @@
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+
+\usepackage[top=24mm,bottom=24mm,left=22mm,right=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\onehalfspacing
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{remark}{Remark}
+
+\journal{European Journal of Operational Research}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Deconvolved Distributionally Robust Optimization for Equitable Food-Bank Allocation under Differential Privacy}
+
+\author[aff1]{Quang-Vinh Dang\corref{cor1}}
+\ead{dqvinh87@gmail.com}
+\cortext[cor1]{Corresponding author.}
+\affiliation[aff1]{organization={Independent Researcher / Supply Chain Optimization Group},
+            country={Viet Nam}}
+
+\begin{abstract}
+Multi-echelon food-security distribution networks increasingly rely on digital platforms linking commercial grocery surplus donors, public nutrition programs, and regional food banks. Sharing granular store-level surplus and neighborhood demand signals accelerates emergency reallocation, yet exposes commercial donors to shrinkage-margin leakage and vulnerable communities to surveillance stigma. Applying standard Differential Privacy (DP) bounds individual disclosure, but injects scale-asymmetric random noise whose relative signal-to-noise ratio blows up in small census tracts and induces severe ``double-buffering'' perishable spoilage inside conventional stochastic or robust optimizers. Merging all 84,119 US 2020 Census tracts from the 2025 USDA SNAP-authorized Retailer Access Map (SRAM) with 703,441 longitudinal SNAP retailers (2005--2025), we first document that road-network driving distances nearly triple low-income, low-access food deserts (+167.4\%, affecting 49.67 million low-income residents) alongside a 64.59\% 20-year store exit rate and 188\%--300\% 90th-percentile DP noise spikes in smallest-quartile tracts. We formulate and prove \texttt{PPERM-DRO}, a Privacy-Preserving Equitable Resource-allocation Model unifying joint vector R\'enyi-DP with Empirical-Bayes spatial shrinkage, spectral cryptographic-noise variance deconvolution, an exact Lorentz Second-Order Cone Program (SOCP) over deconvolved moment ambiguity sets, and road-impedance weighted $\mathrm{CVaR}_{0.90}$ tail-deprivation governance with a perishable nutrition floor. To solve large-scale territories without commercial licenses, we develop \texttt{PPERM-ADMM}, a primal-dual consensus operator-splitting algorithm with $O(HN \log N)$ per-iteration complexity and $O(1/K)$ ergodic convergence. Across four complete-territory US benchmarks (730 tracts; 192 paired ecosystem-weeks) at strict privacy ($\varepsilon = 0.5$), naive DP performs worse than static non-sharing, whereas \texttt{PPERM-DRO} reduces social cost by 11.6\% versus siloed dispatch and 14.4\%--26.9\% versus naive DP ($p < 10^{-30}$), cuts perishable waste by 43.0\%--48.5\%, lifts smallest-quartile fill rates by +12.9 percentage points, outperforms empirical DP-SAA and Wasserstein DP-WDRO in perishable waste (-31\% to -43\%) and dockside rationing (-85\% to -98\%), remains invariant (<0.8\% cost drift) under $\pm 25\%$ prior misspecification, and scales to $N = 4{,}000$ tracts (108,001 conic variables) 4.34$\times$ faster than interior-point SOCP.
+\end{abstract}
+
+\begin{keyword}
+OR in societal problem analysis \sep
+Distributionally robust optimization \sep
+Differential privacy \sep
+Food-bank logistics \sep
+Second-order cone programming \sep
+Operator splitting (ADMM)
+\end{keyword}
+
+\end{frontmatter}
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+% ============================================================================
+
+Equitable allocation of scarce, perishable food across geographically dispersed, vulnerable populations is a canonical problem in nonprofit and humanitarian operations research \citep{akkerman2010quality,balcik2010coordination,davis2014scheduling,hasnain2021achievement}. Regional food-bank networks operate as hybrid public--private distribution systems: upstream supply combines deterministic public commodity streams (such as the US Department of Agriculture's Emergency Food Assistance Program, TEFAP) with highly stochastic in-kind donations of short-shelf-life produce and protein from commercial supermarkets, while downstream partner agencies face volatile, spatially correlated hunger surges \citep{orgut2016capacity,orgut2018robust,orgut2023perishable}. A rich OR literature has established deterministic, stochastic, and robust optimization models that balance distribution efficiency against equity metrics such as maximum pairwise fill-rate deviation, sequential deprivation, Atkinson inequality, and perishability trade-offs \citep{atkinson1970measurement,bertsimas2012price,lien2014sequential,balcik2014multi,orgut2017stochastic,rea2021unequal}.
+
+Virtually all extant food-bank optimization models, however, rely on two critical assumptions that break down in modern digital food-security ecosystems. First, they assume a central planner with \emph{exact, unperturbed visibility} into every commercial donor's store-level surplus and every community's real-time demand. In practice, commercial grocers resist sharing raw store-level markdown, shrinkage, and excess-inventory logs because such feeds expose proprietary sales velocity, cold-chain lapses, and margin distress; simultaneously, public agencies and neighborhood pantries face strict legal and ethical barriers against centralizing household assistance records due to re-identification and neighborhood stigmatization risks \citep{abowd2018census,pujol2020fairdecision}. Second, conventional spatial food-access models measure geographic need using static straight-line (Euclidean) proximity rather than actual road-network driving distances and longitudinal retail store-exit churn \citep{allcott2019fooddeserts,rhone2022lowincome,lotspeich2025distances}.
+
+Cryptographic Differential Privacy (DP) \citep{dwork2014algorithmic,mironov2017renyi} offers a rigorous mathematical mechanism to protect both commercial store logs and household demand counts by perturbing shared signals with calibrated random noise. Yet integrating DP directly into mathematical programming exposes a severe operational pathology—which we formalize as the \emph{Naive-DP Value-Destruction Paradox}. Because DP noise variance is dictated by worst-case individual record sensitivity rather than aggregate community size, its relative signal-to-noise distortion scales inversely with node volume \citep{pujol2020fairdecision,fioretto2022fairness}. When raw differentially private demand and donor streams are fed directly into deterministic linear programs or standard Distributionally Robust Optimization (DRO) models \citep{delage2010moment,esfahani2018wasserstein}, two coupled distortions emerge: (i) severe estimation erraticism starves small rural and marginalized urban census tracts, and (ii) un-deconvolved robust optimizers mistake known exogenous cryptographic noise for unknown physical demand volatility, inducing ``double-buffered'' over-allocation and excessive perishable food spoilage.
+
+While recent OR scholarship has begun studying the intersection of DP and DRO from a mechanism-design perspective—most notably \citet{selvi2026differential}, who formulate optimal noise-perturbation design as an infinite-dimensional DRO problem—the complementary \emph{operational resource-allocation problem} of solving multi-echelon perishable distribution \emph{under} differentially private supply and demand signals while guaranteeing spatial tail equity remains unresolved.
+
+This paper closes this gap through five interconnected OR contributions:
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+    \item \textbf{Nationwide Empirical Diagnosis:} Merging all 84,119 US 2020 Census tracts from the July 2026 USDA ERS 2025 SNAP-authorized Retailer Access Map (\texttt{SRAM}) \citep{usda_ers_2026_sram} with 703,441 longitudinal SNAP retailer records (2005--2025) from USDA FNA \texttt{STARS} \citep{usda_fna_2026_stars}, we quantify how actual road-network driving barriers nearly triple low-income, low-access (\texttt{LILA 1\&10}) food deserts (+167.44\%, from 2,356 to 6,301 tracts; 49.67 million low-income residents), alongside a 64.59\% 20-year retailer exit rate and 187.5\%--300.0\% 90th-percentile DP noise spikes in smallest-quartile (Q1) tracts.
+    \item \textbf{Tight R\'enyi-DP Filtering and Spectral Variance Deconvolution (Propositions~\ref{prop:rdp}--\ref{prop:deconv}):} We derive exact analytical $(\varepsilon,\delta)$-DP noise calibration via optimal R\'enyi order $\alpha^*$ coupled with post-processing-immune Empirical-Bayes (James--Stein) spatial shrinkage toward public \texttt{SRAM} priors. We formally prove that un-deconvolved DP-DRO incurs strictly positive double-buffering safety-stock distortion proportional to $\sigma_{\text{RDP}}^2(\varepsilon)/m$, and establish unbiasedness and finite-sample consistency of spectral cryptographic-noise variance deconvolution.
+    \item \textbf{Exact Conic DRO Reformulation and Shadow-Price Governance (Theorem~\ref{thm:socp} \& Proposition~\ref{prop:kkt}):} We prove an exact zero-gap Lorentz Second-Order Cone Program (SOCP) reformulation of worst-case expected mismatch loss and worst-case proportional deprivation over the deconvolved moment ambiguity set, coupled with road-impedance and retail-churn weighted $\mathrm{CVaR}_{0.90}$ tail-deprivation governance \citep{rockafellar2000cvar} and a perishable nutrition floor. Via KKT duality, we prove how tail-equity multipliers amplify allocation shadow prices for hidden road-network food deserts to overcome long haul distances.
+    \item \textbf{Scalable Operator-Splitting Solver (\texttt{PPERM-ADMM}) with Complexity and Convergence Guarantees (Algorithm~\ref{alg:admm} \& Theorem~\ref{thm:admm}):} To enable deployment without commercial conic solver licenses, we design a pure-vector primal-dual consensus ADMM algorithm splitting hub-capacity transport flows from tract-level Lorentz-CVaR-nutrition allocations, proving $O(HN\log N)$ per-iteration complexity and $O(1/K)$ ergodic primal-dual convergence \citep{boyd2011admm,he2012on,duchi2008efficient}.
+    \item \textbf{Comprehensive Multi-Region Computational Validation:} Across four complete-territory US regional benchmarks (730 populated tracts, 405 active full-line supermarket donors; 192 paired ecosystem-weeks) and extended benchmarks up to $N = 4{,}000$ tracts (108,001 conic variables), we demonstrate statistically significant dominance ($p < 10^{-30}$) over siloed non-sharing, naive DP-LP/DRO, empirical \texttt{DP-SAA}, and Type-1 Wasserstein \texttt{DP-WDRO}, near-invariance (<0.8\% cost drift) under $\pm 25\%$ prior misspecification, and a 4.34$\times$ wall-clock speedup over interior-point SOCP (\texttt{Clarabel}).
+\end{enumerate}
+
+The remainder of the paper is organized as follows. Section~\ref{sec:lit} reviews related literature in equitable food-bank optimization, distributionally robust optimization, and differential privacy in resource allocation. Section~\ref{sec:empirical} presents the nationwide empirical diagnosis grounding the problem structure. Section~\ref{sec:model} develops the \texttt{PPERM-DRO} mathematical formulation and proves Propositions~\ref{prop:rdp}--\ref{prop:kkt} and Theorem~\ref{thm:socp}. Section~\ref{sec:admm} presents Algorithm~\ref{alg:admm} (\texttt{PPERM-ADMM}) and proves Theorem~\ref{thm:admm}. Section~\ref{sec:experiments} reports all six computational experimental suites, and Section~\ref{sec:conclusion} concludes with operational insights and future research directions.
+
+% ============================================================================
+\section{Related Literature}
+\label{sec:lit}
+% ============================================================================
+
+Our work bridges three streams of Operations Research literature: (i) equitable multi-echelon food-bank distribution, (ii) distributionally robust optimization under moment and Wasserstein ambiguity, and (iii) decision-making and fairness under differential privacy.
+
+\subsection{Equitable Food-Bank and Humanitarian Distribution}
+Nonprofit food distribution differs fundamentally from commercial supply chains because supply is uncertain and donated in kind, demand exceeds aggregate supply (scarce-supply regimes), and performance must balance efficiency, effectiveness, perishability, and equity \citep{akkerman2010quality,balcik2010coordination,davis2014scheduling}. \citet{lien2014sequential} and \citet{balcik2014multi} formulate sequential vehicle-routing and resource-allocation models maximizing minimum fill rates across partner agencies. \citet{orgut2016capacity} introduce deterministic network-flow models bounding maximum pairwise deviations from perfectly equitable distribution across counties, later extended to stochastic receiving capacities \citep{orgut2017stochastic}, robust optimization under capacity uncertainty \citep{orgut2018robust}, and perishable food-bank distribution with spoilage trade-offs \citep{orgut2023perishable}. Complementing pairwise equity bounds, welfare-economic operations models incorporate the price of fairness \citep{bertsimas2012price}, Atkinson inequality \citep{atkinson1970measurement}, and context-aware distributive justice \citep{rea2021unequal}. Crucially, however, all prior equitable food-bank models assume exact, unperturbed visibility into donor surpluses and local demands, and rely on static county-level or Euclidean proximity rather than tract-level road-network impedance and retail-churn hazard \citep{allcott2019fooddeserts,lotspeich2025distances}.
+
+\subsection{Distributionally Robust Optimization and Operator Splitting}
+When exact demand distributions are unknown, Distributionally Robust Optimization (DRO) minimizes worst-case expected cost over an ambiguity set of plausible probability laws \citep{scarf1958minmax,delage2010moment}. Moment-based ambiguity sets yield exact Second-Order Cone or Semidefinite Programming reformulations with zero scenario-sampling error, whereas data-driven Wasserstein ambiguity sets \citep{esfahani2018wasserstein} construct balls around the empirical distribution of historical observations. In risk-averse allocation, Conditional Value-at-Risk ($\mathrm{CVaR}_\beta$) admits a tractable convex variational representation \citep{rockafellar2000cvar}. For large-scale convex conic programs where interior-point methods suffer super-linear factorization overhead, first-order operator-splitting methods such as the Alternating Direction Method of Multipliers (ADMM) achieve $O(1/K)$ ergodic convergence \citep{boyd2011admm,he2012on} while exploiting problem separability via fast simplex projections \citep{duchi2008efficient}.
+
+\subsection{Differential Privacy in Resource Allocation and Optimization}
+Differential privacy mathematically bounds the probability ratio of platform outputs across neighboring datasets differing in a single individual or commercial shipment \citep{dwork2014algorithmic}. R\'enyi Differential Privacy (RDP) tightens Gaussian composition bounds across repeated queries \citep{mironov2017renyi}. Following the 2020 US Decennial Census deployment of DP \citep{abowd2018census}, \citet{pujol2020fairdecision} and \citet{fioretto2022fairness} demonstrated that additive DP noise introduces severe \emph{disparate impact} in downstream resource-allocation formulas because relative noise variance explodes in small-population jurisdictions. Most recently, \citet{selvi2026differential} bridged DP and DRO by using infinite-dimensional DRO to design optimal privacy-perturbation mechanisms. Our study tackles the distinct, operationally urgent downstream problem: given $(\varepsilon,\delta)$-DP perturbed supply and demand streams in a multi-echelon perishable distribution network, how should an optimizer \emph{statistically deconvolve} known cryptographic noise from unknown physical volatility inside a conic DRO model to prevent both small-area starvation and double-buffered spoilage?
+
+% ============================================================================
+\section{Nationwide Empirical Diagnosis and Problem Structure}
+\label{sec:empirical}
+% ============================================================================
+
+To ground our mathematical model in real-world spatial and socioeconomic structure rather than synthetic toy topologies, we merged three authoritative US federal registries covering the entire United States: (1) the July 2026 release of the USDA ERS 2025 SNAP-authorized Retailer Access Map (\texttt{SRAM}), which computes 90-meter gridded LandScan population proximity to SNAP retailers via both geodesic straight-line distances (\texttt{SD\_SRAM}) and ArcGIS StreetMap road-network driving distances (\texttt{DD\_SRAM}) alongside 2020--2024 American Community Survey socioeconomic variables \citep{usda_ers_2026_sram}; (2) the US Census Bureau 2020 National Tract Gazetteer; and (3) the USDA FNA Historical SNAP Retailer Locator (\texttt{STARS}), tracking exact coordinates, store formats, authorization dates, and exit dates for 703,441 SNAP-authorized retailers from 2005 through December 2025 \citep{usda_fna_2026_stars}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth]{../figures_ejor/fig1_national_usda_audit.png}
+    \caption{Nationwide empirical audit across 83,487 populated US 2020 Census tracts and 703,441 historical SNAP retailers (2005--2025): (a) straight-line (\texttt{SD\_SRAM}) versus road-network (\texttt{DD\_SRAM}) \texttt{LILA 1\&10} food-desert prevalence across tract population quartiles; (b) scale-asymmetric differential privacy noise-to-signal coefficient of variation at $\varepsilon = 0.5$.}
+    \label{fig:national_audit}
+\end{figure}
+
+Auditing all 84,119 US 2020 Census tracts (331.45 million residents; 15.57 million SNAP households; 10.79 million zero-vehicle households) reveals three structural empirical regularities (Figure~\ref{fig:national_audit}):
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+    \item \textbf{Hidden Road-Network Food Deserts (+167.44\% Surge):} Under conventional Euclidean proximity (\texttt{SD\_SRAM}), 2,356 tracts qualify as low-income, low-access at 1 mile urban / 10 miles rural (\texttt{LILA 1\&10}), encompassing 23.32 million low-income residents. Evaluated via actual road-network driving paths (\texttt{DD\_SRAM}), \texttt{LILA 1\&10} food deserts nearly triple (+167.44\%) to 6,301 tracts, affecting 49.67 million low-income residents (+112.94\%). Exactly 3,945 low-income US tracts are \emph{hidden road-network food deserts} ($\texttt{DD\_SRAM}=1, \texttt{SD\_SRAM}=0$) severed from commercial grocers by waterways, rail yards, highway interchanges, or mountainous road tortuosity.
+    \item \textbf{Longitudinal Retail Exit Churn (64.59\%):} Across 703,441 historical SNAP retailers (2005--2025), 454,378 stores (64.59\%) exited, leaving 249,063 active retailers in 2025. Only 44,143 (17.7\%) are full-line fresh grocers (supermarkets, superstores, and large groceries), whereas limited-assortment convenience, dollar, and small grocery formats account for 183,580 (73.7\%).
+    \item \textbf{Scale-Asymmetric Differential Privacy Distortion:} Partitioning all 83,487 populated tracts ($>100$ residents) into population quartiles (Figure~\ref{fig:national_audit}b) shows that under strict privacy ($\varepsilon = 0.5$), the 90th-percentile DP noise-to-signal coefficient of variation reaches 187.5\% in Q1 smallest rural tracts and 300.0\% in Q1 smallest urban tracts, versus 85.7\%--103.4\% in Q4 largest tracts. Unfiltered privacy noise therefore destabilizes precisely the smallest, most isolated food-desert tracts.
+\end{enumerate}
+
+% ============================================================================
+\section{Mathematical Formulation and Theoretical Analysis of \texttt{PPERM-DRO}}
+\label{sec:model}
+% ============================================================================
+
+Consider a multi-echelon regional food-security distribution network operating over weekly dispatch cycles $t \in \{1, \dots, T\}$. Upstream commercial retail donors $s \in \mathcal{S}$ (partitioned across regional cross-docking hubs $h \in \mathcal{H}$, with donor set $\mathcal{S}_h$) and deterministic public commodity inflows $B_{h,k,t}^{\text{TEFAP}}$ supply hubs $h \in \mathcal{H}$, which dispatch two commodity classes $k \in \mathcal{K} = \{P, S\}$—perishable fresh produce/protein ($P$) and shelf-stable staples ($S$)—across all populated census tracts $i \in \mathcal{N} = \{1, \dots, N\}$. Table~\ref{tab:notation} summarizes all notation.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of sets, parameters, stochastic processes, and decision variables.}
+\label{tab:notation}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Symbol} & \textbf{Description} \\
+\midrule
+$\mathcal{H}, \mathcal{N}, \mathcal{S}_h, \mathcal{K}$ & Sets of regional hubs ($H=|\mathcal{H}|$), census tracts ($N=|\mathcal{N}|$), retail donors at hub $h$, and commodities $\{P, S\}$. \\
+$d_{hi} = \tau_i d_{hi}^{\text{hav}}$ & Road-adjusted hub-to-tract distance (miles), where $\tau_i \ge 1$ is tract $i$'s empirical \texttt{DD\_SRAM}/\texttt{SD\_SRAM} tortuosity multiplier. \\
+$c_{\text{tr},k}, p_k, h_k$ & Unit road transport cost (\$/case-mile), unmet-demand deprivation penalty, and excess spoilage/holding cost ($p_P > p_S, h_P \gg h_S$). \\
+$w_i \ge 1, \theta_k, \underline{\pi}_P$ & Tract structural vulnerability weight (road LILA, hidden desert, zero-vehicle share, store-exit churn), nutrition weights ($\theta_P+\theta_S=1$), and fresh floor. \\
+$D_{i,k,t}^{\text{sig}}, \xi_{i,k,t}^{\text{intra}}, D_{i,k,t}$ & Pre-dispatch local demand signal, post-dispatch intra-week shock, and realized demand $D_{i,k,t} = D_{i,k,t}^{\text{sig}} + \xi_{i,k,t}^{\text{intra}}$. \\
+$G_{s,k,t}, A_{h,k,t}$ & Store $s$ stochastic surplus donation and total hub $h$ available supply $A_{h,k,t} = B_{h,k,t}^{\text{TEFAP}} + \sum_{s\in\mathcal{S}_h} G_{s,k,t}$. \\
+$\varepsilon, \delta, \Delta_D, m, M$ & Privacy budget, failure slack, $L_2$ vector sensitivity $\Delta_D = \sqrt{\Delta_P^2 + \Delta_S^2}$, sub-weekly updates ($m=3$), rolling history window ($M=16$). \\
+$\tilde{Y}_{i,k,t}, \hat{\mu}_{i,k,t}^{\text{EB}}, \hat{v}_{i,k}^2$ & Privacy-perturbed cycle demand report, Empirical-Bayes shrunk mean estimate, and variance-deconvolved physical signal variance. \\
+$\Sigma_{i,k}(\varepsilon), \underline{A}_{h,k,t}^{\text{dec}}(\varepsilon)$ & Deconvolved predictive ambiguity variance for tract $(i,k)$ and Cantelli deconvolved reliable hub supply capacity. \\
+$x_{h,i,k}, q_{i,k}, u_{i,k}, \zeta, \xi_i$ & Hub-to-tract dispatch flows, total tract allocation $q_{i,k} = \sum_h x_{h,i,k}$, Lorentz cone epigraphs, $\mathrm{VaR}_\beta$ threshold, and tail excesses. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Tight R\'enyi-DP Calibration and Empirical-Bayes Precision Shrinkage}
+
+Before dispatch in cycle $t$, local community channels observe pre-dispatch demand signal $\mathbf{D}_{i,t}^{\text{sig}} = (D_{i,P,t}^{\text{sig}}, D_{i,S,t}^{\text{sig}})$ across $m$ sub-weekly updates. Rather than splitting the cycle privacy budget $\varepsilon$ sequentially across $2m$ scalar Laplace queries—which inflates noise scale linearly in $2m$—our sensing layer applies \emph{joint vector R\'enyi Differential Privacy (RDP)} \citep{mironov2017renyi} with $L_2$ sensitivity $\Delta_D = \sqrt{\Delta_P^2 + \Delta_S^2}$, releasing the perturbed cycle average:
+\begin{equation}
+    \tilde{Y}_{i,k,t} = D_{i,k,t}^{\text{sig}} + \eta_{i,k,t}, \qquad \eta_{i,k,t} \sim \mathcal{N}\!\left(0,\, \frac{\sigma_{\text{RDP}}^2(\varepsilon, \delta)}{m}\right),
+    \label{eq:rdp_release}
+\end{equation}
+with exact analytical noise scale:
+\begin{equation}
+    \sigma_{\text{RDP}}(\varepsilon, \delta) = \frac{\Delta_D \left(\sqrt{\varepsilon + \ln(1/\delta)} + \sqrt{\ln(1/\delta)}\right)}{\sqrt{2}\,\varepsilon}.
+    \label{eq:sigma_rdp}
+\end{equation}
+Given public \texttt{SRAM} baseline prior $\hat{\mu}_{i,k}^{\text{prior}}$ and deconvolved physical signal variance $\hat{v}_{i,k}^2$ (derived in Section~\ref{sec:deconv}), the platform computes the \emph{Empirical-Bayes (James--Stein) spatial precision-shrunk estimator}:
+\begin{equation}
+    \hat{\mu}_{i,k,t}^{\text{EB}} = \gamma_{i,k}(\varepsilon)\,\tilde{Y}_{i,k,t} + \bigl(1 - \gamma_{i,k}(\varepsilon)\bigr)\,\hat{\mu}_{i,k}^{\text{prior}}, \qquad \gamma_{i,k}(\varepsilon) = \frac{\hat{v}_{i,k}^2}{\hat{v}_{i,k}^2 + \sigma_{\text{RDP}}^2(\varepsilon, \delta)/m}.
+    \label{eq:eb_shrinkage}
+\end{equation}
+
+\begin{proposition}[Tight R\'enyi-DP Guarantee and Scale-Adaptive MMSE Shrinkage]
+\label{prop:rdp}
+For all $\varepsilon > 0$ and $\delta \in (0, 1)$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+    \item Releasing $\tilde{\mathbf{Y}}_{i,t}$ via \eqref{eq:rdp_release}--\eqref{eq:sigma_rdp} and computing $\hat{\boldsymbol{\mu}}_{i,t}^{\text{EB}}$ via \eqref{eq:eb_shrinkage} satisfies $(\varepsilon, \delta)$-Differential Privacy, and strictly improves variance over both the classical Gaussian mechanism $\sigma_{\text{Gauss}}^2(\varepsilon,\delta) = \frac{2\Delta_D^2 \ln(1.25/\delta)}{\varepsilon^2}$ and sequential $2m$-query Laplace composition.
+    \item Under unbiased prior $\mathbb{E}[D_{i,k,t}^{\text{sig}}] = \hat{\mu}_{i,k}^{\text{prior}}$ and $\operatorname{Var}(D_{i,k,t}^{\text{sig}}) = \hat{v}_{i,k}^2$, $\hat{\mu}_{i,k,t}^{\text{EB}}$ is the unique minimum mean-squared error (MMSE) affine estimator of $D_{i,k,t}^{\text{sig}}$, achieving posterior estimation error variance
+    \begin{equation}
+        \tau_{i,k}^2(\varepsilon) = \mathbb{E}\!\left[\bigl(\hat{\mu}_{i,k,t}^{\text{EB}} - D_{i,k,t}^{\text{sig}}\bigr)^2\right] = \frac{\hat{v}_{i,k}^2 \cdot \bigl(\sigma_{\text{RDP}}^2(\varepsilon,\delta)/m\bigr)}{\hat{v}_{i,k}^2 + \sigma_{\text{RDP}}^2(\varepsilon,\delta)/m} < \min\!\left\{\hat{v}_{i,k}^2,\, \frac{\sigma_{\text{RDP}}^2(\varepsilon,\delta)}{m}\right\},
+        \label{eq:posterior_var}
+    \end{equation}
+    whose relative MSE reduction $1 - \frac{\tau_{i,k}^2(\varepsilon)}{\sigma_{\text{RDP}}^2(\varepsilon,\delta)/m} = \frac{\sigma_{\text{RDP}}^2(\varepsilon,\delta)/m}{\hat{v}_{i,k}^2 + \sigma_{\text{RDP}}^2(\varepsilon,\delta)/m}$ is strictly decreasing in tract scale $\hat{v}_{i,k}^2$ (hence strictly largest in small-population tracts).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) By \citet[Proposition~7]{mironov2017renyi}, a vector Gaussian mechanism with $L_2$ sensitivity $\Delta_D$ and per-update variance $\sigma^2$ satisfies $(\alpha, \frac{\alpha \Delta_D^2}{2\sigma^2})$-RDP for every $\alpha > 1$. Composing $m$ sub-weekly updates with per-update variance $m \sigma_{\text{RDP}}^2$ (whose average has variance $\sigma_{\text{RDP}}^2 / m$) yields total RDP divergence $m \cdot \frac{\alpha \Delta_D^2}{2 m \sigma_{\text{RDP}}^2} = \frac{\alpha \Delta_D^2}{2 \sigma_{\text{RDP}}^2}$. By \citet[Proposition~3]{mironov2017renyi}, $(\alpha, \bar{\varepsilon})$-RDP implies $(\bar{\varepsilon} + \frac{\ln(1/\delta)}{\alpha - 1}, \delta)$-DP. Minimizing $g(\alpha) = \frac{\alpha \Delta_D^2}{2\sigma^2} + \frac{\ln(1/\delta)}{\alpha - 1}$ over $\alpha > 1$ via $g'(\alpha^*) = 0$ yields $\alpha^* = 1 + \frac{\sigma \sqrt{2\ln(1/\delta)}}{\Delta_D}$ and tight bound $\varepsilon(\sigma) = \bigl(\frac{\Delta_D}{\sqrt{2}\sigma} + \sqrt{\ln(1/\delta)}\bigr)^2 - \ln(1/\delta)$. Inverting $\varepsilon(\sigma) = \varepsilon$ yields \eqref{eq:sigma_rdp}, which holds for all $\varepsilon > 0$ (unlike the classical Gaussian bound restricted to $\varepsilon \in (0,1)$) and strictly dominates $\sigma_{\text{Gauss}}$. Since $\hat{\mu}_{i,k}^{\text{prior}}$ and $\hat{v}_{i,k}^2$ depend solely on public federal registries and prior privacy-protected releases, $\hat{\mu}_{i,k,t}^{\text{EB}}$ preserves $(\varepsilon,\delta)$-DP by post-processing immunity \citep{dwork2014algorithmic}.
+
+(ii) For any affine weight $\gamma \in \mathbb{R}$, independence of physical signal $D_{i,k,t}^{\text{sig}}$ and cryptographic noise $\eta_{i,k,t}$ implies $\mathbb{E}[(\gamma \tilde{Y}_{i,k,t} + (1-\gamma)\hat{\mu}_{i,k}^{\text{prior}} - D_{i,k,t}^{\text{sig}})^2] = (1-\gamma)^2 \hat{v}_{i,k}^2 + \gamma^2 (\sigma_{\text{RDP}}^2/m)$, which is strictly convex in $\gamma$ and uniquely minimized at $\gamma_{i,k}(\varepsilon)$ in \eqref{eq:eb_shrinkage}, yielding \eqref{eq:posterior_var}. Differentiating the relative MSE reduction with respect to $\hat{v}_{i,k}^2$ gives $-\frac{\sigma_{\text{RDP}}^2/m}{(\hat{v}_{i,k}^2 + \sigma_{\text{RDP}}^2/m)^2} < 0$.
+\end{proof}
+
+\subsection{Spectral Variance Deconvolution and Double-Buffering Analysis}
+\label{sec:deconv}
+
+Over a rolling window of $M$ historical privacy-protected cycles $\{\tilde{Y}_{i,k,t-r}\}_{r=1}^M$, the empirical variance $s_{\tilde{Y},i,k}^2 = \frac{1}{M-1}\sum_{r=1}^M (\tilde{Y}_{i,k,t-r} - \bar{\tilde{Y}}_{i,k})^2$ satisfies $\mathbb{E}[s_{\tilde{Y},i,k}^2] = \sigma_{\text{sig},i,k}^2 + \sigma_{\text{RDP}}^2(\varepsilon,\delta)/m$ by independence of physical demand volatility and cryptographic noise. Standard moment-DRO models calibrated directly to $s_{\tilde{Y},i,k}^2$ conflate exogenous privacy noise with physical demand uncertainty. We introduce the \emph{spectral variance-deconvolved estimator}:
+\begin{equation}
+    \hat{v}_{i,k}^2 = \max\!\left\{\underline{\sigma}_{i,k}^2,\; s_{\tilde{Y},i,k}^2 - \frac{\sigma_{\text{RDP}}^2(\varepsilon,\delta)}{m}\right\}, \qquad
+    \Sigma_{i,k}(\varepsilon) = \tau_{i,k}^2(\varepsilon) + \kappa_M \hat{v}_{i,k}^2,
+    \label{eq:deconv_var}
+\end{equation}
+where $\underline{\sigma}_{i,k}^2 > 0$ is a minimal structural variance floor and $\kappa_M = \rho_{\text{intra}}^2 + 1/M$ captures irreducible post-dispatch intra-week shock innovation ($\operatorname{Var}(\xi_{i,k,t}^{\text{intra}}) = \rho_{\text{intra}}^2 \sigma_{\text{sig},i,k}^2$) plus finite-sample estimation variance.
+
+\begin{proposition}[Double-Buffering Over-Allocation Distortion of Un-Deconvolved DP-DRO]
+\label{prop:deconv}
+Consider a single-tract unconstrained Scarf moment-DRO newsvendor with unit shortage penalty $p_k > h_k > 0$ and critical fractile $\phi_k = \frac{p_k - h_k}{p_k + h_k} \in (0, 1)$. Let $q_{i,k}^{\text{naive}}$ and $q_{i,k}^{\text{dec}}$ denote the optimal allocations under un-deconvolved noisy variance $\Sigma_{i,k}^{\text{naive}} = s_{\tilde{Y},i,k}^2$ and deconvolved predictive variance $\Sigma_{i,k}(\varepsilon)$ in \eqref{eq:deconv_var}, respectively. Whenever $\Sigma_{i,k}^{\text{naive}} > \Sigma_{i,k}(\varepsilon)$ (which holds in expectation whenever $\sigma_{\text{RDP}}^2(\varepsilon,\delta)/m > \tau_{i,k}^2(\varepsilon) + (\kappa_M - 1)\sigma_{\text{sig},i,k}^2$), un-deconvolved DP-DRO induces a strictly positive excess safety-stock distortion:
+\begin{equation}
+    \Delta q_{i,k}^{\text{double}} = q_{i,k}^{\text{naive}} - q_{i,k}^{\text{dec}} = \frac{p_k - h_k}{2\sqrt{p_k h_k}} \left( \sqrt{\Sigma_{i,k}^{\text{naive}}} - \sqrt{\Sigma_{i,k}(\varepsilon)} \right) > 0,
+    \label{eq:double_buffer}
+\end{equation}
+which grows at rate $\Theta(\Delta_D / \varepsilon)$ as $\varepsilon \to 0^+$. Moreover, as $M \to \infty$, $\hat{v}_{i,k}^2 \xrightarrow{p} \max\{\underline{\sigma}_{i,k}^2, \sigma_{\text{sig},i,k}^2\}$ consistently recovers true physical demand volatility.
+\end{proposition}
+
+\begin{proof}
+Under moment ambiguity $\{\mathbb{Q} : \mathbb{E}_{\mathbb{Q}}[D] = \mu,\, \operatorname{Var}_{\mathbb{Q}}(D) \le \Sigma\}$, Scarf's closed-form worst-case expected mismatch loss is $L(q) = \frac{p_k - h_k}{2}(\mu - q) + \frac{p_k + h_k}{2}\sqrt{(q - \mu)^2 + \Sigma}$ \citep{scarf1958minmax}. Setting $L'(q^*) = 0$ gives $\frac{q^* - \mu}{\sqrt{(q^* - \mu)^2 + \Sigma}} = \frac{p_k - h_k}{p_k + h_k}$, which solves uniquely to $q^*(\Sigma) = \mu + \frac{p_k - h_k}{2\sqrt{p_k h_k}}\sqrt{\Sigma}$. Subtracting $q^*(\Sigma_{i,k}(\varepsilon))$ from $q^*(\Sigma_{i,k}^{\text{naive}})$ yields \eqref{eq:double_buffer}. For perishable goods ($p_P = 28, h_P = 14$), $\frac{p_P - h_P}{2\sqrt{p_P h_P}} = \frac{14}{2\sqrt{392}} \approx 0.3536$, directly converting artificial DP noise $\sqrt{\sigma_{\text{RDP}}^2/m} = \Theta(\Delta_D/\varepsilon)$ into excess perishable dispatch that expires. Consistency of $\hat{v}_{i,k}^2$ follows from the weak law of large numbers for $s_{\tilde{Y},i,k}^2 \xrightarrow{p} \sigma_{\text{sig},i,k}^2 + \sigma_{\text{RDP}}^2/m$ and the continuous mapping theorem applied to $\max\{\underline{\sigma}_{i,k}^2, \cdot\}$.
+\end{proof}
+
+Upstream commercial retail donor reports $\tilde{G}_{s,k,t}$ at hub $h \in \mathcal{H}$ undergo analogous vector R\'enyi-DP Empirical-Bayes filtering and variance deconvolution to construct the reliable hub supply capacity via one-sided Cantelli moment duality:
+\begin{equation}
+    \underline{A}_{h,k,t}^{\text{dec}}(\varepsilon) = B_{h,k,t}^{\text{TEFAP}} + \hat{G}_{h,k,t}^{\text{EB}} - c_{\text{sup}}\sqrt{\frac{1-\alpha_{\text{sup}}}{\alpha_{\text{sup}}}} \sqrt{\Sigma_{h,k}^{\text{sup}}(\varepsilon)},
+    \label{eq:hub_cantelli}
+\end{equation}
+preventing both over-commitment dockside rationing (seen in un-shrunk empirical DP supply estimates) and excessive supply truncation (seen in un-deconvolved DP supply buffering).
+
+\subsection{Exact Second-Order Cone Reformulation and Dual Shadow-Price Characterization}
+
+Define the deconvolved moment ambiguity set for tract $i$ and commodity $k$:
+\begin{equation}
+    \mathcal{P}_{i,k}^{\text{dec}}(\varepsilon) = \left\{ \mathbb{Q} \in \mathcal{M}_+(\mathbb{R}_+) : \mathbb{E}_{\mathbb{Q}}[D_{i,k}] = \hat{\mu}_{i,k,t}^{\text{EB}},\; \operatorname{Var}_{\mathbb{Q}}(D_{i,k}) \le \Sigma_{i,k}(\varepsilon) \right\}.
+    \label{eq:amb_set}
+\end{equation}
+
+\begin{theorem}[Exact Lorentz Second-Order Cone Reformulation of Deconvolved DRO]
+\label{thm:socp}
+For any tract allocation $q_{i,k} \ge 0$, the worst-case expected mismatch loss $L_{i,k}^{\text{DRO}}(q_{i,k}) = \sup_{\mathbb{Q} \in \mathcal{P}_{i,k}^{\text{dec}}(\varepsilon)} \mathbb{E}_{\mathbb{Q}}[p_k(D_{i,k} - q_{i,k})^+ + h_k(q_{i,k} - D_{i,k})^+]$ and worst-case proportional deprivation rate $\delta_{i,k}^{\text{DRO}}(q_{i,k}) = \frac{1}{\hat{\mu}_{i,k,t}^{\text{EB}}} \sup_{\mathbb{Q} \in \mathcal{P}_{i,k}^{\text{dec}}(\varepsilon)} \mathbb{E}_{\mathbb{Q}}[(D_{i,k} - q_{i,k})^+]$ admit the exact zero-gap Lorentz Second-Order Cone representations:
+\begin{equation}
+    L_{i,k}^{\text{DRO}}(q_{i,k}) = \min_{u_{i,k} \ge 0} \left\{ \frac{p_k - h_k}{2}\bigl(\hat{\mu}_{i,k,t}^{\text{EB}} - q_{i,k}\bigr) + \frac{p_k + h_k}{2} u_{i,k} \;\middle|\; \left\| \begin{bmatrix} q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}} \\ \sqrt{\Sigma_{i,k}(\varepsilon)} \end{bmatrix} \right\|_2 \le u_{i,k} \right\},
+    \label{eq:socp_loss}
+\end{equation}
+\begin{equation}
+    \delta_{i,k}^{\text{DRO}}(q_{i,k}) = \frac{\bigl(\hat{\mu}_{i,k,t}^{\text{EB}} - q_{i,k}\bigr) + u_{i,k}}{2\,\hat{\mu}_{i,k,t}^{\text{EB}}}.
+    \label{eq:socp_dep}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Using the identities $(D - q)^+ = \frac{1}{2}(D - q + |D - q|)$ and $(q - D)^+ = \frac{1}{2}(q - D + |D - q|)$, we decompose $p_k(D - q)^+ + h_k(q - D)^+ = \frac{p_k - h_k}{2}(D - q) + \frac{p_k + h_k}{2}|D - q|$. Since $\mathbb{E}_{\mathbb{Q}}[D - q] = \hat{\mu}_{i,k,t}^{\text{EB}} - q_{i,k}$ is invariant over $\mathcal{P}_{i,k}^{\text{dec}}(\varepsilon)$ and $\frac{p_k + h_k}{2} > 0$, taking the supremum reduces to $\sup_{\mathbb{Q} \in \mathcal{P}_{i,k}^{\text{dec}}(\varepsilon)} \mathbb{E}_{\mathbb{Q}}[|D - q_{i,k}|]$. By Cauchy--Schwarz,
+\[
+    \mathbb{E}_{\mathbb{Q}}[|D - q_{i,k}|] \le \sqrt{\mathbb{E}_{\mathbb{Q}}[(D - q_{i,k})^2]} = \sqrt{(q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}})^2 + \operatorname{Var}_{\mathbb{Q}}(D)} \le \sqrt{(q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}})^2 + \Sigma_{i,k}(\varepsilon)}.
+\]
+Equality is tightly attained by the two-point extremal law placing probability mass $\pi_+ = \frac{1}{2}\bigl(1 + \frac{\hat{\mu} - q}{\sqrt{(q - \hat{\mu})^2 + \Sigma}}\bigr)$ at $q + \sqrt{(q - \hat{\mu})^2 + \Sigma}$ and $1 - \pi_+$ at $q - \sqrt{(q - \hat{\mu})^2 + \Sigma}$ \citep{scarf1958minmax,delage2010moment}. Setting $p_k = 1, h_k = 0$ gives \eqref{eq:socp_dep}. Introducing epigraph variable $u_{i,k} \ge \sqrt{(q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}})^2 + \Sigma_{i,k}(\varepsilon)}$ expresses both quantities via a single 3-dimensional Lorentz cone per $(i,k)$ with zero scenario-sampling error.
+\end{proof}
+
+Combining road-adjusted transport costs, deconvolved mismatch loss, Rockafellar--Uryasev's \citep{rockafellar2000cvar} variational representation of vulnerability-weighted $\mathrm{CVaR}_\beta$ tail deprivation ($\beta = 0.90$), and a perishable nutrition floor $\underline{\pi}_P$ preventing rural ``nutritional dumping'' of shelf-stable staples alone, the full \texttt{PPERM-DRO} convex SOCP is:
+\begin{subequations}
+\label{eq:pperm_full}
+\begin{align}
+    \min_{\mathbf{x}, \mathbf{q}, \mathbf{u}, \zeta, \boldsymbol{\xi}} \quad & \sum_{h \in \mathcal{H}} \sum_{i \in \mathcal{N}} \sum_{k \in \mathcal{K}} c_{\text{tr},k} d_{hi} x_{h,i,k} + \sum_{i \in \mathcal{N}} \sum_{k \in \mathcal{K}} \left[ \frac{p_k - h_k}{2}\bigl(\hat{\mu}_{i,k,t}^{\text{EB}} - q_{i,k}\bigr) + \frac{p_k + h_k}{2} u_{i,k} \right] \nonumber \\
+    & \qquad + \lambda_{\text{eq}} \left( \zeta + \frac{1}{(1 - \beta)N} \sum_{i \in \mathcal{N}} \xi_i \right) \label{eq:pperm_obj} \\
+    \text{s.t.} \quad & q_{i,k} = \sum_{h \in \mathcal{H}} x_{h,i,k}, \qquad \forall i \in \mathcal{N},\; k \in \mathcal{K}, \label{eq:pperm_bal} \\
+    & \sum_{i \in \mathcal{N}} x_{h,i,k} \le \underline{A}_{h,k,t}^{\text{dec}}(\varepsilon), \qquad \forall h \in \mathcal{H},\; k \in \mathcal{K}, \label{eq:pperm_cap} \\
+    & \left\| \begin{bmatrix} q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}} \\ \sqrt{\Sigma_{i,k}(\varepsilon)} \end{bmatrix} \right\|_2 \le u_{i,k}, \qquad \forall i \in \mathcal{N},\; k \in \mathcal{K}, \label{eq:pperm_soc} \\
+    & \xi_i \ge w_i \sum_{k \in \mathcal{K}} \theta_k \frac{(\hat{\mu}_{i,k,t}^{\text{EB}} - q_{i,k}) + u_{i,k}}{2\,\hat{\mu}_{i,k,t}^{\text{EB}}} - \zeta, \qquad \xi_i \ge 0, \qquad \forall i \in \mathcal{N}, \label{eq:pperm_cvar} \\
+    & q_{i,P} \ge \underline{\pi}_P (q_{i,P} + q_{i,S}), \qquad x_{h,i,k} \ge 0, \qquad \forall h \in \mathcal{H},\; i \in \mathcal{N},\; k \in \mathcal{K}. \label{eq:pperm_nutr}
+\end{align}
+\end{subequations}
+
+\begin{proposition}[KKT Shadow-Price Amplification in Hidden Road-Network Food Deserts]
+\label{prop:kkt}
+Let $\nu_h^k \ge 0$, $\psi_i \in [0, \frac{\lambda_{\text{eq}}}{(1-\beta)N}]$, and $\gamma_i^{\text{nutr}} \ge 0$ denote optimal KKT dual multipliers associated with hub capacity \eqref{eq:pperm_cap}, tail-deprivation epigraph \eqref{eq:pperm_cvar}, and perishable floor \eqref{eq:pperm_nutr}, respectively. Because $\Sigma_{i,k}(\varepsilon) > 0$, constraint \eqref{eq:pperm_soc} holds with equality $u_{i,k}^* = \sqrt{(q_{i,k}^* - \hat{\mu}_{i,k,t}^{\text{EB}})^2 + \Sigma_{i,k}(\varepsilon)} > 0$ at optimality, and any active link $x_{h,i,k}^* > 0$ satisfies:
+\begin{equation}
+    c_{\text{tr},k} d_{hi} + \nu_h^k = \underbrace{\left( \frac{p_k - h_k}{2} + \frac{p_k + h_k}{2} \frac{\hat{\mu}_{i,k,t}^{\text{EB}} - q_{i,k}^*}{u_{i,k}^*} \right)}_{\text{Marginal Deconvolved Shortage Savings}} + \underbrace{\frac{\psi_i w_i \theta_k}{2\hat{\mu}_{i,k,t}^{\text{EB}}} \left( 1 + \frac{\hat{\mu}_{i,k,t}^{\text{EB}} - q_{i,k}^*}{u_{i,k}^*} \right)}_{\text{Impedance-Weighted Tail-Equity Boost}} + s_k \gamma_i^{\text{nutr}},
+    \label{eq:kkt_shadow}
+\end{equation}
+where $s_P = (1 - \underline{\pi}_P)$ and $s_S = -\underline{\pi}_P$. Whenever a high-impedance hidden food desert ($w_i > 1$) enters the worst $(1-\beta)$ deprivation tail ($\psi_i = \frac{\lambda_{\text{eq}}}{(1-\beta)N} > 0$), the second term strictly amplifies its marginal allocation shadow price to offset long road-haul cost $c_{\text{tr},k} d_{hi}$.
+\end{proposition}
+
+\begin{proof}
+Since $\Sigma_{i,k}(\varepsilon) > 0$, the SOCP \eqref{eq:pperm_full} satisfies Slater's interiority condition (choose $x_{h,i,k} = 0$, $u_{i,k} = \sqrt{(\hat{\mu}_{i,k,t}^{\text{EB}})^2 + \Sigma_{i,k}(\varepsilon)} + 1$, $\zeta = 0$, $\xi_i$ strictly above the right-hand side of \eqref{eq:pperm_cvar}), ensuring strong duality and KKT necessity/sufficiency. Eliminating the tight epigraph $u_{i,k}(q_{i,k}) = \sqrt{(q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}})^2 + \Sigma_{i,k}(\varepsilon)}$ makes both $L_{i,k}^{\text{DRO}}(q_{i,k})$ and $\delta_{i,k}^{\text{DRO}}(q_{i,k})$ continuously differentiable with $\frac{\partial u_{i,k}}{\partial q_{i,k}} = \frac{q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}}}{u_{i,k}}$. Forming the Lagrangian and setting $\frac{\partial \mathcal{L}}{\partial x_{h,i,k}} = 0$ for any active link $x_{h,i,k}^* > 0$ (zero complementary slackness on $x_{h,i,k} \ge 0$) yields \eqref{eq:kkt_shadow}. Since $\frac{\hat{\mu}_{i,k,t}^{\text{EB}} - q_{i,k}^*}{u_{i,k}^*} \in (-1, 1)$, the multiplier $(1 + \frac{\hat{\mu}_{i,k,t}^{\text{EB}} - q_{i,k}^*}{u_{i,k}^*}) > 0$ strictly everywhere, proving strictly positive shadow-price amplification whenever $\psi_i > 0$.
+\end{proof}
+
+% ============================================================================
+\section{Scalable Operator-Splitting Algorithm (\texttt{PPERM-ADMM}) and Convergence Analysis}
+\label{sec:admm}
+% ============================================================================
+
+Interior-point conic solvers (e.g., \texttt{Clarabel}, \texttt{MOSEK}) factorize coupled KKT systems whose size grows with $2HN + 3N$ variables and $2N$ Lorentz cones, creating computational and commercial-licensing barriers for state-wide food-bank networks spanning thousands of census tracts. Exploiting the bipartite structure of \eqref{eq:pperm_full}, we decouple hub-level transport flows $\mathbf{X} \in \mathbb{R}_+^{H \times N \times 2}$ from tract-level conic-CVaR-nutrition allocations $\mathbf{Q} \in \mathbb{R}_+^{N \times 2}$ via the linear consensus constraint $\sum_{h \in \mathcal{H}} X_{h,i,k} = Q_{i,k}$. Define:
+\[
+    \mathcal{X} = \left\{ \mathbf{X} \ge \mathbf{0} : \sum_{i \in \mathcal{N}} X_{h,i,k} \le \underline{A}_{h,k,t}^{\text{dec}}(\varepsilon),\; \forall h, k \right\}, \qquad
+    \mathcal{Q} = \left\{ \mathbf{Q} \ge \mathbf{0} : Q_{i,P} \ge \underline{\pi}_P (Q_{i,P} + Q_{i,S}),\; \forall i \right\}.
+\]
+The augmented Lagrangian with penalty parameter $\rho > 0$ and scaled dual variable $\mathbf{U} \in \mathbb{R}^{N \times 2}$ is:
+\begin{equation}
+    \mathcal{L}_\rho(\mathbf{X}, \mathbf{Q}, \mathbf{U}) = f(\mathbf{X}) + g(\mathbf{Q}) + \frac{\rho}{2} \left\| \sum_{h \in \mathcal{H}} \mathbf{X}_h - \mathbf{Q} + \mathbf{U} \right\|_F^2 - \frac{\rho}{2} \|\mathbf{U}\|_F^2,
+    \label{eq:aug_lag}
+\end{equation}
+where $f(\mathbf{X}) = \sum_{h,i,k} c_{\text{tr},k} d_{hi} X_{h,i,k} + \mathbb{I}_{\mathcal{X}}(\mathbf{X})$ and $g(\mathbf{Q}) = \sum_{i,k} L_{i,k}^{\text{DRO}}(Q_{i,k}) + \lambda_{\text{eq}}\,\mathrm{CVaR}_\beta\bigl(\mathbf{w} \odot \boldsymbol{\delta}^{\text{DRO}}(\mathbf{Q})\bigr) + \mathbb{I}_{\mathcal{Q}}(\mathbf{Q})$. Algorithm~\ref{alg:admm} details \texttt{PPERM-ADMM}.
+
+\begin{algorithm}[htbp]
+\caption{\texttt{PPERM-ADMM}: Primal-Dual Consensus Operator-Splitting Solver for \texttt{PPERM-DRO}}
+\label{alg:admm}
+\begin{algorithmic}[1]
+\Require Road distances $d_{hi}$, weights $w_i$, deconvolved parameters $(\hat{\mu}_{i,k,t}^{\text{EB}}, \Sigma_{i,k}(\varepsilon), \underline{A}_{h,k,t}^{\text{dec}})$, penalty $\rho > 0$, tolerance $\epsilon_{\text{tol}}$.
+\State Initialize $\mathbf{X}^{(0)} \in \mathcal{X}$ proportionally to $\hat{\mu}^{\text{EB}}$, $\mathbf{Q}^{(0)} = \sum_h \mathbf{X}_h^{(0)}$, $\mathbf{U}^{(0)} = \mathbf{0}$, step size $\alpha_X = (\rho H)^{-1}$, tail count $m_\beta = \lceil (1-\beta)N \rceil$.
+\For{$r = 0, 1, \dots, K_{\max} - 1$}
+    \State \textbf{Step 1 (Hub-Separable Linearized Proximal $\mathbf{X}$-Update):}
+    \For{$k \in \{P, S\}$}
+        \State $\mathbf{R}_k \leftarrow \sum_{h=1}^H \mathbf{X}_{h,:,k}^{(r)} - \mathbf{Q}_{:,k}^{(r)} + \mathbf{U}_{:,k}^{(r)}$ \Comment{Consensus residual vector $\in \mathbb{R}^N$}
+        \State $\nabla_{\mathbf{X}_k} \leftarrow c_{\text{tr},k} \mathbf{D}_{\text{road}} + \rho\,\mathbf{1}_H \mathbf{R}_k^\top$
+        \State $\mathbf{X}_{h,:,k}^{(r+1)} \leftarrow \Pi_{\Delta_+(A_{h,k}^{\text{dec}})}\!\left(\mathbf{X}_{h,:,k}^{(r)} - \alpha_X (\nabla_{\mathbf{X}_k})_{h,:}\right)$ for each $h \in \mathcal{H}$ \Comment{Exact $O(N\log N)$ capped-simplex projection}
+    \EndFor
+    \State $\mathbf{S}^{(r+1)} \leftarrow \sum_{h=1}^H \mathbf{X}_h^{(r+1)}$
+    \State \textbf{Step 2 (Tract-Separable Newton--Lorentz $\mathbf{Q}$-Update):}
+    \For{$\ell = 1, \dots, 4$}
+        \State Evaluate $u_{i,k} = \sqrt{(Q_{i,k} - \hat{\mu}_{i,k}^{\text{EB}})^2 + \Sigma_{i,k}}$ and tract weighted deprivation $\tilde{\delta}_i = w_i \sum_k \theta_k \delta_{i,k}^{\text{DRO}}(Q_{i,k})$.
+        \State Compute exact $\beta$-quantile $\zeta_q$ via $O(N)$ \texttt{quickselect}; set active tail multipliers $\psi_i \in [0, \frac{\lambda_{\text{eq}}}{(1-\beta)N}]$.
+        \State Compute closed-form gradient $g_{i,k}$ and diagonal Hessian $H_{i,k} = \frac{p_k+h_k+\psi_i w_i \theta_k/\hat{\mu}_{i,k}^{\text{EB}}}{2} \frac{\Sigma_{i,k}}{u_{i,k}^3} + \rho$.
+        \State Update $Q_{i,k} \leftarrow Q_{i,k} - 0.85\, g_{i,k} / H_{i,k}$ and project each $(Q_{i,P}, Q_{i,S})$ analytically onto the 2D halfspace $\mathcal{Q}_i$.
+    \EndFor
+    \State \textbf{Step 3 (Dual Update \& Stopping Check):}
+    \State $\mathbf{r}_{\text{prim}}^{(r+1)} \leftarrow \mathbf{S}^{(r+1)} - \mathbf{Q}^{(r+1)}$, \quad $\mathbf{U}^{(r+1)} \leftarrow \mathbf{U}^{(r)} + \mathbf{r}_{\text{prim}}^{(r+1)}$.
+    \If{$\|\mathbf{r}_{\text{prim}}^{(r+1)}\|_F / \|\mathbf{Q}^{(r+1)}\|_F < \epsilon_{\text{tol}}$ and $\|\mathbf{Q}^{(r+1)} - \mathbf{Q}^{(r)}\|_F / \|\mathbf{Q}^{(r+1)}\|_F < \epsilon_{\text{tol}}$}
+        \State \textbf{break}
+    \EndIf
+\EndFor
+\Ensure Optimal hub dispatch matrix $\mathbf{X}^{(r+1)}$.
+\end{algorithmic}
+\end{algorithm}
+
+\begin{theorem}[Per-Iteration Complexity and Global $O(1/K)$ Ergodic Convergence of \texttt{PPERM-ADMM}]
+\label{thm:admm}
+Let $\Sigma_{i,k}(\varepsilon) > 0$ for all $(i,k)$. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+    \item \textbf{Exact Closed-Form Subproblems and Complexity:} Step~1 executes exact Euclidean projection onto the capped simplex $\{\mathbf{x} \in \mathbb{R}_+^N : \mathbf{1}^\top \mathbf{x} \le A\}$ per hub $h$ in $O(N \log N)$ operations \citep{duchi2008efficient}; Step~2 executes exact $\mathrm{CVaR}_\beta$ quantile selection in $O(N)$ operations, diagonal Newton--Lorentz updates in $O(N)$ operations, and exact 2D halfspace projection onto $\mathcal{Q}_i = \{q_P, q_S \ge 0 : (1-\underline{\pi}_P) q_P - \underline{\pi}_P q_S \ge 0\}$ in $O(1)$ per tract. Total per-iteration complexity is $O(H N \log N)$ with zero matrix factorizations.
+    \item \textbf{Global $O(1/K)$ Ergodic Convergence:} Because the linear operator $\mathcal{A}(\mathbf{X}) = \sum_{h=1}^H \mathbf{X}_h$ satisfies $\|\mathcal{A}\|_2^2 = H$, the proximal linearization step size $\alpha_X = (\rho H)^{-1}$ ensures $\frac{1}{\alpha_X}\mathbf{I} - \rho \mathcal{A}^\top \mathcal{A} \succeq \mathbf{0}$. Together with convexity of $f$ and strong convexity of the augmented $\mathbf{Q}$-subproblem (modulus $\ge \rho > 0$), the ergodic average iterates $(\bar{\mathbf{X}}^{(K)}, \bar{\mathbf{Q}}^{(K)})$ satisfy the $O(1/K)$ variational-inequality optimality and feasibility bound:
+    \begin{equation}
+        \left| F(\bar{\mathbf{X}}^{(K)}, \bar{\mathbf{Q}}^{(K)}) - F(\mathbf{X}^*, \mathbf{Q}^*) \right| + \rho \|\bar{\mathbf{r}}_{\text{prim}}^{(K)}\|_F \le \frac{C_0}{K},
+        \label{eq:admm_rate}
+    \end{equation}
+    where $C_0$ depends only on the initial primal-dual distance to the KKT saddle point $(\mathbf{X}^*, \mathbf{Q}^*, \mathbf{U}^*)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) For each hub row $\mathbf{v} = \mathbf{X}_{h,:,k}^{(r)} - \alpha_X (\nabla_{\mathbf{X}_k})_{h,:}$, if $\sum_i \max(v_i, 0) \le A_{h,k}^{\text{dec}}$, the exact projection onto $\{\mathbf{x} \ge \mathbf{0} : \mathbf{1}^\top \mathbf{x} \le A_{h,k}^{\text{dec}}\}$ is $\max(\mathbf{v}, 0)$ in $O(N)$; otherwise the cap constraint binds and the projection reduces to the standard simplex projection $\max(v_i - \theta^*, 0)$ solved exactly in $O(N \log N)$ via sorting \citep{duchi2008efficient}. In Step~2, the exact $\beta$-quantile of $\tilde{\boldsymbol{\delta}} \in \mathbb{R}^N$ is found in $O(N)$ via partial selection, and for any tract violating $a_1 Q_{i,P} + a_2 Q_{i,S} \ge 0$ ($a_1 = 1-\underline{\pi}_P, a_2 = -\underline{\pi}_P$), the orthogonal projection onto the closed convex cone $\mathcal{Q}_i$ is $\max\!\bigl(\mathbf{Q}_i - \frac{a_1 Q_{i,P} + a_2 Q_{i,S}}{a_1^2 + a_2^2}\mathbf{a},\, \mathbf{0}\bigr)$ in $O(1)$. Summing across $H$ hubs and $2$ commodities yields $O(HN \log N)$ total work per iteration.
+
+(ii) Rewrite the consensus operator as $\mathcal{A}(\mathbf{X}) = (\mathbf{1}_H^\top \otimes \mathbf{I}_{2N})\operatorname{vec}(\mathbf{X})$. Its squared spectral norm is $\|\mathcal{A}^\top \mathcal{A}\|_2 = \|\mathbf{1}_H \mathbf{1}_H^\top \otimes \mathbf{I}_{2N}\|_2 = H$. Choosing proximal metric $\mathbf{M}_X = \frac{1}{\alpha_X}\mathbf{I} - \rho \mathcal{A}^\top \mathcal{A}$ with $\alpha_X = (\rho H)^{-1}$ guarantees $\mathbf{M}_X \succeq \mathbf{0}$, making Step~1 an exact linearized proximal ADMM block update. In Step~2, each Lorentz term satisfies $\frac{\partial^2 u_{i,k}}{\partial Q_{i,k}^2} = \frac{\Sigma_{i,k}(\varepsilon)}{u_{i,k}^3} > 0$, so the augmented $\mathbf{Q}$-objective is strongly convex with modulus at least $\rho > 0$. By \citet[Theorem~4.1]{he2012on} for proximal two-block ADMM on convex composite problems with a nonempty KKT saddle-point set (guaranteed by Proposition~\ref{prop:kkt}), the ergodic primal-dual gap and consensus residual decay monotonically at rate $O(1/K)$, establishing \eqref{eq:admm_rate}.
+\end{proof}
+
+% ============================================================================
+\section{Computational Experiments and Sensitivity Analysis}
+\label{sec:experiments}
+% ============================================================================
+
+\subsection{Complete-Territory US Regional Benchmarks and Experimental Design}
+
+To eliminate synthetic topology bias, we extracted 100\% of populated 2020 Census tracts ($N = 730$ tracts; 2.40 million residents) and all 405 active geocoded full-line SNAP supermarkets, superstores, and large grocers across four contrasting county-defined US territories (Table~\ref{tab:regions}): \texttt{Baltimore\_Urban\_MD} (dense transit-dependent urban core; 82.2\% store exit rate), \texttt{SE\_Texas\_Gulf\_TX} (sprawling flood-prone Sunbelt corridor), \texttt{Mississippi\_Delta\_MS} (persistent-poverty agricultural rural Delta; 4.5$\times$ road food-desert jump), and \texttt{Appalachia\_Coalfield\_KY} (mountainous high-tortuosity rural counties; 5.0$\times$ road food-desert jump).
+
+\begin{table}[htbp]
+\centering
+\caption{Complete-territory regional food-security network benchmarks from 2025 USDA \texttt{SRAM} and 2005--2025 \texttt{STARS}.}
+\label{tab:regions}
+\resizebox{\textwidth}{!}{%
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}llccccccc@{}}
+\toprule
+\textbf{Region ID (County Coverage)} & \textbf{Logistics Archetype} & \textbf{Tracts ($N$)} & \textbf{2020 Pop.} & \textbf{SNAP HH} & \textbf{Zero-Veh. HH} & \textbf{LILA (0.5\&10) SL$\to$Road} & \textbf{Active Donors} & \textbf{20-Yr Exit Rate} \\
+\midrule
+\texttt{Baltimore\_Urban\_MD} (1 city-county) & Dense Transit-Dependent Urban & 198 & 585,685 & 59,197 & 68,130 & $10 \to 33$ & 166 & 82.2\% \\
+\texttt{SE\_Texas\_Gulf\_TX} (5 Gulf counties) & Sprawling Flood-Prone Sunbelt & 283 & 1,110,613 & 47,005 & 21,606 & $37 \to 54$ & 119 & 60.2\% \\
+\texttt{Mississippi\_Delta\_MS} (18 counties) & Persistent-Poverty Rural Delta & 117 & 356,319 & 28,843 & 13,987 & $19 \to 30$ & 46 & 75.8\% \\
+\texttt{Appalachia\_Coalfield\_KY} (14 counties) & Mountainous High-Tortuosity Rural & 132 & 344,216 & 35,491 & 12,950 & $5 \to 8$ & 74 & 70.4\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Following scarce-supply food-bank regimes \citep{orgut2016capacity,orgut2023perishable}, mean total ecosystem supply covers 86\% of baseline supplemental need. Across $M = 16$ rolling initialization weeks and $T = 16$ out-of-sample evaluation weeks replicated over 3 Monte Carlo seeds per region ($n = 192$ paired ecosystem-weeks), spatially correlated lognormal-gamma local surges and heavy-tailed Student-$t$ ($\nu=5$) intra-week shocks confront nine policies: (1) \texttt{No\_Share\_Siloed} ($\varepsilon = 0$); (2) \texttt{Full\_Vis\_Utilitarian\_LP} ($\varepsilon = \infty$, no equity); (3) \texttt{Full\_Vis\_Equity\_LP} ($\varepsilon = \infty$, deterministic CVaR); (4) \texttt{Naive\_DP\_Equity\_LP} (sequential Laplace $\varepsilon$-DP + deterministic LP); (5) \texttt{Naive\_DP\_DRO} (sequential Laplace $\varepsilon$-DP + un-deconvolved DRO); (6) \texttt{EB\_DP\_NoDeconv\_DRO} (ablating variance deconvolution); (7) \texttt{Deconvolved\_Utilitarian\_DRO} (ablating road-impedance CVaR and fresh floor); (8) \texttt{PPERM\_DRO} (full proposed model); and (9) \texttt{Oracle\_Equity\_DRO} ($\varepsilon = \infty$ DRO upper bound). All conic subproblems are solved in Python via \texttt{CVXPY}/\texttt{Clarabel} ($\text{tol}=10^{-7}$) and pure-NumPy \texttt{PPERM-ADMM} on a standard Linux workstation.
+
+\subsection{Multi-Region Comparative Performance and Component Ablations (Experiment~1)}
+
+Table~\ref{tab:exp1} reports pooled out-of-sample metrics across all $n = 192$ paired ecosystem-weeks at strict privacy ($\varepsilon = 0.5, \delta = 10^{-5}$) with Holm--Bonferroni adjusted Wilcoxon signed-rank tests, and Figure~\ref{fig:regional_ablation} visualizes regional food-desert fill rates and stepwise component ablations.
+
+\begin{table}[htbp]
+\centering
+\caption{Pooled out-of-sample performance across $n = 192$ paired ecosystem-weeks under strict differential privacy ($\varepsilon = 0.5, \delta = 10^{-5}$). Holm--Bonferroni adjusted paired Wilcoxon tests vs.\ \texttt{PPERM\_DRO}: $^{***}p<0.001$, $^{**}p<0.01$, $^{*}p<0.05$, (ns) $p\ge 0.05$.}
+\label{tab:exp1}
+\resizebox{\textwidth}{!}{%
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Policy (Privacy Status at $\varepsilon = 0.5$)} & \textbf{Mean Social Cost (\$)} & \textbf{Agg.\ Fill (\%)} & \textbf{Perish.\ Waste (\%)} & \textbf{Tail $\mathrm{CVaR}_{0.90}$} & \textbf{Road-Desert Fill (\%)} & \textbf{Q1 Small-Tract Fill (\%)} & \textbf{Atkinson ($A_{1.5}$)} \\
+\midrule
+\texttt{No\_Share\_Siloed} (Protected, $\varepsilon=0$) & 162,493$^{***}$ & 75.52$^{***}$ & 7.02$^{***}$ & 0.576$^{***}$ & 78.54$^{***}$ & 79.28$^{***}$ & 0.0194$^{***}$ \\
+\texttt{Full\_Vis\_Utilitarian\_LP} (Exposed, $\varepsilon=\infty$) & 142,356 (ns) & 79.29$^{**}$ & 6.80$^{***}$ & 1.149$^{***}$ & 75.44$^{***}$ & 80.68$^{*}$ & 0.6746$^{***}$ \\
+\texttt{Full\_Vis\_Equity\_LP} (Exposed, $\varepsilon=\infty$) & 134,887$^{***}$ & 80.59$^{***}$ & 4.92$^{**}$ & 0.459$^{***}$ & 82.80$^{**}$ & 82.63$^{**}$ & 0.0153$^{***}$ \\
+\texttt{Naive\_DP\_Equity\_LP} (Protected, $\varepsilon=0.5$) & 167,714$^{***}$ & 74.81$^{***}$ & 10.15$^{***}$ & 0.922$^{***}$ & 76.98$^{***}$ & 69.17$^{***}$ & 0.1070$^{***}$ \\
+\texttt{Naive\_DP\_DRO} (Protected, $\varepsilon=0.5$) & 196,565$^{***}$ & 68.54$^{***}$ & 11.24$^{***}$ & 0.966$^{***}$ & 71.43$^{***}$ & 70.56$^{***}$ & 0.1804$^{***}$ \\
+\texttt{EB\_DP\_NoDeconv\_DRO} (w/o Deconv., $\varepsilon=0.5$) & 168,652$^{***}$ & 73.85$^{***}$ & 5.28$^{***}$ & 0.617$^{***}$ & 79.30$^{***}$ & 78.75$^{***}$ & 0.0241$^{***}$ \\
+\texttt{Deconvolved\_Utilitarian\_DRO} (w/o Equity, $\varepsilon=0.5$) & 143,528 (ns) & 78.77 (ns) & 5.87$^{**}$ & 0.656$^{***}$ & 80.37$^{***}$ & 76.95$^{***}$ & 0.0503$^{***}$ \\
+\textbf{\texttt{PPERM\_DRO} (Proposed, $\varepsilon=0.5$)} & \textbf{143,609} & \textbf{78.78} & \textbf{5.79} & \textbf{0.513} & \textbf{83.51} & \textbf{82.08} & \textbf{0.0139} \\
+\texttt{Oracle\_Equity\_DRO} (Exposed Bound, $\varepsilon=\infty$) & 125,399$^{***}$ & 82.20$^{***}$ & 3.94$^{***}$ & 0.421$^{***}$ & 86.71$^{***}$ & 83.30$^{***}$ & 0.0080$^{***}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth]{../figures_ejor/fig3_regional_and_ablation.png}
+    \caption{Multi-region evaluation and stepwise OR component ablation at $\varepsilon = 0.5$: (a) road-network food desert fill rates across four US territories; (b) marginal social cost and $\mathrm{CVaR}_{0.90}$ tail-deprivation contributions of each component across $n = 192$ paired weeks.}
+    \label{fig:regional_ablation}
+\end{figure}
+
+Three findings stand out from Table~\ref{tab:exp1} and Figure~\ref{fig:regional_ablation}:
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+    \item \textbf{Empirical Confirmation of the Naive-DP Value-Destruction Paradox (Proposition~\ref{prop:deconv}):} Both standard DP baselines perform \emph{strictly worse} than static non-sharing (\texttt{No\_Share\_Siloed}, \$162,493): \texttt{Naive\_DP\_Equity\_LP} raises social cost to \$167,714, inflates perishable waste from 7.02\% to 10.15\%, and drops Q1 small-tract fill rates by -10.11 percentage points (79.28\% to 69.17\%). Un-deconvolved \texttt{Naive\_DP\_DRO} suffers severe double-buffering, inflating social cost to \$196,565 and perishable spoilage to 11.24\%.
+    \item \textbf{Dominance of \texttt{PPERM\_DRO}:} Under the exact same $(\varepsilon = 0.5, \delta = 10^{-5})$ guarantee, \texttt{PPERM\_DRO} achieves \$143,609 weekly social cost—cutting cost by -11.62\% versus \texttt{No\_Share\_Siloed} ($t = -15.95, p = 1.7 \times 10^{-31}$), -14.37\% versus \texttt{Naive\_DP\_Equity\_LP} ($p = 2.4 \times 10^{-32}$), and -26.94\% versus \texttt{Naive\_DP\_DRO} ($p = 2.4 \times 10^{-32}$), while cutting perishable waste by 43.0\%--48.5\% and lifting Q1 small-tract fill rates by +12.91 percentage points (82.08\% vs.\ 69.17\%, within 1.22 percentage points of the non-private \texttt{Oracle\_Equity\_DRO}).
+    \item \textbf{Exact Component Attribution (Figure~\ref{fig:regional_ablation}b):} Adding R\'enyi-DP + Empirical-Bayes shrinkage cuts cost by -14.2\% (\$196,565 $\to$ \$168,652); adding spectral variance deconvolution cuts cost by another -14.9\% (\$168,652 $\to$ \$143,528, $p = 2.4 \times 10^{-32}$); adding road-impedance $\mathrm{CVaR}_{0.90}$ and the perishable floor reduces weighted tail deprivation by -21.71\% (0.656 $\to$ 0.513) and Atkinson inequality by -72.47\% (0.0503 $\to$ 0.0139) at statistically indistinguishable social cost (+0.06\%, $p = 0.24$).
+\end{enumerate}
+
+\subsection{Privacy--Utility--Equity Frontier, Stress Tests, and Large-Scale Scalability (Experiments~2--4)}
+
+Sweeping $\varepsilon \in \{0.15, 0.25, 0.50, 1.0, 2.0, 5.0\}$ (Figure~\ref{fig:privacy_frontier}) identifies the exact operational breakdown threshold: \texttt{Naive\_DP\_Equity\_LP} underperforms static \texttt{No\_Share\_Siloed} across all $\varepsilon \le 0.50$ (\$257,049 and 27.0\% perishable waste at $\varepsilon = 0.15$), and \texttt{Naive\_DP\_DRO} underperforms even at $\varepsilon = 1.0$. Conversely, \texttt{PPERM\_DRO} outperforms \texttt{No\_Share\_Siloed} down to $\varepsilon = 0.25$ and closes 75.6\% of the Siloed-to-Oracle cost gap at $\varepsilon = 1.0$.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth]{../figures_ejor/fig2_privacy_utility_equity.png}
+    \caption{Privacy--utility--equity frontier across $\varepsilon \in [0.15, 5.0]$: (a) mean weekly social cost; (b) perishable spoilage rate; (c) Q1 smallest-population tract fill rate.}
+    \label{fig:privacy_frontier}
+\end{figure}
+
+Under escalating disruption multipliers $\sigma_{\text{shock}} \in \{0.75, 1.00, 1.35, 1.75\}$ (Figure~\ref{fig:stress_scale}a), \texttt{PPERM\_DRO} ($\varepsilon = 0.5$) contains tail deprivation to 0.598 at $1.75\times$ shock severity—beating even non-private deterministic \texttt{Full\_Vis\_Equity\_LP} (0.609). Sweeping $\lambda_{\text{eq}} \in [0, 60{,}000]$ (Figure~\ref{fig:stress_scale}b) confirms an exceptionally favorable price of privacy-preserving fairness \citep{bertsimas2012price}: raising $\lambda_{\text{eq}}$ from $0$ to $18{,}000$ cuts tail deprivation by -19.5\% and Atkinson inequality by -88.1\% for only +0.53\% additional transport cost (\$14,062 to \$14,136).
+
+\begin{table}[htbp]
+\centering
+\caption{Large-scale computational benchmark comparing interior-point SOCP (\texttt{Clarabel}) against \texttt{PPERM-ADMM} (Algorithm~\ref{alg:admm}) from $N = 250$ to $N = 4{,}000$ census tracts.}
+\label{tab:scale}
+\resizebox{\textwidth}{!}{%
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+\textbf{Tracts ($N$)} & \textbf{Hubs ($H$)} & \textbf{Conic Variables} & \textbf{\texttt{Clarabel} SOCP (s)} & \textbf{\texttt{PPERM-ADMM} (s)} & \textbf{Speedup Ratio} & \textbf{Realized Cost Gap (\%)} \\
+\midrule
+250 & 3 & 2,251 & 0.089 & 0.358 & 0.25$\times$ & 1.19\% \\
+500 & 4 & 5,501 & 0.242 & 0.495 & 0.49$\times$ & 1.88\% \\
+1,000 & 8 & 19,001 & 0.783 & 0.914 & 0.86$\times$ & 4.84\% \\
+2,000 & 10 & 46,001 & 2.576 & 1.323 & \textbf{1.95$\times$} & 6.26\% \\
+4,000 & 12 & 108,001 & 10.296 & 2.371 & \textbf{4.34$\times$} & 6.87\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{../figures_ejor/fig4_stress_pareto_scalability.png}
+    \caption{Stress-testing, fairness Pareto frontier, and large-scale runtime scaling: (a) tail deprivation under escalating compound shocks; (b) transport cost vs.\ tail-deprivation frontier; (c) wall-clock solve time of \texttt{Clarabel} SOCP vs.\ \texttt{PPERM-ADMM} up to $N = 4{,}000$ census tracts (108,001 conic variables).}
+    \label{fig:stress_scale}
+\end{figure}
+
+Table~\ref{tab:scale} and Figure~\ref{fig:stress_scale}c validate Theorem~\ref{thm:admm}: whereas interior-point \texttt{Clarabel} exhibits steep super-linear growth from 0.089\,s ($N=250$) to 10.296\,s ($N=4{,}000$), license-free \texttt{PPERM-ADMM} scales almost linearly in $O(HN\log N)$ to 2.371\,s at $N = 4{,}000$ tracts (108,001 conic variables)—delivering a \textbf{4.34$\times$ speedup} with zero matrix factorizations.
+
+\subsection{Comparison Against \texttt{DP-SAA}, Wasserstein \texttt{DP-WDRO}, and Prior Misspecification (Experiments~5--6)}
+
+To benchmark our moment-deconvolved SOCP against data-driven scenario formulations, Experiment~5 compares \texttt{PPERM\_DRO} against empirical Sample Average Approximation (\texttt{DP\_SAA}) and Type-1 Wasserstein DRO (\texttt{DP\_WDRO}, \citealt{esfahani2018wasserstein}; radius $r_W = 0.25$) built directly on the $M = 16$ rolling R\'enyi-DP samples across Baltimore, Mississippi Delta, and Appalachia (Table~\ref{tab:exp5_6} and Figure~\ref{fig:saa_prior}a--b). Because \texttt{DP\_SAA} and \texttt{DP\_WDRO} do not deconvolve cryptographic noise from either rolling demand samples or noisy hub supply reports, they suffer \textbf{68\%--76\% higher perishable food spoilage} (7.63\% vs.\ 4.54\% at $\varepsilon=0.50$; 7.42\% vs.\ 4.22\% at $\varepsilon=1.0$), trigger \textbf{6.7$\times$--42.4$\times$ more dockside hub rationing} (403.8 vs.\ 60.1 cases/week at $\varepsilon=0.50$; 178.9 vs.\ 4.2 cases/week at $\varepsilon=1.0$), and require \textbf{4.6$\times$--5.0$\times$ longer solve times} (0.321\,s vs.\ 0.066\,s) due to $4MN$ scenario epigraph variables.
+
+\begin{table}[htbp]
+\centering
+\caption{Benchmark comparison against data-driven \texttt{DP-SAA} and Type-1 Wasserstein \texttt{DP-WDRO} (Panel A, 3 regions $\times$ 10 weeks) and prior-misspecification stress test across $\pm 25\%$ systematic SRAM prior bias in Baltimore City at $\varepsilon = 0.5$ (Panel B).}
+\label{tab:exp5_6}
+\resizebox{\textwidth}{!}{%
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+\multicolumn{7}{l}{\textbf{Panel A: Scenario-Based \texttt{DP-SAA} \& Wasserstein \texttt{DP-WDRO} vs.\ Deconvolved \texttt{PPERM-DRO}}} \\
+\textbf{Privacy ($\varepsilon$)} & \textbf{Policy} & \textbf{Perish.\ Waste (\%)} & \textbf{Dockside Rationed (cases/wk)} & \textbf{Tail $\mathrm{CVaR}_{0.90}$} & \textbf{Solve Time (s)} & \textbf{Waste Reduction vs.\ SAA} \\
+\midrule
+0.25 & \texttt{DP\_SAA} / \texttt{DP\_WDRO} & 8.29 / 8.22 & 743.4 / 743.4 & 0.626 / 0.623 & 0.315 / 0.305 & --- \\
+0.25 & \textbf{\texttt{PPERM\_DRO} (Proposed)} & \textbf{5.72} & \textbf{132.8} & 0.659 & \textbf{0.069} & \textbf{-31.0\%} \\
+0.50 & \texttt{DP\_SAA} / \texttt{DP\_WDRO} & 7.63 / 7.63 & 403.8 / 403.8 & 0.558 / 0.557 & 0.321 / 0.320 & --- \\
+0.50 & \textbf{\texttt{PPERM\_DRO} (Proposed)} & \textbf{4.54} & \textbf{60.1} & 0.563 & \textbf{0.067} & \textbf{-40.5\%} \\
+1.00 & \texttt{DP\_SAA} / \texttt{DP\_WDRO} & 7.42 / 7.38 & 178.9 / 178.9 & 0.520 / 0.518 & 0.326 / 0.321 & --- \\
+1.00 & \textbf{\texttt{PPERM\_DRO} (Proposed)} & \textbf{4.22} & \textbf{4.2} & \textbf{0.517} & \textbf{0.065} & \textbf{-43.1\%} \\
+\midrule
+\multicolumn{7}{l}{\textbf{Panel B: Prior Misspecification Stress Test ($\varepsilon = 0.5$, Baltimore City, 12 Out-of-Sample Weeks)}} \\
+\textbf{SRAM Prior Bias} & \textbf{Policy} & \textbf{Mean Social Cost (\$)} & \textbf{Cost Drift vs.\ 0\% Bias} & \textbf{Agg.\ Fill (\%)} & \textbf{Perish.\ Waste (\%)} & \textbf{Tail $\mathrm{CVaR}_{0.90}$} \\
+\midrule
+$-25\%$ & \texttt{No\_Share\_Siloed} / \textbf{\texttt{PPERM\_DRO}} & 253,651 / \textbf{220,092} & +14.8\% / \textbf{+0.06\%} & 68.99 / \textbf{73.59} & 2.58 / 2.84 & 0.663 / \textbf{0.617} \\
+$-15\%$ & \texttt{No\_Share\_Siloed} / \textbf{\texttt{PPERM\_DRO}} & 215,390 / \textbf{219,675} & -2.5\% / \textbf{-0.13\%} & 74.48 / 73.66 & 3.65 / \textbf{2.85} & 0.594 / 0.598 \\
+$0\%$   & \texttt{No\_Share\_Siloed} / \textbf{\texttt{PPERM\_DRO}} & 221,014 / \textbf{219,956} & 0.0\% / \textbf{0.00\%} & 73.98 / 73.63 & 4.53 / \textbf{2.89} & 0.583 / \textbf{0.581} \\
+$+15\%$ & \texttt{No\_Share\_Siloed} / \textbf{\texttt{PPERM\_DRO}} & 235,275 / \textbf{220,907} & +6.5\% / \textbf{+0.43\%} & 72.41 / \textbf{73.53} & 6.13 / \textbf{3.00} & 0.581 / \textbf{0.572} \\
+$+25\%$ & \texttt{No\_Share\_Siloed} / \textbf{\texttt{PPERM\_DRO}} & 243,225 / \textbf{221,675} & +10.1\% / \textbf{+0.78\%} & 71.59 / \textbf{73.45} & 7.17 / \textbf{3.10} & 0.583 / \textbf{0.569} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{../figures_ejor/fig5_saa_wdro_and_prior_bias.png}
+    \caption{OR robustness benchmarks: (a) perishable food spoilage of \texttt{PPERM-DRO} vs.\ \texttt{DP-SAA} and \texttt{DP-WDRO}; (b) dockside hub supply over-commitment rationing; (c) social cost stability under $\pm 25\%$ systematic SRAM prior misspecification.}
+    \label{fig:saa_prior}
+\end{figure}
+
+Finally, Experiment~6 (Table~\ref{tab:exp5_6} Panel~B; Figure~\ref{fig:saa_prior}c) tests whether Empirical-Bayes shrinkage creates vulnerability when public \texttt{SRAM} priors are outdated or biased by $\pm 25\%$. While static \texttt{No\_Share\_Siloed} social cost degrades by up to +14.8\% (\$253,651) and perishable spoilage jumps to 7.17\%, \texttt{PPERM\_DRO} stays remarkably invariant—varying by \textbf{less than 0.8\%} across the entire $[-25\%, +25\%]$ bias spectrum (\$219,675--\$221,675; perishable waste 2.84\%--3.10\%)—because live R\'enyi-DP signals automatically dominate shrinkage weights $\gamma_{i,k}(\varepsilon)$ wherever physical demand variance is high.
+
+% ============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+% ============================================================================
+
+This paper addressed the multi-echelon perishable food-bank allocation problem when commercial grocery donors and community pantries share operational signals solely through $(\varepsilon,\delta)$-differentially private mechanisms. Grounded in a nationwide audit of 84,119 US Census tracts and 703,441 historical SNAP retailers, we proved why naive differential privacy induces double-buffering spoilage and small-area starvation, and developed \texttt{PPERM-DRO}—an exact Lorentz Second-Order Cone Program unifying tight R\'enyi-DP Empirical-Bayes filtering, spectral cryptographic-noise variance deconvolution, and road-impedance weighted $\mathrm{CVaR}_{0.90}$ tail-equity governance—together with a license-free $O(HN\log N)$ primal-dual operator-splitting solver (\texttt{PPERM-ADMM}) with $O(1/K)$ ergodic convergence. Extensive multi-region experiments confirm substantial reductions in social cost, perishable waste, dockside rationing, and spatial inequality across tight privacy regimes, compound shocks, and misspecified priors. Promising extensions include multi-period cold-chain inventory carryover, coupled vehicle routing with stochastic travel times, and decentralized federated learning of spatial covariance kernels under local differential privacy.
+
+% ============================================================================
+\section*{CRediT Authorship Contribution Statement}
+\textbf{Quang-Vinh Dang:} Conceptualization, Methodology, Formal analysis, Software, Data curation, Validation, Visualization, Writing -- original draft, Writing -- review \& editing.
+
+\section*{Declaration of Competing Interest}
+The author declares that he has no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Data and Code Availability}
+All empirical data-processing pipelines (2025 USDA ERS \texttt{SRAM}, 2005--2025 USDA FNA \texttt{STARS}, 2020 US Census Tract Gazetteer), optimization solvers (\texttt{PPERM-DRO} and \texttt{PPERM-ADMM}), experimental scripts, and figure generators are publicly available at \url{https://github.com/vinhqdang/food_security_distribution}.
+
+\section*{Declaration of Generative AI and AI-Assisted Technologies in the Writing Process}
+During the preparation of this work, the author used AI-assisted coding and language-editing tools to streamline software engineering and readability. After using these tools, the author reviewed, mathematically verified, and edited all derivations, empirical pipelines, experimental results, and text, and takes full responsibility for the content of the published article.
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{references_ejor}
+
+\end{document}

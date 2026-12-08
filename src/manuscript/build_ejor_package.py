@@ -125,7 +125,7 @@ def compile_elsarticle_pdf() -> None:
         ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "EJOR_Manuscript.tex"],
     ]
     for cmd in cmds:
-        proc = subprocess.run(cmd, cwd=str(EJOR_DIR), capture_output=True, text=True)
+        proc = subprocess.run(cmd, cwd=str(EJOR_DIR), capture_output=True, text=True, encoding="utf-8", errors="replace")
         if proc.returncode != 0:
             print(f"=== FAILED: {' '.join(cmd)} ===")
             print("\n".join(proc.stdout.splitlines()[-40:]))

@@ -1,5 +1,5 @@
 - Nationwide audit of 84,119 US tracts shows road paths nearly triple food deserts.
 - Proves un-deconvolved differential-privacy DRO causes double-buffered food waste.
-- Formulates PPERM-DRO as an exact Lorentz SOCP with road-impedance CVaR equity.
-- Develops O(HN log N) PPERM-ADMM operator splitting with O(1/K) ergodic convergence.
-- Cuts cost by 11.6%--26.9%, waste by 43%--49%, and scales 4.34x faster to N=4,000.
+- Formulates PPERM-DRO as a compact Lorentz SOCP with road-impedance CVaR equity.
+- Proves O(1/K) ergodic convergence for inexact O(HN log N) PPERM-ADMM splitting.
+- Cuts naive-DP cost 18%--32%, waste 57%--67%, and lifts Q1 fill +16.4 pp (eps=0.5).

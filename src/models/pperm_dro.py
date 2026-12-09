@@ -367,19 +367,21 @@ def solve_pperm_admm(
     mu_hat: np.ndarray,           # (N, 2)
     sigma_sq_amb: np.ndarray,     # (N, 2)
     hub_supply_cap: np.ndarray,   # (H, 2)
-    max_iter: int = 350,
-    rho: float = 1.5,
+    max_iter: int = 400,
+    rho: float = 0.35,
     tol: float = 1e-4,
+    inner_c0: float = 2e-2,
+    max_inner: int = 20,
 ) -> dict[str, float | np.ndarray]:
     """
-    License-free, pure-NumPy Primal-Dual Consensus ADMM / Chambolle-Pock Splitting (`PPERM-ADMM`)
-    for scaling `PPERM-DRO` to state-wide ecosystems with thousands of census tracts (CIMO DP4).
+    License-free, pure-NumPy Inexact Proximal Consensus ADMM (`PPERM-ADMM`) for scaling
+    `PPERM-DRO` to state-wide ecosystems with thousands of census tracts.
 
     Splits hub-capacity transport flow variables X_{h,i,k} from tract-level conic-CVaR-nutrition
     allocation variables Q_{i,k} via consensus Q_{i,k} = sum_h X_{h,i,k}, solving:
-      1. X-subproblem: exact row-wise Euclidean projection onto hub-capacity simplices.
-      2. (Q, zeta)-subproblem: smooth exact Lorentz conic objective + CVaR subgradient/proximal
-         Newton-Armijo step coupled with exact 2D nutritional-floor cone projection per tract!
+      1. X-subproblem: exact row-wise Euclidean projection onto hub-capacity capped simplices.
+      2. Q-subproblem: projected damped Newton-Lorentz solver run to summable inner tolerance
+         eps_r = inner_c0 / (r + 1)^1.5, matching Theorem 2's inexact proximal ADMM convergence.
     """
     t0 = time.perf_counter()
     H, N = dist_hi.shape
@@ -389,14 +391,21 @@ def solve_pperm_admm(
     avail_fresh_ratio = float(hub_supply_cap[:, 0].sum() / max(hub_supply_cap.sum(), 1.0))
     eff_floor = min(params.min_perishable_share, 0.82 * avail_fresh_ratio)
 
-    # Initialize X proportionally to prior demand from nearest hubs
+    # Precompute 2D perishable-floor cone boundary unit ray r = (eff_floor, 1 - eff_floor) / norm
+    a1 = 1.0 - eff_floor
+    a2 = -eff_floor
+    r_norm = float(np.hypot(eff_floor, 1.0 - eff_floor))
+    r_p = eff_floor / r_norm
+    r_s = (1.0 - eff_floor) / r_norm
+
+    # Initialize X proportionally to prior demand
     X = np.zeros((H, N, 2))
     for k in range(2):
         tot_mu = mu_safe[:, k].sum()
         for h in range(H):
             X[h, :, k] = hub_supply_cap[h, k] * (mu_safe[:, k] / max(tot_mu, 1.0))
     Q = X.sum(axis=0)
-    Dual = np.zeros((N, 2))  # scaled dual variable for Q - sum_h X = 0
+    Dual = np.zeros((N, 2))  # scaled dual variable for sum_h X - Q = 0
 
     c_tr_vec = np.array([params.c_transport_perishable, params.c_transport_staple])
     p_vec = np.array([params.p_shortage_perishable, params.p_shortage_staple])
@@ -404,12 +413,12 @@ def solve_pperm_admm(
     theta_vec = np.array([params.theta_perishable, params.theta_staple])
     tail_m = max(int(np.ceil((1.0 - params.cvar_beta) * N)), 1)
 
+    step_x = 1.0 / (rho * H + 1e-8)
+
     for it in range(max_iter):
         Q_prev = Q.copy()
 
-        # Step 1: X-update — min_{X >= 0, sum_i X_{hik} <= A_{hk}} c_tr d_{hi} X_{hik} + (rho/2)||sum_h X_h - Q + Dual||^2
-        # Linearized proximal gradient step on column-coupled sum_h X_{h,i,k} with exact row-cap projection
-        step_x = 1.0 / (rho * H + 1e-8)
+        # Step 1: X-update — exact linearized proximal step + capped-simplex row projection
         for k in range(2):
             col_res = X[:, :, k].sum(axis=0) - Q[:, k] + Dual[:, k]  # (N,)
             grad_X = c_tr_vec[k] * dist_hi + rho * col_res[None, :]
@@ -417,8 +426,10 @@ def solve_pperm_admm(
 
         sum_X = X.sum(axis=0)  # (N, 2)
 
-        # Step 2: Q-update (tract-separable given active CVaR tail weights, 4 inner Newton-proximal steps)
-        for _ in range(4):
+        # Step 2: Q-update — projected damped Newton to summable inner tolerance eps_r = inner_c0 / (it + 1)^1.5
+        inner_tol = inner_c0 / ((it + 1.0) ** 1.5)
+        for _ in range(max_inner):
+            Q_in_prev = Q.copy()
             diff = Q - mu_safe
             u = np.sqrt(diff ** 2 + var_amb)
             shortfall = 0.5 * ((mu_safe - Q) + u)
@@ -426,18 +437,15 @@ def solve_pperm_admm(
                 theta_vec[0] * shortfall[:, 0] / mu_safe[:, 0]
                 + theta_vec[1] * shortfall[:, 1] / mu_safe[:, 1]
             )
-            # Exact CVaR subgradient weights on top-(1-beta) deprived tracts
             zeta_q = np.partition(dep_i, N - tail_m)[N - tail_m]
             tail_mask = (dep_i >= zeta_q).astype(float)
-            # Normalize tail weights to sum to 1
             if tail_mask.sum() > 0:
                 psi_i = params.lambda_equity * tail_mask / max(tail_mask.sum() * ((1.0 - params.cvar_beta) * N / tail_m), 1.0)
                 psi_i = np.minimum(psi_i, params.lambda_equity / ((1.0 - params.cvar_beta) * N))
             else:
                 psi_i = np.zeros(N)
 
-            # Smooth exact gradient & diagonal Hessian of Lorentz + CVaR + ADMM augmented Lagrangian wrt Q
-            du_dQ = diff / u  # in (-1, 1)
+            du_dQ = diff / u
             d2u_dQ2 = var_amb / (u ** 3)
 
             grad_Q = np.zeros((N, 2))
@@ -450,22 +458,32 @@ def solve_pperm_admm(
                     + 0.5 * eq_mult * (-1.0 + du_dQ[:, k])
                     + rho * (Q[:, k] - sum_X[:, k] - Dual[:, k])
                 )
-                hess_Q[:, k] = (
-                    0.5 * (p_vec[k] + h_vec[k] + eq_mult) * d2u_dQ2[:, k] + rho
-                )
+                hess_Q[:, k] = 0.5 * (p_vec[k] + h_vec[k] + eq_mult) * d2u_dQ2[:, k] + rho
 
-            Q = Q - 0.85 * (grad_Q / np.maximum(hess_Q, 1e-6))
-            # Project each tract (Q_P, Q_S) onto {Q >= 0, Q_P >= eff_floor * (Q_P + Q_S)}
-            Q = np.maximum(Q, 0.0)
-            viol = Q[:, 0] < eff_floor * (Q[:, 0] + Q[:, 1])
-            if np.any(viol):
-                # Orthogonal projection onto halfspace (1 - eff_floor) Q_P - eff_floor Q_S >= 0
-                a1 = 1.0 - eff_floor
-                a2 = -eff_floor
-                norm_sq = a1 * a1 + a2 * a2
-                dot = a1 * Q[viol, 0] + a2 * Q[viol, 1]
-                Q[viol, 0] = np.maximum(Q[viol, 0] - (dot / norm_sq) * a1, 0.0)
-                Q[viol, 1] = np.maximum(Q[viol, 1] - (dot / norm_sq) * a2, 0.0)
+            Y_p = Q[:, 0] - 0.85 * (grad_Q[:, 0] / np.maximum(hess_Q[:, 0], 1e-6))
+            Y_s = Q[:, 1] - 0.85 * (grad_Q[:, 1] / np.maximum(hess_Q[:, 1], 1e-6))
+
+            # Exact 3-case orthogonal projection onto 2D perishable-floor cone Q_i
+            Q_new = np.empty_like(Q)
+            case_neg_s = Y_s < 0.0
+            case_viol = (~case_neg_s) & ((a1 * Y_p + a2 * Y_s) < 0.0)
+            case_int = (~case_neg_s) & (~case_viol)
+
+            Q_new[case_int, 0] = Y_p[case_int]
+            Q_new[case_int, 1] = Y_s[case_int]
+
+            Q_new[case_neg_s, 0] = np.maximum(Y_p[case_neg_s], 0.0)
+            Q_new[case_neg_s, 1] = 0.0
+
+            if np.any(case_viol):
+                proj_t = np.maximum(r_p * Y_p[case_viol] + r_s * Y_s[case_viol], 0.0)
+                Q_new[case_viol, 0] = proj_t * r_p
+                Q_new[case_viol, 1] = proj_t * r_s
+
+            Q = Q_new
+            in_step = float(np.linalg.norm(Q - Q_in_prev) / max(np.linalg.norm(Q), 1.0))
+            if in_step <= inner_tol:
+                break
 
         # Step 3: Dual update
         r_prim = sum_X - Q
@@ -477,7 +495,6 @@ def solve_pperm_admm(
             if prim_norm < tol and dual_norm < tol:
                 break
 
-    # Final feasibility polish on X so sum_h X matches feasible hub caps cleanly
     elapsed = time.perf_counter() - t0
     return {"x": X, "iters": it + 1, "runtime_sec": elapsed}
 
@@ -643,33 +660,26 @@ def run_policy_suite_on_trajectory(
     total_T, N, _ = D_sig.shape
     H = eco.dist_hi.shape[0]
 
-    # Joint L2 vector sensitivity for 2-commodity Rényi-DP (DP1) vs sequential L1 budget split for Naive Laplace DP
+    # Exact valid (epsilon, delta)-DP cycle-averaged Gaussian std dev via Rényi-DP composition:
+    # Each of m sub-weekly updates adds N(0, m * sigma_RDP^2 I); composing m updates yields exact (eps, delta)-DP,
+    # and averaging the m independent noisy updates yields net cycle variance (1/m^2)*(m * m * sigma_RDP^2) = sigma_RDP^2.
     joint_sens_demand = float(np.hypot(params.sensitivity_demand_P, params.sensitivity_demand_S))
-    sig_rdp_joint = sigma_rdp_gaussian(joint_sens_demand, epsilon_dp, params.delta_dp, params.n_subweekly_queries) / np.sqrt(params.n_subweekly_queries)
+    sig_rdp_joint = sigma_rdp_gaussian(joint_sens_demand, epsilon_dp, params.delta_dp, params.n_subweekly_queries)
     sig_rdp_vec = np.array([sig_rdp_joint, sig_rdp_joint])
-
-    n_seq_q = 2 * params.n_subweekly_queries
-    b_lap_P = laplace_scale_sequential(params.sensitivity_demand_P, epsilon_dp, n_seq_q)
-    b_lap_S = laplace_scale_sequential(params.sensitivity_demand_S, epsilon_dp, n_seq_q)
 
     z_demand = rng.standard_normal(size=(total_T, N, 2))
     Y_rdp = D_sig + z_demand * sig_rdp_vec[None, None, :]
 
-    # Averaged over n_subweekly_queries Laplace reports
-    lap_draws_P = rng.laplace(0.0, b_lap_P, size=(total_T, N, params.n_subweekly_queries)).mean(axis=-1)
-    lap_draws_S = rng.laplace(0.0, b_lap_S, size=(total_T, N, params.n_subweekly_queries)).mean(axis=-1)
-    Y_cls = D_sig + np.stack([lap_draws_P, lap_draws_S], axis=-1)
-
-    # Upstream store-level DP noise aggregated at hub h
-    sig_store_rdp = sigma_rdp_gaussian(params.sensitivity_donor_store, epsilon_dp, params.delta_dp, params.n_subweekly_queries) / np.sqrt(params.n_subweekly_queries)
-    b_store_lap = laplace_scale_sequential(params.sensitivity_donor_store, epsilon_dp, n_seq_q)
-
+    # Upstream store-level valid (epsilon, delta)-DP noise aggregated at hub h
+    sig_store_rdp = sigma_rdp_gaussian(params.sensitivity_donor_store, epsilon_dp, params.delta_dp, params.n_subweekly_queries)
     hub_dp_std_rdp = np.sqrt(eco.hub_donor_counts)[:, None] * sig_store_rdp * np.array([[0.46, 0.54]])
     z_donor = rng.standard_normal(size=(total_T, H, 2))
     G_rdp = A_donor + z_donor * hub_dp_std_rdp[None, :, :]
 
-    lap_hub_std_equiv = np.sqrt(eco.hub_donor_counts)[:, None] * (np.sqrt(2.0) * b_store_lap / np.sqrt(params.n_subweekly_queries)) * np.array([[0.46, 0.54]])
-    G_cls = A_donor + rng.laplace(0.0, lap_hub_std_equiv / np.sqrt(2.0), size=(total_T, H, 2))
+    # All privacy-preserving baselines (Naive_DP_Equity_LP, Naive_DP_DRO, EB_DP_NoDeconv_DRO,
+    # Deconvolved_Utilitarian_DRO, PPERM_DRO) observe the exact same (eps, delta)-DP release (Y_rdp, G_rdp).
+    Y_cls = Y_rdp
+    G_cls = G_rdp
 
     records = []
     cantelli_mult = np.sqrt((1.0 - params.supply_reliability_alpha) / params.supply_reliability_alpha) * 0.45
@@ -682,11 +692,11 @@ def run_policy_suite_on_trajectory(
         s2_cls_hist = np.var(Y_cls[hist_slice], axis=0, ddof=1)      # (N, 2)
         s2_true_hist = np.var(D_real[hist_slice] - D_sig[hist_slice], axis=0, ddof=1)
 
-        # DP2: Spectral Cryptographic-Noise Variance Deconvolution (Eq. 4)
+        # Known-noise variance deconvolution
         min_var_floor = (0.10 * eco.mu_prior) ** 2
         deconv_sig_var = np.maximum(s2_rdp_hist - (sig_rdp_vec[None, :] ** 2), min_var_floor)
 
-        # DP1: Empirical-Bayes (James-Stein) Spatial Precision Shrinkage (Eq. 2)
+        # Empirical-Bayes precision-weighted shrinkage with DP-preserving positivity clipping (mu_min = 1.0)
         gamma_eb = deconv_sig_var / (deconv_sig_var + (sig_rdp_vec[None, :] ** 2) + 1e-8)
         mu_eb = np.maximum(gamma_eb * Y_rdp[t] + (1.0 - gamma_eb) * eco.mu_prior, 1.0)
 
@@ -703,7 +713,7 @@ def run_policy_suite_on_trajectory(
         post_hub_err = (deconv_hub_var * (hub_dp_std_rdp ** 2)) / (deconv_hub_var + (hub_dp_std_rdp ** 2) + 1e-8)
         hub_cap_pperm = np.maximum(eco.hub_tefap + donor_eb - cantelli_mult * np.sqrt(post_hub_err), 0.1 * eco.hub_tefap)
 
-        # Naive DP point estimates & un-deconvolved variances
+        # Naive DP point estimates & un-deconvolved variances (identical (eps, delta)-DP stream!)
         mu_naive_dp = np.maximum(Y_cls[t], 1.0)
         sigma_sq_naive_dro = s2_cls_hist * 1.47  # fails to subtract cryptographic noise variance!
         hub_cap_naive_lp = np.maximum(eco.hub_tefap + np.maximum(G_cls[t], 0.0), 0.1 * eco.hub_tefap)

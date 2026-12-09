@@ -59,10 +59,13 @@ def _run_region_seed_task(args: tuple[str, int, int, float, float, list[str] | N
 
 def compute_statistical_tests(df_exp1: pd.DataFrame) -> pd.DataFrame:
     """
-    Paired statistical tests comparing `PPERM_DRO` against every benchmark across all
-    paired (region_id, seed, period) realizations, with Holm-Bonferroni family-wise correction.
+    Cluster-level paired statistical inference comparing `PPERM_DRO` against every benchmark.
+    To avoid temporal pseudoreplication across weeks within the same trajectory, observations are
+    first aggregated to independent (region_id, seed) trajectory clusters (K = 40 clusters across
+    4 regions x 10 seeds), reporting cluster mean differences, 2,000-draw cluster-bootstrap 95% CIs,
+    paired Cohen's d effect sizes, and Holm-Bonferroni adjusted cluster Wilcoxon p-values.
     """
-    pivot_keys = ["region_id", "seed", "period"]
+    cluster_keys = ["region_id", "seed"]
     metrics = [
         ("total_social_cost", "lower"),
         ("agg_fill_rate", "higher"),
@@ -72,9 +75,11 @@ def compute_statistical_tests(df_exp1: pd.DataFrame) -> pd.DataFrame:
         ("small_tract_fill_rate", "higher"),
         ("atkinson_inequality", "lower"),
     ]
+    metric_cols = [m[0] for m in metrics]
+    df_clust = df_exp1.groupby(["region_id", "seed", "policy"], as_index=False)[metric_cols].mean()
 
-    pperm = df_exp1[df_exp1["policy"] == "PPERM_DRO"].set_index(pivot_keys)
-    other_pols = [p for p in df_exp1["policy"].unique() if p != "PPERM_DRO"]
+    pperm = df_clust[df_clust["policy"] == "PPERM_DRO"].set_index(cluster_keys)
+    other_pols = [p for p in df_clust["policy"].unique() if p != "PPERM_DRO"]
 
     rows = []
     rng = np.random.default_rng(2026)
@@ -83,20 +88,22 @@ def compute_statistical_tests(df_exp1: pd.DataFrame) -> pd.DataFrame:
         temp_rows = []
         x_ref = pperm[m_col]
         for pol in other_pols:
-            other = df_exp1[df_exp1["policy"] == pol].set_index(pivot_keys)[m_col]
+            other = df_clust[df_clust["policy"] == pol].set_index(cluster_keys)[m_col]
             aligned = pd.concat([x_ref.rename("pperm"), other.rename("base")], axis=1).dropna()
             diff = aligned["pperm"].to_numpy() - aligned["base"].to_numpy()
             mean_diff = float(np.mean(diff))
+            sd_diff = float(np.std(diff, ddof=1))
+            cohens_d = mean_diff / max(sd_diff, 1e-12)
             rel_pct = 100.0 * mean_diff / max(abs(float(aligned["base"].mean())), 1e-8)
 
             t_stat, p_t = stats.ttest_rel(aligned["pperm"], aligned["base"])
             try:
-                w_stat, p_w = stats.wilcoxon(diff)
+                _, p_w = stats.wilcoxon(diff)
             except ValueError:
-                w_stat, p_w = 0.0, 1.0
+                p_w = 1.0
 
-            # 1,000-draw paired bootstrap 95% CI on mean_diff
-            boot_idx = rng.integers(0, len(diff), size=(1000, len(diff)))
+            # 2,000-draw cluster-bootstrap 95% CI on mean_diff
+            boot_idx = rng.integers(0, len(diff), size=(2000, len(diff)))
             boot_means = diff[boot_idx].mean(axis=1)
             ci_low, ci_high = np.percentile(boot_means, [2.5, 97.5])
 
@@ -105,13 +112,14 @@ def compute_statistical_tests(df_exp1: pd.DataFrame) -> pd.DataFrame:
                 "metric": m_col,
                 "better_direction": better_dir,
                 "comparator_policy": pol,
-                "n_paired_weeks": len(diff),
+                "n_clusters": len(diff),
                 "pperm_mean": round(float(aligned["pperm"].mean()), 5),
                 "comparator_mean": round(float(aligned["base"].mean()), 5),
                 "mean_diff_pperm_minus_comp": round(mean_diff, 5),
                 "rel_change_pct": round(rel_pct, 2),
                 "ci95_low": round(float(ci_low), 5),
                 "ci95_high": round(float(ci_high), 5),
+                "cohens_d": round(float(cohens_d), 3),
                 "paired_t_stat": round(float(t_stat), 3),
                 "paired_t_pval": float(p_t),
                 "wilcoxon_pval": float(p_w),
@@ -219,7 +227,7 @@ def run_exp4_scalability_benchmark() -> pd.DataFrame:
         )
 
         x_socp, rt_socp = solve_socp_dispatch(eco_mock, params, mu_hat, sigma_sq, hub_cap)
-        admm_out = solve_pperm_admm(dist_hi, vuln_w, params, mu_hat, sigma_sq, hub_cap, max_iter=260, tol=2e-4)
+        admm_out = solve_pperm_admm(dist_hi, vuln_w, params, mu_hat, sigma_sq, hub_cap, max_iter=400, rho=0.35, tol=1e-4)
 
         D_test = np.maximum(mu_hat + rng.normal(0.0, np.sqrt(sigma_sq)), 1.0)
         m_socp = evaluate_dispatch_realization(eco_mock, params, x_socp, D_test, hub_cap)
@@ -247,10 +255,10 @@ def run_exp4_scalability_benchmark() -> pd.DataFrame:
 def main() -> None:
     t_start = time.perf_counter()
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    max_workers = min(4, os.cpu_count() or 2)
+    max_workers = min(8, os.cpu_count() or 4)
 
-    print(f"[Exp 1] Running Multi-Region Head-to-Head & CIMO Ablations across {len(REGIONS)} ecosystems (workers={max_workers})...")
-    seeds = [2024, 2025, 2026]
+    print(f"[Exp 1] Running Multi-Region Head-to-Head & Ablations across {len(REGIONS)} ecosystems x 10 seeds (workers={max_workers})...")
+    seeds = list(range(2020, 2030))
     exp1_tasks = [(reg, sd, 16, 0.5, 1.0, None) for reg in REGIONS for sd in seeds]
     exp1_dfs = []
     with ProcessPoolExecutor(max_workers=max_workers) as ex:

@@ -283,7 +283,7 @@ def run_exp6_prior_misspecification_and_convergence() -> tuple[pd.DataFrame, pd.
             hub_donor_counts=np.ones(H_sz) * 20,
         )
         x_socp, rt_socp = solve_socp_dispatch(eco_tmp, params, mu_p, sig_sq, hub_cap, True, True, True)
-        admm_res = solve_pperm_admm(dist, vuln, params, mu_p, sig_sq, hub_cap, max_iter=350, rho=1.5, tol=1e-4)
+        admm_res = solve_pperm_admm(dist, vuln, params, mu_p, sig_sq, hub_cap, max_iter=400, rho=0.35, tol=1e-4)
         x_admm = admm_res["x"]
         rt_admm = float(admm_res["runtime_sec"])
 

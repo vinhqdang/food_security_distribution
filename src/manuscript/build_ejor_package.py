@@ -72,18 +72,20 @@ def build_cover_letter() -> None:
             False,
         ),
         (
-            "Core Methodological and Computational Contributions: (1) We establish exact analytical Rényi-DP "
-            "calibration paired with scale-adaptive Empirical-Bayes spatial shrinkage (Proposition 1) and spectral "
-            "cryptographic-noise variance deconvolution (Proposition 2); (2) we prove an exact zero-gap Lorentz "
-            "Second-Order Cone Program (Theorem 1) over deconvolved moment ambiguity sets with road-impedance "
-            "weighted CVaR_0.90 tail-deprivation governance and characterize its KKT shadow-price amplification in "
-            "hidden road-network food deserts (Proposition 3); (3) we design PPERM-ADMM (Algorithm 1), a license-free "
-            "primal-dual consensus operator-splitting solver, proving O(HN log N) per-iteration complexity and "
-            "O(1/K) ergodic convergence (Theorem 2); and (4) we validate the framework on real nationwide federal "
-            "registries (84,119 US Census tracts from 2025 USDA SRAM and 703,441 historical SNAP retailers from "
-            "2005–2025 STARS), demonstrating statistically significant dominance (p < 10^-30) over siloed dispatch, "
-            "naive DP-LP/DRO, empirical DP-SAA, and Type-1 Wasserstein DP-WDRO, <0.8% cost drift under ±25% prior "
-            "misspecification, and a 4.34x speedup over interior-point SOCP at N = 4,000 tracts (108,001 conic variables).",
+            "Core Methodological and Computational Contributions: (1) We establish a valid m-invariant Rényi-DP "
+            "accounting law paired with Empirical-Bayes precision-weighted shrinkage and positivity clipping "
+            "(Proposition 1, Lemma 1) alongside known-noise variance deconvolution (Proposition 2) and one-sided "
+            "Cantelli hub duality (Proposition 3); (2) we formulate PPERM-DRO as a compact Lorentz Second-Order "
+            "Cone Program (Theorem 1) with road-impedance weighted CVaR_0.90 tail-deprivation governance and "
+            "characterize its KKT shadow-price amplification in hidden road-network food deserts (Proposition 4, "
+            "Corollary 1); (3) we design PPERM-ADMM (Algorithm 1), a license-free inexact proximal consensus "
+            "operator-splitting solver with O(HN log N) per-iteration complexity and O(1/K) ergodic convergence "
+            "under summable inner tolerances (Theorem 2); and (4) we provide data-grounded computational validation "
+            "across four US territories (84,119 US Census tracts audited; 730 benchmark tracts; 40 independent "
+            "region-seed clusters, 640 ecosystem-weeks), demonstrating 18.2%--31.9% social cost savings and "
+            "56.8%--67.4% perishable waste reductions over naive DP under an identical (0.5, 10^-5)-DP release, "
+            "31%--43% waste savings over naively centered DP-SAA/DP-WDRO, <0.8% cost variation under ±25% prior "
+            "bias in Baltimore, and 1.21x faster runtime than interior-point SOCP at 1.54% cost gap for N = 4,000.",
             False,
         ),
         (

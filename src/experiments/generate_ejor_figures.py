@@ -57,8 +57,38 @@ plt.rcParams.update({
 
 def copy_clean_figures() -> None:
     shutil.copyfile("figures/fig2_national_usda_audit.png", FIG_EJOR / "fig1_national_usda_audit.png")
-    shutil.copyfile("figures/fig3_privacy_utility_equity_frontier.png", FIG_EJOR / "fig2_privacy_utility_equity.png")
-    print("[OK] Copied clean Figures 1 & 2 into figures_ejor/")
+    df2 = pd.read_csv(RES_DIR / "exp2_privacy_frontier.csv")
+    fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.1))
+    specs = [
+        ("total_social_cost", 1e-3, "Mean Weekly Social Cost ($1,000s)", "(a) Weekly Social Cost vs. Privacy Budget"),
+        ("perishable_waste_rate", 100.0, "Perishable Spoilage Rate (%)", "(b) Double-Buffered Perishable Spoilage"),
+        ("small_tract_fill_rate", 100.0, "Q1 Small-Tract Fill Rate (%)", "(c) Small-Area (Q1) Equity Protection"),
+    ]
+    pol_styles = [
+        ("Naive_DP_DRO", "Naive DP-DRO (Un-Deconvolved)", "#CC79A7", "^", "--"),
+        ("Naive_DP_Equity_LP", "Naive DP-Equity-LP", "#E69F00", "s", "-."),
+        ("PPERM_DRO", "Proposed PPERM-DRO", "#0072B2", "o", "-"),
+    ]
+    for ax, (col, scale, ylabel, title) in zip(axes, specs):
+        silo = df2[df2["policy"] == "No_Share_Siloed"][col].mean() * scale
+        orac = df2[df2["policy"] == "Oracle_Equity_DRO"][col].mean() * scale
+        ax.axhline(silo, color="#7F7F7F", linestyle=":", linewidth=1.6, label="No-Share Siloed (ε=0)")
+        ax.axhline(orac, color="#009E73", linestyle="--", linewidth=1.5, label="Oracle Equity-DRO (ε=∞)")
+        for pol, lbl, c, mk, ls in pol_styles:
+            sub = df2[df2["policy"] == pol].sort_values("epsilon_dp")
+            ax.plot(sub["epsilon_dp"], sub[col] * scale, color=c, marker=mk, linestyle=ls, linewidth=2.1, markersize=5.5, label=lbl)
+        ax.set_xscale("log")
+        ax.set_xticks([0.15, 0.25, 0.5, 1.0, 2.0, 5.0])
+        ax.get_xaxis().set_major_formatter(matplotlib.ticker.ScalarFormatter())
+        ax.set_xlabel("Privacy Budget (ε, log scale)")
+        ax.set_ylabel(ylabel)
+        ax.set_title(title)
+        ax.grid(alpha=0.25, linestyle="--")
+    axes[0].legend(loc="upper right", fontsize=7.0, frameon=True, framealpha=0.92)
+    plt.tight_layout()
+    plt.savefig(FIG_EJOR / "fig2_privacy_utility_equity.png", bbox_inches="tight")
+    plt.close()
+    print("[OK] Copied Fig 1 and regenerated fresh figures_ejor/fig2_privacy_utility_equity.png")
 
 
 def make_fig3_regional_and_ablation() -> None:
@@ -164,8 +194,12 @@ def make_fig4_stress_pareto_scalability() -> None:
     ax = axes[2]
     ax.plot(df_sc["N_Tracts"], df_sc["Clarabel_sec"], color="#D55E00", marker="s", linewidth=2.1, markersize=5.8, label="Interior-Point SOCP (Clarabel)")
     ax.plot(df_sc["N_Tracts"], df_sc["PPERM_ADMM_sec"], color="#0072B2", marker="o", linewidth=2.2, markersize=5.8, label="Proposed PPERM-ADMM")
-    ax.annotate("4.34× speedup\n(2.37s vs. 10.30s)", xy=(4000, 2.37), xytext=(2300, 5.2),
-                arrowprops=dict(arrowstyle="->", color="#0072B2", lw=1.2), fontsize=7.8, fontweight="bold", color="#004C8C")
+    last = df_sc.iloc[-1]
+    ax.annotate(
+        f"{last['Speedup']:.2f}× speedup\n({last['PPERM_ADMM_sec']:.2f}s vs. {last['Clarabel_sec']:.2f}s;\n{last['Cost_Gap_Pct']:.2f}% cost gap)",
+        xy=(last["N_Tracts"], last["PPERM_ADMM_sec"]), xytext=(1900, 5.2),
+        arrowprops=dict(arrowstyle="->", color="#0072B2", lw=1.2), fontsize=7.5, fontweight="bold", color="#004C8C",
+    )
     ax.set_xlabel("Number of Census Tracts (N)")
     ax.set_ylabel("Solve Wall-Clock Time (seconds)")
     ax.set_title("(c) Large-Scale Runtime (up to 108,001 Vars)")

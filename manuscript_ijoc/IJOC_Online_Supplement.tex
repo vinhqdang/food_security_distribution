@@ -1,0 +1,402 @@
+\documentclass[12pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[margin=1in]{geometry}
+\usepackage[compact]{titlesec}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage[authoryear,round]{natbib}
+\usepackage{xr-hyper}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\externaldocument{IJOC_Manuscript}
+
+\onehalfspacing
+\emergencystretch=2.5em
+\allowdisplaybreaks
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+
+\renewcommand{\thesection}{EC.\arabic{section}}
+\renewcommand{\thetable}{EC.\arabic{table}}
+\renewcommand{\theequation}{EC.\arabic{equation}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Online Supplement --- Dang: Deconvolved DRO for Equitable Food-Bank Allocation}}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{15pt}
+
+\begin{document}
+
+\thispagestyle{plain}
+\begin{center}
+    {\Large\bfseries Online Supplement (Electronic Companion)\par}
+    \vspace{0.4em}
+    {\large Deconvolved Distributionally Robust Optimization for Equitable Food-Bank Allocation under Differential Privacy\par}
+    \vspace{0.3em}
+    {\normalsize Quang-Vinh Dang $\cdot$ \texttt{dqvinh87@gmail.com}\par}
+\end{center}
+\vspace{0.4em}
+\hrule
+\vspace{0.6em}
+
+\section{Complete Mathematical Proofs}
+\label{ec:proofs}
+
+All equation, proposition, lemma, theorem, corollary, and algorithm cross-references in this section correspond to the numbering in the main manuscript.
+
+\subsection*{Proof of Proposition~\ref{prop:rdp}}
+\begin{proof}
+(i) By \citet[Proposition~7]{mironov2017renyi}, each sub-weekly Gaussian vector mechanism with $L_2$ sensitivity $\Delta_D$ and variance $m\,\sigma_{\text{RDP}}^2$ satisfies $(\alpha, \frac{\alpha \Delta_D^2}{2 m \sigma_{\text{RDP}}^2})$-RDP for every $\alpha > 1$. By additivity of R\'enyi divergence under $m$-fold adaptive composition, the sequence $\{\tilde{\mathbf{Y}}_{i,t}^{(j)}\}_{j=1}^m$ satisfies $(\alpha, \frac{\alpha \Delta_D^2}{2 \sigma_{\text{RDP}}^2})$-RDP. By \citet[Proposition~3]{mironov2017renyi}, $(\alpha, \bar{\varepsilon})$-RDP implies $(\bar{\varepsilon} + \frac{\ln(1/\delta)}{\alpha - 1}, \delta)$-DP. Minimizing $g(\alpha) = \frac{\alpha \Delta_D^2}{2\sigma^2} + \frac{\ln(1/\delta)}{\alpha - 1}$ over $\alpha > 1$ via $g'(\alpha^*) = 0$ yields $\alpha^* = 1 + \frac{\sigma \sqrt{2\ln(1/\delta)}}{\Delta_D} > 1$ and $\varepsilon(\sigma) = \bigl(\frac{\Delta_D}{\sqrt{2}\sigma} + \sqrt{\ln(1/\delta)}\bigr)^2 - \ln(1/\delta)$. Inverting $\varepsilon(\sigma) = \varepsilon$ yields \eqref{eq:sigma_rdp} for all $\varepsilon > 0$ (avoiding the classical $\varepsilon \in (0,1)$ restriction). Because the $m$ independent noises each have variance $m\,\sigma_{\text{RDP}}^2$, their cycle average $\bar{\eta}_{i,k,t} = \frac{1}{m}\sum_{j=1}^m \eta_{i,k,t}^{(j)}$ has exact variance $\frac{1}{m^2} \cdot m \cdot m\,\sigma_{\text{RDP}}^2 = \sigma_{\text{RDP}}^2(\varepsilon,\delta)$. Since averaging, linear shrinkage using public priors and previously released DP summaries, and clipping at $\underline{\mu}$ are deterministic post-processing operations, \eqref{eq:eb_shrinkage} preserves $(\varepsilon,\delta)$-DP by post-processing immunity \citep{dwork2014algorithmic}.
+
+(ii) For any affine weight $\gamma \in \mathbb{R}$, independence of $D_{i,k,t}^{\text{sig}}$ and $\bar{\eta}_{i,k,t}$ implies $\mathbb{E}[(\gamma \tilde{Y}_{i,k,t} + (1-\gamma)\hat{\mu}_{i,k}^{\text{prior}} - D_{i,k,t}^{\text{sig}})^2] = (1-\gamma)^2 \hat{v}_{i,k}^2 + \gamma^2 \sigma_{\text{RDP}}^2(\varepsilon,\delta)$, which is strictly convex in $\gamma$ and uniquely minimized at $\gamma_{i,k}(\varepsilon)$ in \eqref{eq:eb_shrinkage}, yielding \eqref{eq:posterior_var}. Differentiating $R(\hat{v}^2) = \frac{\sigma_{\text{RDP}}^2}{\hat{v}^2 + \sigma_{\text{RDP}}^2}$ gives $R'(\hat{v}^2) = -\frac{\sigma_{\text{RDP}}^2}{(\hat{v}^2 + \sigma_{\text{RDP}}^2)^2} < 0$. Finally, projecting onto the closed convex set $[\underline{\mu}, \infty)$ is 1-Lipschitz, so whenever $D_{i,k,t}^{\text{sig}} \ge \underline{\mu}$ almost surely, $(\hat{\mu}_{i,k,t}^{\text{EB}} - D_{i,k,t}^{\text{sig}})^2 \le (\gamma_{i,k}\tilde{Y}_{i,k,t} + (1-\gamma_{i,k})\hat{\mu}_{i,k}^{\text{prior}} - D_{i,k,t}^{\text{sig}})^2$ pointwise.
+\end{proof}
+
+\subsection*{Proof of Lemma~\ref{lem:small_area}}
+\begin{proof}
+(i) Directly from \eqref{eq:rdp_release}, $\mathbb{E}[(\tilde{Y}_{i,k,t} - D_{i,k,t}^{\text{sig}})^2] = \sigma_{\text{RDP}}^2(\varepsilon,\delta)$, which is invariant to $\hat{\mu}_{i,k}^{\text{prior}}$; dividing its square root by $\hat{\mu}_{i,k}^{\text{prior}}$ yields $\Theta(1/\hat{\mu}_{i,k}^{\text{prior}})$.
+
+(ii) Writing $\gamma_{i,k}\tilde{Y}_{i,k,t} + (1-\gamma_{i,k})\hat{\mu}_{i,k}^{\text{prior}} - D_{i,k,t}^{\text{sig}} = \gamma_{i,k} \bar{\eta}_{i,k,t} - (1-\gamma_{i,k})(D_{i,k,t}^{\text{sig}} - \mathbb{E}[D_{i,k,t}^{\text{sig}}]) - (1-\gamma_{i,k}) b_{i,k}$ and using zero-mean independence yields \eqref{eq:eb_bias_mse}. Since $\sigma_{\text{RDP}}^2 - \tau_{i,k}^2 = (1-\gamma_{i,k})\sigma_{\text{RDP}}^2$, strict MSE dominance over $\tilde{Y}_{i,k,t}$ is equivalent to $(1-\gamma_{i,k})^2 b_{i,k}^2 < (1-\gamma_{i,k})\sigma_{\text{RDP}}^2 \iff b_{i,k}^2 < \hat{v}_{i,k}^2 + \sigma_{\text{RDP}}^2(\varepsilon,\delta)$. Setting $b_{i,k} = 0$ and $\hat{v}_{i,k} = c_v \hat{\mu}_{i,k}^{\text{prior}}$ gives $\mathrm{RRMSE}_{\text{EB}}(i,\varepsilon) < c_v$ uniformly across all tract scales.
+\end{proof}
+
+\subsection*{Proof of Proposition~\ref{prop:deconv}}
+\begin{proof}
+(i) Under moment ambiguity $\{\mathbb{Q} : \mathbb{E}_{\mathbb{Q}}[D] = \mu,\, \operatorname{Var}_{\mathbb{Q}}(D) \le \Sigma\}$, Scarf's worst-case expected mismatch loss is $L(q) = \frac{p_k - h_k}{2}(\mu - q) + \frac{p_k + h_k}{2}\sqrt{(q - \mu)^2 + \Sigma}$ \citep{scarf1958minmax}. Setting $L'(q^*) = 0$ solves uniquely to $q^*(\Sigma) = \mu + \frac{p_k - h_k}{2\sqrt{p_k h_k}}\sqrt{\Sigma}$. Subtracting $q^*(\Sigma_{i,k}(\varepsilon))$ from $q^*(\Sigma_{i,k}^{\text{naive}})$ yields \eqref{eq:double_buffer}. For perishables ($p_P = 28, h_P = 14$), $\frac{p_P - h_P}{2\sqrt{p_P h_P}} \approx 0.3536$, directly converting artificial DP noise $\sigma_{\text{RDP}} = \Theta(\Delta_D/\varepsilon)$ into excess perishable dispatch.
+
+(ii) Define $W(q) = \mathbb{E}[(q - D_{i,P,t})^+]$. Since $W'(q) = F_{D_{i,P,t}}(q)$ and $q_{i,P}^{\text{naive}} > q_{i,P}^{\text{dec}} > \hat{\mu}_{i,P,t}^{\text{EB}} \ge \operatorname{Median}(D_{i,P,t})$, we have $F_{D_{i,P,t}}(q) \ge \frac{1}{2}$ on $[q_{i,P}^{\text{dec}}, q_{i,P}^{\text{naive}}]$, giving
+\[
+    W(q_{i,P}^{\text{naive}}) - W(q_{i,P}^{\text{dec}}) = \int_{q_{i,P}^{\text{dec}}}^{q_{i,P}^{\text{naive}}} F_{D_{i,P,t}}(q)\,dq \ge \frac{1}{2}\Delta q_{i,P}^{\text{double}}.
+\]
+
+(iii) Under temporal stationarity, independence (or $\alpha$-mixing with summable autocovariance), and finite fourth moments, the sample variance satisfies $s_{\tilde{Y},i,k}^2 = \sigma_{\text{sig},i,k}^2 + \sigma_{\text{RDP}}^2(\varepsilon,\delta) + O_p(M^{-1/2})$ by the central limit theorem for sample second moments. Subtracting the exact known constant $\sigma_{\text{RDP}}^2(\varepsilon,\delta)$ and applying the 1-Lipschitz map $x \mapsto \max\{\underline{\sigma}_{i,k}^2, x\}$ yields $\hat{v}_{i,k}^2 = \max\{\underline{\sigma}_{i,k}^2, \sigma_{\text{sig},i,k}^2\} + O_p(M^{-1/2})$.
+\end{proof}
+
+\subsection*{Proof of Proposition~\ref{prop:cantelli}}
+\begin{proof}
+Let $Z = A_{h,k,t} - \mathbb{E}_{\mathbb{Q}}[A_{h,k,t}]$, so $\mathbb{E}_{\mathbb{Q}}[Z] = 0$ and $\operatorname{Var}_{\mathbb{Q}}(Z) \le \Sigma_{h,k}^{\text{sup}}(\varepsilon)$. For any buffer $\Delta_A \ge 0$, Cantelli's one-sided inequality gives $\sup_{\mathbb{Q} \in \mathcal{P}_{h,k}^{\text{sup}}} \mathbb{Q}(Z < -\Delta_A) = \frac{\Sigma_{h,k}^{\text{sup}}(\varepsilon)}{\Sigma_{h,k}^{\text{sup}}(\varepsilon) + \Delta_A^2}$. Setting this equal to $\alpha_{\text{sup}}$ yields $\Delta_A = \sqrt{\frac{1-\alpha_{\text{sup}}}{\alpha_{\text{sup}}}\Sigma_{h,k}^{\text{sup}}(\varepsilon)}$, establishing \eqref{eq:hub_cantelli}.
+\end{proof}
+
+\subsection*{Proof of Theorem~\ref{thm:socp}}
+\begin{proof}
+Using the identities $(D - q)^+ = \frac{1}{2}(D - q + |D - q|)$ and $(q - D)^+ = \frac{1}{2}(q - D + |D - q|)$, we decompose
+\[
+    p_k(D - q)^+ + h_k(q - D)^+ = \frac{p_k - h_k}{2}(D - q) + \frac{p_k + h_k}{2}|D - q|.
+\]
+Since $\mathbb{E}_{\mathbb{Q}}[D - q] = \hat{\mu}_{i,k,t}^{\text{EB}} - q_{i,k}$ is invariant over $\mathcal{P}_{i,k}^{\text{dec}}(\varepsilon)$ and $\frac{p_k + h_k}{2} > 0$, taking the supremum reduces to $\sup_{\mathbb{Q} \in \mathcal{P}_{i,k}^{\text{dec}}(\varepsilon)} \mathbb{E}_{\mathbb{Q}}[|D - q_{i,k}|]$. By Cauchy--Schwarz, for every $\mathbb{Q} \in \mathcal{P}_{i,k}^{\text{dec}}(\varepsilon)$,
+\[
+    \mathbb{E}_{\mathbb{Q}}\bigl[|D - q_{i,k}|\bigr] \le \sqrt{\mathbb{E}_{\mathbb{Q}}\bigl[(D - q_{i,k})^2\bigr]} = \sqrt{(q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}})^2 + \operatorname{Var}_{\mathbb{Q}}(D)} \le \sqrt{(q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}})^2 + \Sigma_{i,k}(\varepsilon)}.
+\]
+Let $r = \sqrt{(q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}})^2 + \Sigma_{i,k}(\varepsilon)} > 0$. The two-point law $\mathbb{Q}^* \in \mathcal{M}_+(\mathbb{R})$ placing mass $\pi_+ = \frac{1}{2}\bigl(1 + \frac{\hat{\mu}_{i,k,t}^{\text{EB}} - q_{i,k}}{r}\bigr) \in (0, 1)$ at $d_+ = q_{i,k} + r$ and mass $\pi_- = 1 - \pi_+$ at $d_- = q_{i,k} - r$ satisfies $\mathbb{E}_{\mathbb{Q}^*}[D] = q_{i,k} + (2\pi_+ - 1)r = \hat{\mu}_{i,k,t}^{\text{EB}}$, $\operatorname{Var}_{\mathbb{Q}^*}(D) = r^2 - (\hat{\mu}_{i,k,t}^{\text{EB}} - q_{i,k})^2 = \Sigma_{i,k}(\varepsilon)$, and $\mathbb{E}_{\mathbb{Q}^*}[|D - q_{i,k}|] = r$, attaining the bound tightly \citep{scarf1958minmax,delage2010moment}. Setting $p_k = 1, h_k = 0$ yields \eqref{eq:socp_dep}. Introducing epigraph variable $u_{i,k} \ge \sqrt{(q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}})^2 + \Sigma_{i,k}(\varepsilon)}$ expresses both quantities via a single 3-dimensional Lorentz cone per $(i,k)$.
+\end{proof}
+
+\subsection*{Proof of Proposition~\ref{prop:kkt}}
+\begin{proof}
+Because $\Sigma_{i,k}(\varepsilon) > 0$ and $\underline{A}_{h,k,t}^{\text{dec}}(\varepsilon) > 0$, choosing $x_{h,i,k} = \frac{\underline{A}_{h,k,t}^{\text{dec}}}{2N} > 0$ (strictly feasible for \eqref{eq:pperm_cap} and \eqref{eq:pperm_nutr} whenever $\underline{A}_{h,P}^{\text{dec}}/(\underline{A}_{h,P}^{\text{dec}} + \underline{A}_{h,S}^{\text{dec}}) > \underline{\pi}_P$), $u_{i,k} = \sqrt{(q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}})^2 + \Sigma_{i,k}(\varepsilon)} + 1$, $\zeta = 0$, and $\xi_i$ strictly above the right-hand side of \eqref{eq:pperm_cvar} establishes Slater's condition, guaranteeing strong duality and KKT necessity/sufficiency. Eliminating the binding epigraph $u_{i,k}(q_{i,k}) = \sqrt{(q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}})^2 + \Sigma_{i,k}(\varepsilon)} > 0$ (which is $C^\infty$ with $\frac{\partial u_{i,k}}{\partial q_{i,k}} = \frac{q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}}}{u_{i,k}}$) and forming the Lagrangian yields $\sum_i \psi_i = \lambda_{\text{eq}}$ from $\frac{\partial \mathcal{L}}{\partial \zeta} = 0$, $\psi_i \in [0, \frac{\lambda_{\text{eq}}}{(1-\beta)N}]$ from $\frac{\partial \mathcal{L}}{\partial \xi_i} = 0$, and \eqref{eq:kkt_shadow} from $\frac{\partial \mathcal{L}}{\partial x_{h,i,k}} = 0$ on active links $x_{h,i,k}^* > 0$ ($\eta_{h,i,k} = 0$). Since $\frac{\hat{\mu}_{i,k,t}^{\text{EB}} - q_{i,k}^*}{u_{i,k}^*} \in (-1, 1)$ whenever $\Sigma_{i,k}(\varepsilon) > 0$, $(1 + \frac{\hat{\mu}_{i,k,t}^{\text{EB}} - q_{i,k}^*}{u_{i,k}^*}) > 0$ strictly everywhere.
+\end{proof}
+
+\subsection*{Proof of Corollary~\ref{cor:haul}}
+\begin{proof}
+Subtracting \eqref{eq:kkt_shadow} for tract $j$ ($\psi_j = 0, \gamma_j^{\text{nutr}} = 0$) from \eqref{eq:kkt_shadow} for tract $i$ ($\psi_i = \frac{\lambda_{\text{eq}}}{(1-\beta)N}, \gamma_i^{\text{nutr}} = 0$) cancels the shared hub shadow price $\nu_h^k$ and yields $c_{\text{tr},k}(d_{hi} - d_{hj}) = (M_i - M_j) + E_i$, establishing \eqref{eq:haul_threshold}. Under $q_{\ell,k}^*/\hat{\mu}_{\ell,k,t}^{\text{EB}} = f$ and $\Sigma_{\ell,k}(\varepsilon)/(\hat{\mu}_{\ell,k,t}^{\text{EB}})^2 = \bar{c}^2$ for $\ell \in \{i,j\}$, dividing numerator and denominator of $\frac{\hat{\mu}_{\ell,k,t}^{\text{EB}} - q_{\ell,k}^*}{u_{\ell,k}^*}$ by $\hat{\mu}_{\ell,k,t}^{\text{EB}} > 0$ yields $\frac{1 - f}{\sqrt{(1 - f)^2 + \bar{c}^2}}$ identically for both tracts, so $M_i = M_j$ and \eqref{eq:haul_threshold} simplifies to \eqref{eq:haul_special}.
+\end{proof}
+
+\subsection*{Proof of Theorem~\ref{thm:admm}}
+\begin{proof}
+(i) In Step~1, computing $\mathbf{R}_k$ and $\nabla_{\mathbf{X}_k}$ costs $O(HN)$, and projecting $2H$ hub rows onto capped simplices via \citet{duchi2008efficient} costs $O(HN \log N)$. In Step~2, each inner sweep computes $u_{i,k}, \tilde{\delta}_i, \mathbf{g}, \mathbf{H}$, the exact $\beta$-quantile via \texttt{quickselect}, the 3-case 2D cone projection $\Pi_{\mathcal{Q}_i}$, and the KKT residual \eqref{eq:kkt_inner_res} in $O(N)$ operations, totaling $O(J_r N)$ across $J_r$ inner sweeps. Combining Steps~1--3 gives $O(HN \log N + J_r N)$ operations and $O(HN)$ memory.
+
+(ii) Writing $\mathcal{A}(\mathbf{X}) = (\mathbf{1}_H^\top \otimes \mathbf{I}_{2N})\operatorname{vec}(\mathbf{X})$ gives $\|\mathcal{A}^\top \mathcal{A}\|_2 = H$, so $\alpha_X = (\rho H)^{-1}$ ensures $\mathbf{M}_X = \frac{1}{\alpha_X}\mathbf{I} - \rho \mathcal{A}^\top \mathcal{A} \succeq \mathbf{0}$. Let $\mathbf{w} = (\mathbf{X}, \mathbf{Q}, \boldsymbol{\Lambda})$ with $\boldsymbol{\Lambda} = \rho\mathbf{U}$, $\mathcal{F}(\mathbf{w}) = (-\mathcal{A}^\top \boldsymbol{\Lambda},\; \boldsymbol{\Lambda},\; \mathcal{A}(\mathbf{X}) - \mathbf{Q})$, and $\mathbf{G} = \operatorname{diag}(\mathbf{M}_X, \rho\mathbf{I}_{2N}, \rho^{-1}\mathbf{I}_{2N}) \succeq \mathbf{0}$. By the exact first-order optimality of Step~1 and the certified inexact KKT inclusion $\mathbf{e}^{(r+1)} \in \partial g(\mathbf{Q}^{(r+1)}) + \boldsymbol{\Lambda}^{(r+1)} + \mathcal{N}_{\mathcal{Q}}(\mathbf{Q}^{(r+1)})$ from \eqref{eq:kkt_inner_res} in Step~2, the proximal ADMM variational inequality of \citet[Lemma~3.1]{he2012on} acquires the single additive perturbation $\langle \mathbf{e}^{(r+1)}, \mathbf{Q}^{(r+1)} - \mathbf{Q} \rangle$:
+\begin{align*}
+    F(\mathbf{X}^{(r+1)}, \mathbf{Q}^{(r+1)}) - F(\mathbf{X}, \mathbf{Q}) &+ \langle \mathbf{w}^{(r+1)} - \mathbf{w},\; \mathcal{F}(\mathbf{w}) \rangle \\
+    &\le \frac{1}{2}\!\left(\|\mathbf{w} - \mathbf{w}^{(r)}\|_{\mathbf{G}}^2 - \|\mathbf{w} - \mathbf{w}^{(r+1)}\|_{\mathbf{G}}^2\right) + \|\mathbf{e}^{(r+1)}\|_F \|\mathbf{Q}^{(r+1)} - \mathbf{Q}\|_F.
+\end{align*}
+Setting $\mathbf{w} = \mathbf{w}^*$ (which satisfies the KKT saddle-point variational inequality $F(\mathbf{X}, \mathbf{Q}) - F(\mathbf{X}^*, \mathbf{Q}^*) + \langle \mathbf{w} - \mathbf{w}^*, \mathcal{F}(\mathbf{w}^*) \rangle \ge 0$) and applying standard quasi-Fej\'er monotonicity with summable errors $\sum_{r=0}^\infty \|\mathbf{e}^{(r+1)}\|_F \le E < \infty$ establishes uniform boundedness of $\|\mathbf{w}^{(r)} - \mathbf{w}^*\|_{\mathbf{G}}$ and hence $\|\mathbf{Q}^{(r+1)} - \mathbf{Q}^*\|_F \le D_{\mathcal{Q}} < \infty$. Summing the perturbed variational inequality from $r = 0$ to $K - 1$, dividing by $K$, and applying Jensen's inequality to convex $F$ yields
+\[
+    F(\bar{\mathbf{X}}^{(K)}, \bar{\mathbf{Q}}^{(K)}) - F(\mathbf{X}, \mathbf{Q}) + \langle \bar{\mathbf{w}}^{(K)} - \mathbf{w},\; \mathcal{F}(\mathbf{w}) \rangle \le \frac{\frac{1}{2}\|\mathbf{w} - \mathbf{w}^{(0)}\|_{\mathbf{G}}^2 + D_{\mathcal{Q}} E}{K}.
+\]
+Maximizing over $\|\boldsymbol{\Lambda} - \boldsymbol{\Lambda}^*\|_F \le \rho$ at $(\mathbf{X}^*, \mathbf{Q}^*)$ and combining with the KKT saddle-point lower bound $F(\bar{\mathbf{X}}^{(K)}, \bar{\mathbf{Q}}^{(K)}) - F(\mathbf{X}^*, \mathbf{Q}^*) \ge -\langle \boldsymbol{\Lambda}^*, \bar{\mathbf{r}}_{\text{prim}}^{(K)} \rangle$ establishes \eqref{eq:admm_rate}.
+\end{proof}
+
+
+\section{Parameter Calibrations and Closed-Form Perishable-Floor Cone Projection}
+\label{ec:calibration}
+
+% ============================================================================
+
+Table~\ref{tab:params} documents the operational logistics, perishability, privacy, and equity governance parameter calibrations used across all six computational suites. Monetary transport and mismatch ratios ($p_P > p_S$, $h_P \gg h_S$, $c_{\text{tr},P} > c_{\text{tr},S}$) follow standard perishable humanitarian food-bank benchmarks \citep{akkerman2010quality,orgut2023perishable}, while $\lambda_{\text{eq}} = 18{,}000$ is validated across the efficiency--equity Pareto sweep in Table~\ref{tab:exp3} Panel~B.
+
+\begin{table}[htbp]
+\centering
+\caption{Operational logistics, perishability, privacy, and equity governance parameter calibrations.}
+\label{tab:params}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}lccX@{}}
+\toprule
+\textbf{Parameter} & \textbf{Symbol} & \textbf{Baseline Value} & \textbf{Operational Interpretation \& Calibration Basis} \\
+\midrule
+Refrigerated transport cost & $c_{\text{tr},P}$ & \$0.085 / case-mile & Refrigerated reefer dispatch cost for fresh produce/protein \\
+Ambient transport cost & $c_{\text{tr},S}$ & \$0.050 / case-mile & Dry-van dispatch cost for shelf-stable staples \\
+Perishable shortage penalty & $p_P$ & \$28.0 / case & Social deprivation penalty for unmet fresh nutrition demand \\
+Staple shortage penalty & $p_S$ & \$20.0 / case & Social deprivation penalty for unmet staple demand \\
+Perishable spoilage cost & $h_P$ & \$14.0 / case & Cold-chain expiration and food-waste disposal penalty \\
+Staple holding cost & $h_S$ & \$2.0 / case & Weekly warehouse carryover and handling cost \\
+Nutritional deprivation weights & $(\theta_P, \theta_S)$ & $(0.55, 0.45)$ & Priority weight on fresh produce/protein vs.\ staples \\
+Perishable nutrition floor & $\underline{\pi}_P$ & $0.32$ & Minimum fresh share ($\ge 32\%$ of total tract dispatch) \\
+Tail-deprivation quantile & $\beta$ & $0.90$ & Focuses equity governance on worst 10\% of census tracts \\
+Equity governance weight & $\lambda_{\text{eq}}$ & \$18,000 & Baseline priority on weighted $\mathrm{CVaR}_{0.90}$ (swept in Exp~3B) \\
+Privacy budget \& slack & $(\varepsilon, \delta)$ & $(0.50, 10^{-5})$ & Strict weekly $(\varepsilon,\delta)$-DP guarantee (swept in Exp~2) \\
+Demand sensitivities & $(\Delta_P, \Delta_S)$ & $(1.8, 2.2)$ cases & Household/micro-pantry weekly clip (180 / 220 lbs) \\
+Donor store sensitivity & $\Delta_{\text{sup}}$ & $5.5$ cases & Single supermarket weekly rescue clip (550 lbs) \\
+Sub-weekly sensing cadence & $m$ & $3$ updates/wk & Composed via $m$-invariant R\'enyi-DP (Proposition~\ref{prop:rdp}) \\
+Rolling history window & $M$ & $16$ weeks & Rolling privacy-protected window for known-noise deconvolution \\
+Hub supply Cantelli risk & $\alpha_{\text{sup}}$ & $0.25$ & One-sided Cantelli supply reliability level (Proposition~\ref{prop:cantelli}) \\
+Positivity clipping floor & $\underline{\mu}$ & $1.0$ case & DP-preserving post-processing floor for $\hat{\mu}_{i,k,t}^{\text{EB}}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Exact 3-Case Orthogonal Projection onto the 2D Perishable-Floor Cone $\mathcal{Q}_i$.}
+In Step~2 of Algorithm~\ref{alg:admm}, each tract's unconstrained damped Newton iterate $\mathbf{y} = (y_P, y_S) \in \mathbb{R}^2$ must be projected onto the closed convex cone $\mathcal{Q}_i = \{(q_P, q_S) \in \mathbb{R}_+^2 : a_1 q_P + a_2 q_S \ge 0\}$, where $a_1 = 1 - \underline{\pi}_P > 0$ and $a_2 = -\underline{\pi}_P < 0$. Define the boundary ray unit vector $\mathbf{r} = \frac{1}{\sqrt{\underline{\pi}_P^2 + (1-\underline{\pi}_P)^2}}(\underline{\pi}_P,\, 1 - \underline{\pi}_P)$. Because $\mathcal{Q}_i$ is a polyhedral cone bounded by the positive $q_P$-axis ($q_S = 0, q_P \ge 0$) and the ray $\{t\mathbf{r} : t \ge 0\}$, the exact Euclidean projection $\Pi_{\mathcal{Q}_i}(\mathbf{y})$ admits three mutually exclusive $O(1)$ closed-form cases:
+\begin{equation}
+    \Pi_{\mathcal{Q}_i}(y_P, y_S) =
+    \begin{cases}
+        (y_P, y_S), & \text{if } y_P \ge 0,\; y_S \ge 0,\; a_1 y_P + a_2 y_S \ge 0 \quad (\text{interior}), \\
+        (\max(y_P, 0),\, 0), & \text{if } y_S < 0 \quad (\text{projects onto positive } q_P\text{-axis}), \\
+        \max(\mathbf{r}^\top \mathbf{y},\, 0)\,\mathbf{r}, & \text{if } y_S \ge 0,\; a_1 y_P + a_2 y_S < 0 \quad (\text{projects onto boundary ray } \mathbf{r}).
+    \end{cases}
+    \label{eq:exact_cone_proj}
+\end{equation}
+Direct verification of the normal-cone condition $\mathbf{y} - \Pi_{\mathcal{Q}_i}(\mathbf{y}) \in \mathcal{N}_{\mathcal{Q}_i}(\Pi_{\mathcal{Q}_i}(\mathbf{y}))$ confirms exact optimality in all three cases in $O(1)$ operations per tract.
+
+% ============================================================================
+
+
+\section{Supplementary Literature, Notation, and Regional Benchmark Tables}
+\label{ec:tables}
+
+This section provides the literature positioning matrix (Table~\ref{tab:lit_position}), complete mathematical notation summary (Table~\ref{tab:notation}), disaggregated regional performance across all four US territories (Table~\ref{tab:exp1_regional}), and compound shock and fairness Pareto sweep tables (Table~\ref{tab:exp3}).
+
+\begin{table}[htbp]
+\centering
+\caption{Positioning of this study relative to landmark Operations Research literature across food-bank equity, DRO, and differential privacy.}
+\label{tab:lit_position}
+\resizebox{\textwidth}{!}{%
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+\textbf{Study} & \textbf{Multi-Echelon Perishable} & \textbf{Road-Network Impedance} & \textbf{Tail Equity ($\mathrm{CVaR}$)} & \textbf{Differential Privacy} & \textbf{Known-Noise Deconvolution} & \textbf{DRO Paradigm} & \textbf{Conic SOCP} & \textbf{$O(HN\log N)$ ADMM} \\
+\midrule
+\citet{lien2014sequential} & $\circ$ & --- & $\circ$ (Maximin) & --- & --- & Stochastic DP & --- & --- \\
+\citet{balcik2014multi} & $\circ$ & $\circ$ (VRP) & $\circ$ (Maximin) & --- & --- & Deterministic & --- & --- \\
+\citet{orgut2016capacity,orgut2017stochastic} & --- & --- & $\circ$ (Pairwise) & --- & --- & Stochastic & --- & --- \\
+\citet{orgut2018robust} & --- & --- & $\circ$ (Pairwise) & --- & --- & Budgeted RO & --- & --- \\
+\citet{orgut2023perishable} & $\checkmark$ & --- & $\circ$ (Pairwise) & --- & --- & Deterministic & --- & --- \\
+\citet{delage2010moment} & --- & --- & --- & --- & --- & Moment DRO & $\checkmark$ & --- \\
+\citet{esfahani2018wasserstein} & --- & --- & $\circ$ & --- & --- & Wasserstein DRO & $\circ$ & --- \\
+\citet{pujol2020fairdecision} & --- & --- & $\circ$ (Disparity) & $\checkmark$ & --- & None (Formula) & --- & --- \\
+\citet{fioretto2022fairness} & --- & --- & $\circ$ (Disparity) & $\checkmark$ & --- & None (Post-proc.) & --- & --- \\
+\citet{selvi2026differential} & --- & --- & --- & $\checkmark$ & --- & Mechanism DRO & $\circ$ & --- \\
+\midrule
+\textbf{This Study (\texttt{PPERM-DRO / ADMM})} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & \textbf{Deconv.\ Moment} & $\checkmark$ & $\checkmark$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of sets, parameters, stochastic processes, and decision variables.}
+\label{tab:notation}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Symbol} & \textbf{Description} \\
+\midrule
+$\mathcal{H}, \mathcal{N}, \mathcal{S}_h, \mathcal{K}$ & Sets of regional hubs ($H=|\mathcal{H}|$), census tracts ($N=|\mathcal{N}|$), retail donors at hub $h$, and commodities $\{P, S\}$. \\
+$d_{hi} = \tau_i d_{hi}^{\text{hav}}$ & Road-network-calibrated hub-to-tract distance (miles), where $\tau_i \ge 1$ is tract $i$'s \texttt{DD\_SRAM}/\texttt{SD\_SRAM} tortuosity proxy. \\
+$c_{\text{tr},k}, p_k, h_k$ & Unit road transport cost (\$/case-mile), unmet-demand deprivation penalty, and excess spoilage/holding cost ($p_P > p_S, h_P \gg h_S$). \\
+$w_i \ge 1, \theta_k, \underline{\pi}_P$ & Tract structural vulnerability weight (road LILA, hidden desert, zero-vehicle share, store-exit churn), nutrition weights ($\theta_P+\theta_S=1$), and fresh floor. \\
+$D_{i,k,t}^{\text{sig}}, \xi_{i,k,t}^{\text{intra}}, D_{i,k,t}$ & Pre-dispatch local demand signal, post-dispatch intra-week shock, and realized demand $D_{i,k,t} = D_{i,k,t}^{\text{sig}} + \xi_{i,k,t}^{\text{intra}}$. \\
+$G_{s,k,t}, A_{h,k,t}$ & Store $s$ stochastic surplus donation and total hub $h$ available supply $A_{h,k,t} = B_{h,k,t}^{\text{TEFAP}} + \sum_{s\in\mathcal{S}_h} G_{s,k,t}$. \\
+$\varepsilon, \delta, \Delta_D, m, M$ & Privacy budget, failure slack, $L_2$ vector sensitivity $\Delta_D = \sqrt{\Delta_P^2 + \Delta_S^2}$, sub-weekly updates ($m=3$), rolling history window ($M=16$). \\
+$\tilde{Y}_{i,k,t}, \hat{\mu}_{i,k,t}^{\text{EB}}, \hat{v}_{i,k}^2$ & Cycle-averaged DP demand report, Empirical-Bayes shrunk mean (clipped at $\underline{\mu}>0$), and known-noise deconvolved signal variance. \\
+$\Sigma_{i,k}(\varepsilon), \underline{A}_{h,k,t}^{\text{dec}}(\varepsilon)$ & Deconvolved predictive ambiguity variance for tract $(i,k)$ and Cantelli deconvolved reliable hub supply capacity. \\
+$x_{h,i,k}, q_{i,k}, u_{i,k}, \zeta, \xi_i$ & Hub-to-tract dispatch flows, total tract allocation $q_{i,k} = \sum_h x_{h,i,k}$, Lorentz cone epigraphs, $\mathrm{VaR}_\beta$ threshold, and tail excesses. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete-territory regional food-security network benchmarks from 2025 USDA \texttt{SRAM} and 2005--2025 \texttt{STARS}.}
+\label{tab:regions}
+\resizebox{\textwidth}{!}{%
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}llccccccc@{}}
+\toprule
+\textbf{Region ID (County Coverage)} & \textbf{Logistics Archetype} & \textbf{Tracts ($N$)} & \textbf{2020 Pop.} & \textbf{SNAP HH} & \textbf{Zero-Veh.\ HH} & \textbf{LILA (0.5\&10) SL$\to$Road} & \textbf{Active Donors} & \textbf{20-Yr Exit Rate} \\
+\midrule
+\texttt{Baltimore\_Urban\_MD} (1 city-county) & Dense Transit-Dependent Urban & 198 & 585,685 & 59,197 & 68,130 & $10 \to 33$ & 166 & 82.2\% \\
+\texttt{SE\_Texas\_Gulf\_TX} (5 Gulf counties) & Sprawling Flood-Prone Sunbelt & 283 & 1,110,613 & 47,005 & 21,606 & $37 \to 54$ & 119 & 60.2\% \\
+\texttt{Mississippi\_Delta\_MS} (18 counties) & Persistent-Poverty Rural Delta & 117 & 356,319 & 28,843 & 13,987 & $19 \to 30$ & 46 & 75.8\% \\
+\texttt{Appalachia\_Coalfield\_KY} (14 counties) & Mountainous High-Tortuosity Rural & 132 & 344,216 & 35,491 & 12,950 & $5 \to 8$ & 74 & 70.4\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Disaggregated regional out-of-sample performance across all four US food-security territories at $\varepsilon = 0.5, \delta = 10^{-5}$ (10 independent seeds $\times$ 16 weeks = 160 weeks per region).}
+\label{tab:exp1_regional}
+\resizebox{\textwidth}{!}{%
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+\textbf{Region} & \textbf{Policy} & \textbf{Social Cost (\$)} & \textbf{Agg.\ Fill (\%)} & \textbf{Perish.\ Waste (\%)} & \textbf{Tail $\mathrm{CVaR}_{0.90}$} & \textbf{Road-Desert Fill (\%)} & \textbf{Atkinson ($A_{1.5}$)} \\
+\midrule
+\multirow{5}{*}{\texttt{Baltimore\_Urban\_MD}}
+  & \texttt{No\_Share\_Siloed} & 205,425 & 75.47 & 6.48 & 0.563 & 78.52 & 0.0127 \\
+  & \texttt{Naive\_DP\_Equity\_LP} & 224,152 & 73.82 & 10.88 & 0.931 & 76.62 & 0.1294 \\
+  & \texttt{Naive\_DP\_DRO} & 271,419 & 68.06 & 12.96 & 1.064 & 68.97 & 0.3806 \\
+  & \textbf{\texttt{PPERM\_DRO} (Proposed)} & \textbf{194,282} & \textbf{76.98} & \textbf{6.08} & \textbf{0.556} & \textbf{80.37} & \textbf{0.0153} \\
+  & \texttt{Oracle\_Equity\_DRO} & 161,597 & 80.98 & 4.13 & 0.438 & 85.01 & 0.0076 \\
+\midrule
+\multirow{5}{*}{\texttt{SE\_Texas\_Gulf\_TX}}
+  & \texttt{No\_Share\_Siloed} & 253,486 & 75.41 & 6.88 & 0.550 & 78.39 & 0.0363 \\
+  & \texttt{Naive\_DP\_Equity\_LP} & 294,597 & 72.66 & 14.74 & 0.993 & 71.34 & 0.1988 \\
+  & \texttt{Naive\_DP\_DRO} & 334,473 & 67.62 & 14.16 & 1.114 & 68.19 & 0.6428 \\
+  & \textbf{\texttt{PPERM\_DRO} (Proposed)} & \textbf{233,331} & \textbf{78.00} & \textbf{6.14} & \textbf{0.514} & \textbf{81.84} & \textbf{0.0183} \\
+  & \texttt{Oracle\_Equity\_DRO} & 191,775 & 82.45 & 3.37 & 0.388 & 85.91 & 0.0093 \\
+\midrule
+\multirow{5}{*}{\texttt{Mississippi\_Delta\_MS}}
+  & \texttt{No\_Share\_Siloed} & 102,212 & 74.33 & 7.01 & 0.654 & 78.19 & 0.0159 \\
+  & \texttt{Naive\_DP\_Equity\_LP} & 122,719 & 69.35 & 16.38 & 1.216 & 71.60 & 0.2096 \\
+  & \texttt{Naive\_DP\_DRO} & 156,115 & 58.71 & 26.21 & 1.428 & 63.29 & 0.8185 \\
+  & \textbf{\texttt{PPERM\_DRO} (Proposed)} & \textbf{101,256} & \textbf{74.68} & \textbf{7.11} & \textbf{0.652} & \textbf{80.29} & \textbf{0.0218} \\
+  & \texttt{Oracle\_Equity\_DRO} & 82,662 & 81.05 & 3.65 & 0.475 & 86.17 & 0.0093 \\
+\midrule
+\multirow{5}{*}{\texttt{Appalachia\_Coalfield\_KY}}
+  & \texttt{No\_Share\_Siloed} & 90,688 & 75.58 & 6.58 & 0.563 & 78.97 & 0.0139 \\
+  & \texttt{Naive\_DP\_Equity\_LP} & 115,853 & 69.30 & 17.14 & 1.119 & 74.68 & 0.2060 \\
+  & \texttt{Naive\_DP\_DRO} & 148,043 & 59.40 & 25.10 & 1.350 & 60.67 & 0.7856 \\
+  & \textbf{\texttt{PPERM\_DRO} (Proposed)} & \textbf{90,875} & \textbf{75.42} & \textbf{6.25} & \textbf{0.589} & \textbf{81.38} & \textbf{0.0189} \\
+  & \texttt{Oracle\_Equity\_DRO} & 71,094 & 82.07 & 3.51 & 0.420 & 88.19 & 0.0070 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Privacy--utility--equity frontier across $\varepsilon \in \{0.15, 0.25, 0.50, 1.0, 2.0, 5.0\}$ under the valid $(\varepsilon,\delta)$-DP accountant. Static \texttt{No\_Share\_Siloed} (\$155,858; 7.55\% waste; 0.568 $\mathrm{CVaR}_{0.90}$) and non-private \texttt{Oracle\_Equity\_DRO} (\$118,163; 4.20\% waste; 0.407 $\mathrm{CVaR}_{0.90}$) define the lower and upper visibility bounds.}
+\label{tab:exp2}
+\resizebox{\textwidth}{!}{%
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}clcccccc@{}}
+\toprule
+\textbf{Privacy ($\varepsilon$)} & \textbf{Policy} & \textbf{Mean Social Cost (\$)} & \textbf{Agg.\ Fill (\%)} & \textbf{Perish.\ Waste (\%)} & \textbf{Tail $\mathrm{CVaR}_{0.90}$} & \textbf{Q1 Small-Tract Fill (\%)} & \textbf{Atkinson ($A_{1.5}$)} \\
+\midrule
+\multirow{3}{*}{0.15}
+  & \texttt{Naive\_DP\_DRO} & 368,577 & 38.94 & 43.77 & 1.642 & 53.40 & 0.9811 \\
+  & \texttt{Naive\_DP\_Equity\_LP} & 306,993 & 52.64 & 36.24 & 1.407 & 50.75 & 0.5760 \\
+  & \textbf{\texttt{PPERM\_DRO}} & \textbf{198,006} & \textbf{68.05} & \textbf{17.26} & \textbf{0.976} & \textbf{73.95} & \textbf{0.2589} \\
+\midrule
+\multirow{3}{*}{0.25}
+  & \texttt{Naive\_DP\_DRO} & 299,632 & 49.97 & 36.40 & 1.514 & 62.54 & 0.9366 \\
+  & \texttt{Naive\_DP\_Equity\_LP} & 244,879 & 62.64 & 26.87 & 1.277 & 57.51 & 0.3806 \\
+  & \textbf{\texttt{PPERM\_DRO}} & \textbf{166,874} & \textbf{73.75} & \textbf{9.80} & \textbf{0.687} & \textbf{79.71} & \textbf{0.0318} \\
+\midrule
+\multirow{3}{*}{0.50}
+  & \texttt{Naive\_DP\_DRO} & 217,926 & 64.95 & 20.08 & 1.215 & 68.53 & 0.6162 \\
+  & \texttt{Naive\_DP\_Equity\_LP} & 183,173 & 72.43 & 16.04 & 1.052 & 65.31 & 0.1800 \\
+  & \textbf{\texttt{PPERM\_DRO}} & \textbf{147,050} & \textbf{77.58} & \textbf{6.98} & \textbf{0.558} & \textbf{82.43} & \textbf{0.0172} \\
+\midrule
+\multirow{3}{*}{1.00}
+  & \texttt{Naive\_DP\_DRO} & 170,041 & 73.16 & 8.72 & 0.753 & 76.99 & 0.0464 \\
+  & \texttt{Naive\_DP\_Equity\_LP} & 149,266 & 77.97 & 9.28 & 0.812 & 73.03 & 0.0734 \\
+  & \textbf{\texttt{PPERM\_DRO}} & \textbf{134,600} & \textbf{80.07} & \textbf{6.05} & \textbf{0.491} & \textbf{83.18} & \textbf{0.0126} \\
+\midrule
+\multirow{3}{*}{2.00}
+  & \texttt{Naive\_DP\_DRO} & 153,496 & 76.08 & 4.48 & 0.574 & 78.99 & 0.0193 \\
+  & \texttt{Naive\_DP\_Equity\_LP} & 134,942 & 80.38 & 6.36 & 0.614 & 78.70 & 0.0326 \\
+  & \textbf{\texttt{PPERM\_DRO}} & \textbf{126,308} & \textbf{81.68} & \textbf{5.28} & \textbf{0.449} & \textbf{83.32} & \textbf{0.0101} \\
+\midrule
+\multirow{3}{*}{5.00}
+  & \texttt{Naive\_DP\_DRO} & 148,499 & 76.90 & 3.22 & 0.516 & 77.89 & 0.0131 \\
+  & \texttt{Naive\_DP\_Equity\_LP} & 129,096 & 81.39 & 5.25 & 0.487 & 82.43 & 0.0193 \\
+  & \textbf{\texttt{PPERM\_DRO}} & \textbf{120,804} & \textbf{82.70} & \textbf{4.49} & \textbf{0.420} & \textbf{83.86} & \textbf{0.0083} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Compound shock stress testing across $\sigma_{\text{shock}} \in [0.75, 1.75]$ at $\varepsilon = 0.5$ (Panel A) and efficiency--equity Pareto frontier of \texttt{PPERM\_DRO} across $\lambda_{\text{eq}} \in [0, 60{,}000]$ (Panel B).}
+\label{tab:exp3}
+\resizebox{\textwidth}{!}{%
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}clccccc@{}}
+\toprule
+\multicolumn{7}{l}{\textbf{Panel A: Compound Disruption Stress Test ($\varepsilon = 0.5$, 4 Regions)}} \\
+\textbf{Shock ($\sigma_{\text{shock}}$)} & \textbf{Policy} & \textbf{Social Cost (\$)} & \textbf{Agg.\ Fill (\%)} & \textbf{Perish.\ Waste (\%)} & \textbf{Tail $\mathrm{CVaR}_{0.90}$} & \textbf{Road-Desert Fill (\%)} \\
+\midrule
+0.75 & \texttt{No\_Share\_Siloed} / \texttt{Naive\_DP\_DRO} / \textbf{\texttt{PPERM\_DRO}} & 137,188 / 204,335 / \textbf{131,982} & 78.95 / 67.12 / \textbf{79.58} & 5.07 / 18.66 / \textbf{4.38} & 0.504 / 1.198 / 0.517 & 80.68 / 69.88 / \textbf{82.84} \\
+1.00 & \texttt{No\_Share\_Siloed} / \texttt{Naive\_DP\_DRO} / \textbf{\texttt{PPERM\_DRO}} & 155,858 / 217,926 / \textbf{147,050} & 76.17 / 64.95 / \textbf{77.58} & 7.55 / 20.08 / \textbf{6.98} & 0.568 / 1.215 / \textbf{0.558} & 79.17 / 68.05 / \textbf{81.87} \\
+1.35 & \texttt{No\_Share\_Siloed} / \texttt{Naive\_DP\_DRO} / \textbf{\texttt{PPERM\_DRO}} & 183,445 / 239,545 / \textbf{168,428} & 72.11 / 61.59 / \textbf{74.87} & 11.14 / 22.25 / \textbf{10.53} & 0.647 / 1.247 / \textbf{0.607} & 77.13 / 64.79 / \textbf{80.73} \\
+1.75 & \texttt{No\_Share\_Siloed} / \texttt{Naive\_DP\_DRO} / \textbf{\texttt{PPERM\_DRO}} & 214,765 / 267,174 / \textbf{192,192} & 67.62 / 57.56 / \textbf{71.96} & 14.78 / 24.86 / \textbf{14.00} & 0.719 / 1.288 / \textbf{0.655} & 75.05 / 61.88 / \textbf{79.71} \\
+\midrule
+\multicolumn{7}{l}{\textbf{Panel B: Efficiency--Equity Pareto Frontier of \texttt{PPERM\_DRO} ($\varepsilon = 0.5$) Across Tail-Equity Weight $\lambda_{\text{eq}}$}} \\
+\textbf{$\lambda_{\text{eq}}$} & \textbf{Policy} & \textbf{Social Cost (\$)} & \textbf{Transport Cost (\$)} & \textbf{Tail $\mathrm{CVaR}_{0.90}$} & \textbf{Road-Desert Fill (\%)} & \textbf{Atkinson ($A_{1.5}$)} \\
+\midrule
+0      & \texttt{PPERM\_DRO} (Utilitarian) & 110,817 & 13,801 & 0.770 & 80.85 & 0.2850 \\
+3,000  & \texttt{PPERM\_DRO} & 110,309 & 13,821 & 0.605 & 81.31 & 0.0199 \\
+8,000  & \texttt{PPERM\_DRO} & 110,761 & 13,829 & 0.588 & 81.62 & 0.0177 \\
+18,000 & \textbf{\texttt{PPERM\_DRO} (Baseline Knee)} & \textbf{111,795} & \textbf{13,840} & \textbf{0.577} & \textbf{82.24} & \textbf{0.0173} \\
+35,000 & \texttt{PPERM\_DRO} & 113,082 & 13,859 & 0.567 & 82.95 & 0.0173 \\
+60,000 & \texttt{PPERM\_DRO} & 114,592 & 13,908 & 0.560 & 83.45 & 0.0177 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison against naively centered \texttt{DP-SAA} and Type-1 Wasserstein \texttt{DP-WDRO} ($r_W = 0.25$; Panel A, 3 regions $\times$ 10 weeks) and prior-misspecification stress test across $\pm 25\%$ systematic SRAM prior bias in Baltimore City at $\varepsilon = 0.5$ (Panel B).}
+\label{tab:exp5_6}
+\resizebox{\textwidth}{!}{%
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+\multicolumn{7}{l}{\textbf{Panel A: Naively Centered \texttt{DP-SAA} \& Wasserstein \texttt{DP-WDRO} vs.\ Deconvolved \texttt{PPERM-DRO}}} \\
+\textbf{Privacy ($\varepsilon$)} & \textbf{Policy} & \textbf{Perish.\ Waste (\%)} & \textbf{Dockside Rationed (cases/wk)} & \textbf{Tail $\mathrm{CVaR}_{0.90}$} & \textbf{Solve Time (s)} & \textbf{Waste Reduction vs.\ SAA} \\
+\midrule
+0.25 & \texttt{DP\_SAA} / \texttt{DP\_WDRO} & 8.29 / 8.22 & 743.4 / 743.4 & 0.626 / 0.623 & 0.315 / 0.305 & --- \\
+0.25 & \textbf{\texttt{PPERM\_DRO} (Proposed)} & \textbf{5.72} & \textbf{132.8} & 0.659 & \textbf{0.069} & \textbf{-31.0\%} \\
+0.50 & \texttt{DP\_SAA} / \texttt{DP\_WDRO} & 7.63 / 7.63 & 403.8 / 403.8 & 0.558 / 0.557 & 0.321 / 0.320 & --- \\
+0.50 & \textbf{\texttt{PPERM\_DRO} (Proposed)} & \textbf{4.54} & \textbf{60.1} & 0.563 & \textbf{0.067} & \textbf{-40.5\%} \\
+1.00 & \texttt{DP\_SAA} / \texttt{DP\_WDRO} & 7.42 / 7.38 & 178.9 / 178.9 & 0.520 / 0.518 & 0.326 / 0.321 & --- \\
+1.00 & \textbf{\texttt{PPERM\_DRO} (Proposed)} & \textbf{4.22} & \textbf{4.2} & \textbf{0.517} & \textbf{0.065} & \textbf{-43.1\%} \\
+\midrule
+\multicolumn{7}{l}{\textbf{Panel B: Prior Misspecification Stress Test ($\varepsilon = 0.5$, Baltimore City, 12 Out-of-Sample Weeks)}} \\
+\textbf{SRAM Prior Bias} & \textbf{Policy} & \textbf{Mean Social Cost (\$)} & \textbf{Cost Drift vs.\ 0\% Bias} & \textbf{Agg.\ Fill (\%)} & \textbf{Perish.\ Waste (\%)} & \textbf{Tail $\mathrm{CVaR}_{0.90}$} \\
+\midrule
+$-25\%$ & \texttt{No\_Share\_Siloed} / \textbf{\texttt{PPERM\_DRO}} & 253,651 / \textbf{220,092} & +14.8\% / \textbf{+0.06\%} & 68.99 / \textbf{73.59} & 2.58 / 2.84 & 0.663 / \textbf{0.617} \\
+$-15\%$ & \texttt{No\_Share\_Siloed} / \textbf{\texttt{PPERM\_DRO}} & 215,390 / \textbf{219,675} & -2.5\% / \textbf{-0.13\%} & 74.48 / 73.66 & 3.65 / \textbf{2.85} & 0.594 / 0.598 \\
+$0\%$   & \texttt{No\_Share\_Siloed} / \textbf{\texttt{PPERM\_DRO}} & 221,014 / \textbf{219,956} & 0.0\% / \textbf{0.00\%} & 73.98 / 73.63 & 4.53 / \textbf{2.89} & 0.583 / \textbf{0.581} \\
+$+15\%$ & \texttt{No\_Share\_Siloed} / \textbf{\texttt{PPERM\_DRO}} & 235,275 / \textbf{220,907} & +6.5\% / \textbf{+0.43\%} & 72.41 / \textbf{73.53} & 6.13 / \textbf{3.00} & 0.581 / \textbf{0.572} \\
+$+25\%$ & \texttt{No\_Share\_Siloed} / \textbf{\texttt{PPERM\_DRO}} & 243,225 / \textbf{221,675} & +10.1\% / \textbf{+0.78\%} & 71.59 / \textbf{73.45} & 7.17 / \textbf{3.10} & 0.583 / \textbf{0.569} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+{\small
+\bibliographystyle{apalike}
+\bibliography{references_ijoc}
+}
+
+\end{document}

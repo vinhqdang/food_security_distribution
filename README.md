@@ -1,37 +1,83 @@
-# Converting Protected Visibility into Equitable Responsiveness: Privacy-Preserving Food Security Distribution (`PPERM-DRO`)
+# Deconvolved Distributionally Robust Optimization for Equitable Food-Bank Allocation under Differential Privacy (`PPERM-DRO` & `PPERM-ADMM`)
 
-**Target Journal:** *European Journal of Operational Research* (EJOR, Elsevier — Official `elsarticle` LaTeX Submission Package)  
-**OR Classification:** OR in Societal Problem Analysis · Distributionally Robust Optimization · Conic Programming & Operator Splitting
+**Target Journal:** *INFORMS Journal on Computing* (IJOC — Area: *Computational Modeling & Applications*)  
+**Author:** Quang-Vinh Dang (`dqvinh87@gmail.com`)  
+**License:** Eclipse Public License v2.0 (see [`LICENSE`](LICENSE))
 
-### Quick EJOR Manuscript Downloads (`manuscript_ejor/`)
-- **Complete 1-Click Editorial Manager Submission ZIP (LaTeX + BibTeX + 5 300-DPI Figures + Compiled PDF + Highlights + Cover Letter):** [Download EJOR_EditorialManager_Submission_Package.zip](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript_ejor/EJOR_EditorialManager_Submission_Package.zip)
-- **Compiled EJOR `elsarticle` Manuscript PDF (Linearized `PDF-1.4`):** [Download EJOR_Manuscript.pdf](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript_ejor/EJOR_Manuscript.pdf) · [View on GitHub](manuscript_ejor/EJOR_Manuscript.pdf)
-- **LaTeX Source & BibTeX:** [EJOR_Manuscript.tex](manuscript_ejor/EJOR_Manuscript.tex) · [references_ejor.bib](manuscript_ejor/references_ejor.bib)
-- **Elsevier Highlights ($\le 85$ chars/bullet) & Cover Letter:** [EJOR_Highlights.txt](manuscript_ejor/EJOR_Highlights.txt) · [EJOR_Cover_Letter.docx](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript_ejor/EJOR_Cover_Letter.docx)
+### Quick IJOC Manuscript Downloads (`manuscript_ijoc/`)
+- **Main Manuscript PDF (IJOC Format: $\le 25$ pages, 12pt, 1.5-spaced, 1-in margins, Linearized `PDF-1.4`):** [Download IJOC_Manuscript.pdf](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript_ijoc/IJOC_Manuscript.pdf) · [View on GitHub](manuscript_ijoc/IJOC_Manuscript.pdf)
+- **Online Supplement / Electronic Companion PDF ($\le 10$ pages — Full Proofs & Parameter Calibrations):** [Download IJOC_Online_Supplement.pdf](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript_ijoc/IJOC_Online_Supplement.pdf) · [View on GitHub](manuscript_ijoc/IJOC_Online_Supplement.pdf)
+- **Complete 1-Click ScholarOne Submission ZIP (Main PDF + Online Supplement PDF + Cover Letter + Full LaTeX/BibTeX/300-DPI Figure Archive):** [Download IJOC_ScholarOne_Submission_Package.zip](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript_ijoc/IJOC_ScholarOne_Submission_Package.zip)
+- **IJOC Cover Letter (`.docx`):** [Download IJOC_Cover_Letter.docx](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript_ijoc/IJOC_Cover_Letter.docx)
 
 ---
 
 ## Overview
 
-Digital food-security platforms increasingly link commercial grocery retailers, public nutrition assistance networks (USDA SNAP / TEFAP), regional food banks, and neighborhood pantries. While real-time data sharing enables responsive allocation, it creates a structural **Visibility–Vulnerability–Equity (VVE) Trilemma**:
-1. **Visibility vs. Vulnerability:** Commercial grocers guard store-level shrinkage/margin data, while agencies protect vulnerable households from surveillance and stigma.
-2. **Scale-Asymmetric Differential Privacy Distortion:** Standard differential privacy (DP) noise scales inversely with tract volume, causing 188%–300% noise-to-signal spikes in smallest-quartile (Q1) census tracts and triggering severe "double-buffering" perishable food spoilage.
-3. **Hidden Road-Network Travel Impedance:** Across all **84,119 US 2020 Census tracts** in the July 2026 USDA SNAP-authorized Retailer Access Map (`SRAM`) merged with **703,441 historical SNAP retailers (2005–2025)**, road-network driving distances nearly triple low-income, low-access (`LILA 1&10`) food deserts (+167.4%, from 2,356 Euclidean tracts to 6,301 road-network tracts; 49.67M low-income residents), compounded by a **64.59% 20-year SNAP retailer exit rate**.
+This repository provides the complete data-processing pipelines, mathematical optimization models, license-free operator-splitting solver, computational benchmarks, and publication figure generators for **`PPERM-DRO`** (*Privacy-Preserving Equitable Responsiveness Mechanism via Deconvolved Distributionally Robust Optimization*) and **`PPERM-ADMM`**.
 
-Grounded in the **Responsiveness View** and **Design Science Research (CIMO logic)**, this repository implements and empirically evaluates **`PPERM-DRO`** (*Privacy-Preserving Equitable Responsiveness Mechanism via Deconvolved Distributionally Robust Optimization*) and **`PPERM-ADMM`** (a license-free pure-NumPy conic operator-splitting solver).
+Key methodological and computational components:
+1. **Valid $m$-Invariant R\'enyi-DP Accounting & Empirical-Bayes Precision Shrinkage:** Ensures rigorous weekly $(\varepsilon, \delta)$-DP composition across $m$ sub-weekly sensing updates with positivity-preserving post-processing.
+2. **Known-Noise Variance Deconvolution & One-Sided Cantelli Hub Duality:** Separates known exogenous DP variance from latent physical demand and donor-supply volatility to prevent double-buffered perishable spoilage.
+3. **Compact Lorentz Second-Order Cone Program (SOCP) with Road-Impedance $\mathrm{CVaR}_{0.90}$ Governance:** Embeds tract-level road-network driving impedance (`DD_SRAM` vs. `SD_SRAM`) and 20-year `STARS` retail exit churn across 84,119 audited US Census tracts.
+4. **License-Free Inexact Proximal Consensus ADMM (`PPERM-ADMM`):** Pure-NumPy solver achieving $O(HN \log N + J_r N)$ per-iteration complexity and $O(1/K)$ ergodic convergence under summable inner KKT residuals, scaling up to $N = 4{,}000$ census tracts (108,001 conic variables).
 
 ---
 
-## Key Empirical Findings ($n = 192$ Paired Ecosystem-Weeks Across 4 US Archetypes, $\varepsilon = 0.5$)
+## Key Computational Findings ($K = 40$ Independent Region-Seed Clusters; 640 Ecosystem-Weeks; Identical $(\varepsilon = 0.5, \delta = 10^{-5})$-DP Release)
 
 | Policy | Raw Data Exposed? | Mean Weekly Social Cost (\$) | Aggregate Fill Rate (%) | Perishable Waste (%) | Weighted Tail $\text{CVaR}_{0.90}$ | Road-Desert Fill Rate (%) | Q1 Small-Tract Fill Rate (%) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `No_Share_Siloed` ($\varepsilon = 0$) | No | 162,493 | 75.52 | 7.02 | 0.576 | 78.54 | 79.28 |
-| `Full_Vis_Utilitarian_LP` ($\varepsilon = \infty$) | Yes | 142,356 | 79.29 | 6.80 | 1.149 | 75.44 | 80.68 |
-| `Naive_DP_Equity_LP` ($\varepsilon = 0.5$) | No | 167,714 | 74.81 | 10.15 | 0.922 | 76.98 | 69.17 |
-| `Naive_DP_DRO` ($\varepsilon = 0.5$) | No | 196,565 | 68.54 | 11.24 | 0.966 | 71.43 | 70.56 |
-| **`PPERM_DRO` (Proposed, $\varepsilon = 0.5$)** | **No** | **143,609** | **78.78** | **5.79** | **0.513** | **83.51** | **82.08** |
-| `Oracle_Equity_DRO` ($\varepsilon = \infty$) | Yes | 125,399 | 82.20 | 3.94 | 0.421 | 86.71 | 83.30 |
+| `No_Share_Siloed` ($\varepsilon = 0$) | No | 162,953 | 75.20 | 6.74 | 0.582 | 78.52 | 78.92 |
+| `Full_Vis_Utilitarian_LP` ($\varepsilon = \infty$) | Yes | 144,607 | 78.61 | 6.73 | 1.198 | 74.52 | 79.89 |
+| `Naive_DP_Equity_LP` ($\varepsilon = 0.5$) | No | 189,331 | 71.28 | 14.79 | 1.065 | 73.56 | 64.65 |
+| `Naive_DP_DRO` ($\varepsilon = 0.5$) | No | 227,512 | 63.45 | 19.61 | 1.239 | 65.28 | 66.64 |
+| `EB_DP_NoDeconv_DRO` ($\varepsilon = 0.5$) | No | 182,595 | 70.92 | 7.75 | 0.720 | 77.12 | 75.76 |
+| `Deconvolved_Utilitarian_DRO` ($\varepsilon = 0.5$) | No | 154,856 | 76.30 | 6.38 | 0.777 | 78.51 | 72.93 |
+| **`PPERM_DRO` (Proposed, $\varepsilon = 0.5$)** | **No** | **154,936** | **76.27** | **6.39** | **0.578** | **80.97** | **81.00** |
+| `Oracle_Equity_DRO` ($\varepsilon = \infty$) | Yes | 126,782 | 81.64 | 3.67 | 0.430 | 86.32 | 82.80 |
+
+---
+
+## Software Environment & Step-by-Step Replication
+
+Tested on Linux (Ubuntu 24.04) with Python 3.12. Install all required packages via:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
+
+### 1. Data Provenance & Benchmark Construction
+All spatial inputs derive from publicly available US federal datasets:
+- **2025 USDA ERS SNAP-authorized Retailer Access Map (`SRAM`)**: 84,119 US 2020 Census tracts (straight-line `SD_SRAM` vs. road-network `DD_SRAM` driving distances).
+- **2005–2025 USDA FNA `STARS` Historical SNAP Retailer Locator**: 703,441 longitudinal retailer authorization records.
+- **2020 US Census Tract Gazetteer**: Tract centroid coordinates and land areas.
+
+Curated processed regional benchmark files are included in `data/processed/`. To re-fetch raw federal data and rebuild the benchmarks from scratch:
+
+```bash
+PYTHONPATH=. .venv/bin/python src/data/download_data.py
+PYTHONPATH=. .venv/bin/python src/data/build_empirical_benchmarks.py
+```
+
+### 2. Reproducing All Six Computational Experimental Suites
+```bash
+# Experiments 1–4: 40-cluster multi-region comparison, privacy frontier, shock/Pareto sweeps, scalability
+PYTHONPATH=. .venv/bin/python src/experiments/run_all_experiments.py
+
+# Experiments 5–6: Naively centered DP-SAA/DP-WDRO benchmark, prior misspecification, N=4,000 scalability
+PYTHONPATH=. .venv/bin/python src/experiments/run_ejor_extensions.py
+```
+
+### 3. Reproducing All 5 Publication Figures & Compiling the IJOC Manuscript Package
+```bash
+# Regenerate all 5 300-DPI figures in figures_ejor/
+PYTHONPATH=. .venv/bin/python src/experiments/generate_ejor_figures.py
+
+# Compile IJOC_Manuscript.pdf, IJOC_Online_Supplement.pdf, IJOC_Cover_Letter.docx, and ZIP bundle
+PYTHONPATH=. .venv/bin/python src/manuscript/build_ijoc_package.py
+```
 
 ---
 
@@ -39,61 +85,18 @@ Grounded in the **Responsiveness View** and **Design Science Research (CIMO logi
 
 ```text
 food_security_distribution/
-├── manuscript/
-│   ├── IJPDLM_Manuscript_Preprint.pdf                  # Full typeset 16-page PDF (with author block)
-│   ├── IJPDLM_Manuscript_Blinded.pdf                   # Double-anonymous review 16-page PDF
-│   ├── IJPDLM_Manuscript_Blinded.docx                  # ScholarOne double-anonymous main body (.docx)
-│   ├── IJPDLM_Tables.docx                              # Separate Tables I–IV Word file (Emerald rule)
-│   ├── IJPDLM_Figures.docx                             # Separate Figures 1–5 Word file (Emerald rule)
-│   ├── submission_figures/                             # 300-DPI Figure_1..5.{jpeg,tif} (Emerald formats)
-│   ├── IJPDLM_Title_Page.docx                          # Separate ScholarOne author title page
-│   ├── IJPDLM_Acknowledgements_and_Declarations.docx   # Separate funding, ethics, TOP & bio file
-│   ├── IJPDLM_Supplementary_Appendix_S1.docx           # Anonymized full mathematical proofs
-│   ├── IJPDLM_Manuscript.md                            # Full Markdown manuscript source
-│   └── word_count_audit.json                           # Automated IJPDLM word-count compliance audit
-├── docs/
-│   ├── literature_and_theory.md                        # VVE Trilemma & CIMO Propositions (DP1-DP4)
-│   └── mathematical_proofs.md                          # Full proofs of Prop. 1, Thm. 1, Prop. 2
-├── references/
-│   ├── verified_references.json                        # 56 Crossref-verified & official USDA references
-│   └── harvard_bibliography.md                         # Formatted Emerald Harvard bibliography
-├── data/processed/                                     # Curated national macro audit & 4 regional ecosystems
-├── results/                                            # Raw & aggregated CSV outputs + statistical tests
-├── figures/                                            # 5 publication-grade 300-DPI PNG figures
+├── AUTHORS                                    # IJOC-compliant author metadata
+├── LICENSE                                    # Eclipse Public License v2.0
+├── README.md                                  # Replication guide & overview
+├── requirements.txt                           # Python dependencies
+├── data/processed/                            # Curated nationwide audit & 4 US regional benchmarks
+├── results/                                   # Aggregated CSV outputs & cluster-bootstrap statistical tests
+├── figures_ejor/                              # 5 publication-grade 300-DPI PNG figures
+├── manuscript_ijoc/                           # Official IJOC submission package (Main <= 25p + EC <= 10p)
+├── manuscript_ejor/                           # Archival EJOR elsarticle submission package
 └── src/
-    ├── references/verify_references.py                 # Crossref API reference verification
-    ├── data/download_data.py                           # Federal dataset fetcher (USDA SRAM, STARS, Census)
-    ├── data/build_empirical_benchmarks.py
-    ├── models/pperm_dro.py                             # PPERM-DRO SOCP, PPERM-ADMM, and 8 baselines
-    ├── experiments/run_all_experiments.py
-    ├── experiments/generate_figures.py
-    └── manuscript/
-        ├── normalize_emerald_markdown.py               # Emerald Harvard & style normalizer
-        ├── build_docx.py                               # Full ScholarOne .docx + .jpeg/.tif builder
-        ├── build_pdf.py                                # Linearized PDF-1.4 & HTML reader typesetter
-        └── audit_emerald_compliance.py                 # 18-point Emerald Author Guidelines verifier
-```
-
----
-
-## End-to-End Reproduction
-
-```bash
-python3 -m venv .venv
-.venv/bin/pip install numpy scipy pandas matplotlib seaborn scikit-learn statsmodels cvxpy highspy python-docx openpyxl requests tqdm markdown weasyprint Pillow
-
-# 1. Fetch official USDA ERS 2025 SRAM, USDA FNA 2005-2025 STARS, and 2020 Census Gazetteer
-PYTHONPATH=. .venv/bin/python src/data/download_data.py
-
-# 2. Build nationwide macro audit (84,119 tracts) and 4 complete-territory regional benchmarks
-PYTHONPATH=. .venv/bin/python src/data/build_empirical_benchmarks.py
-
-# 3. Run all 4 experimental suites & statistical tests
-PYTHONPATH=. .venv/bin/python src/experiments/run_all_experiments.py
-
-# 4. Generate figures, export ScholarOne .docx/.pdf package, and run 18-point Emerald compliance audit
-PYTHONPATH=. .venv/bin/python src/experiments/generate_figures.py
-PYTHONPATH=. .venv/bin/python src/manuscript/build_docx.py
-PYTHONPATH=. .venv/bin/python src/manuscript/build_pdf.py
-PYTHONPATH=. .venv/bin/python src/manuscript/audit_emerald_compliance.py
+    ├── data/                                  # USDA SRAM / STARS / Census data fetch & benchmark builders
+    ├── models/pperm_dro.py                    # PPERM-DRO SOCP (Clarabel), PPERM-ADMM, and all baselines
+    ├── experiments/                           # All 6 experimental suites & publication figure scripts
+    └── manuscript/build_ijoc_package.py       # Automated IJOC PDF, Online Supplement, Cover Letter & ZIP builder
 ```

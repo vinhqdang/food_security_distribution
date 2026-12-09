@@ -129,9 +129,9 @@ def make_fig3_regional_and_ablation() -> None:
         ax.text(b.get_x() + b.get_width() / 2, c + 3.0, f"${c:.0f}k", ha="center", va="bottom", fontsize=8.0, fontweight="bold")
     ax.set_xticks(x2)
     ax.set_xticklabels(ab_labels, fontsize=7.8)
-    ax.set_ylim(0, 222)
+    ax.set_ylim(0, 265)
     ax.set_ylabel("Mean Weekly Social Cost ($1,000s)")
-    ax.set_title("(b) Stepwise OR Component Ablation (n = 192 Paired Weeks)")
+    ax.set_title("(b) Stepwise OR Component Ablation (K = 40 Clusters; 640 Weeks)")
     ax.grid(axis="y", alpha=0.25, linestyle="--")
 
     ax2 = ax.twinx()
@@ -139,7 +139,7 @@ def make_fig3_regional_and_ablation() -> None:
     ax2.plot(x2, cvars, color="#B2182B", marker="D", markersize=6, linewidth=2.0, label="Weighted Tail Deprivation (CVaR_0.90)")
     ax2.set_ylabel("Weighted Tail Deprivation (CVaR_0.90, lower = fairer)", color="#B2182B")
     ax2.tick_params(axis="y", labelcolor="#B2182B")
-    ax2.set_ylim(0.36, 1.04)
+    ax2.set_ylim(0.36, 1.38)
 
     plt.tight_layout()
     plt.savefig(FIG_EJOR / "fig3_regional_and_ablation.png", bbox_inches="tight")

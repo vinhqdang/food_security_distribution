@@ -13,6 +13,8 @@
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 
 \onehalfspacing
+\emergencystretch=1.5em
+\allowdisplaybreaks
 
 \newtheorem{lemma}{Lemma}
 \newtheorem{proposition}{Proposition}
@@ -283,7 +285,11 @@ For all $\varepsilon > 0$, $\delta \in (0, 1)$, and $m \ge 1$:
 \label{lem:small_area}
 Suppose tract physical demand volatility scales proportionally with baseline tract demand, $\hat{v}_{i,k} = c_v \hat{\mu}_{i,k}^{\text{prior}}$ for a structural coefficient of variation $c_v > 0$. Then:
 \begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
-    \item Under un-shrunk DP release $\tilde{Y}_{i,k,t}$, the relative root-mean-squared estimation error $\mathrm{RRMSE}_{\text{raw}}(i, \varepsilon) = \frac{\sigma_{\text{RDP}}(\varepsilon,\delta)}{\hat{\mu}_{i,k}^{\text{prior}}}$ diverges at rate $\Theta(1 / \hat{\mu}_{i,k}^{\text{prior}})$ as $\hat{\mu}_{i,k}^{\text{prior}} \to 0^+$.
+    \item Under un-shrunk DP release $\tilde{Y}_{i,k,t}$, the relative root-mean-squared estimation error
+    \[
+        \mathrm{RRMSE}_{\text{raw}}(i, \varepsilon) = \frac{\sigma_{\text{RDP}}(\varepsilon,\delta)}{\hat{\mu}_{i,k}^{\text{prior}}}
+    \]
+    diverges at rate $\Theta(1 / \hat{\mu}_{i,k}^{\text{prior}})$ as $\hat{\mu}_{i,k}^{\text{prior}} \to 0^+$.
     \item Under Empirical-Bayes shrinkage $\hat{\mu}_{i,k,t}^{\text{EB}}$ (before clipping), even under a systematic prior bias $b_{i,k} = \mathbb{E}[D_{i,k,t}^{\text{sig}}] - \hat{\mu}_{i,k}^{\text{prior}}$, the posterior MSE satisfies
     \begin{equation}
         \mathbb{E}\!\left[\bigl(\gamma_{i,k}\tilde{Y}_{i,k,t} + (1-\gamma_{i,k})\hat{\mu}_{i,k}^{\text{prior}} - D_{i,k,t}^{\text{sig}}\bigr)^2\right] = \tau_{i,k}^2(\varepsilon) + \bigl(1 - \gamma_{i,k}(\varepsilon)\bigr)^2 b_{i,k}^2,
@@ -328,7 +334,10 @@ Consider a single-tract unconstrained Scarf moment-DRO newsvendor with unit shor
 \begin{proof}
 (i) Under moment ambiguity $\{\mathbb{Q} : \mathbb{E}_{\mathbb{Q}}[D] = \mu,\, \operatorname{Var}_{\mathbb{Q}}(D) \le \Sigma\}$, Scarf's worst-case expected mismatch loss is $L(q) = \frac{p_k - h_k}{2}(\mu - q) + \frac{p_k + h_k}{2}\sqrt{(q - \mu)^2 + \Sigma}$ \citep{scarf1958minmax}. Setting $L'(q^*) = 0$ solves uniquely to $q^*(\Sigma) = \mu + \frac{p_k - h_k}{2\sqrt{p_k h_k}}\sqrt{\Sigma}$. Subtracting $q^*(\Sigma_{i,k}(\varepsilon))$ from $q^*(\Sigma_{i,k}^{\text{naive}})$ yields \eqref{eq:double_buffer}. For perishables ($p_P = 28, h_P = 14$), $\frac{p_P - h_P}{2\sqrt{p_P h_P}} \approx 0.3536$, directly converting artificial DP noise $\sigma_{\text{RDP}} = \Theta(\Delta_D/\varepsilon)$ into excess perishable dispatch.
 
-(ii) Define $W(q) = \mathbb{E}[(q - D_{i,P,t})^+]$. Since $W'(q) = F_{D_{i,P,t}}(q)$ and $q_{i,P}^{\text{naive}} > q_{i,P}^{\text{dec}} > \hat{\mu}_{i,P,t}^{\text{EB}} \ge \operatorname{Median}(D_{i,P,t})$, we have $F_{D_{i,P,t}}(q) \ge \frac{1}{2}$ on $[q_{i,P}^{\text{dec}}, q_{i,P}^{\text{naive}}]$, giving $W(q_{i,P}^{\text{naive}}) - W(q_{i,P}^{\text{dec}}) = \int_{q_{i,P}^{\text{dec}}}^{q_{i,P}^{\text{naive}}} F_{D_{i,P,t}}(q)\,dq \ge \frac{1}{2}\Delta q_{i,P}^{\text{double}}$.
+(ii) Define $W(q) = \mathbb{E}[(q - D_{i,P,t})^+]$. Since $W'(q) = F_{D_{i,P,t}}(q)$ and $q_{i,P}^{\text{naive}} > q_{i,P}^{\text{dec}} > \hat{\mu}_{i,P,t}^{\text{EB}} \ge \operatorname{Median}(D_{i,P,t})$, we have $F_{D_{i,P,t}}(q) \ge \frac{1}{2}$ on $[q_{i,P}^{\text{dec}}, q_{i,P}^{\text{naive}}]$, giving
+\[
+    W(q_{i,P}^{\text{naive}}) - W(q_{i,P}^{\text{dec}}) = \int_{q_{i,P}^{\text{dec}}}^{q_{i,P}^{\text{naive}}} F_{D_{i,P,t}}(q)\,dq \ge \frac{1}{2}\Delta q_{i,P}^{\text{double}}.
+\]
 
 (iii) Under temporal stationarity, independence (or $\alpha$-mixing with summable autocovariance), and finite fourth moments, the sample variance satisfies $s_{\tilde{Y},i,k}^2 = \sigma_{\text{sig},i,k}^2 + \sigma_{\text{RDP}}^2(\varepsilon,\delta) + O_p(M^{-1/2})$ by the central limit theorem for sample second moments. Subtracting the exact known constant $\sigma_{\text{RDP}}^2(\varepsilon,\delta)$ and applying the 1-Lipschitz map $x \mapsto \max\{\underline{\sigma}_{i,k}^2, x\}$ yields $\hat{v}_{i,k}^2 = \max\{\underline{\sigma}_{i,k}^2, \sigma_{\text{sig},i,k}^2\} + O_p(M^{-1/2})$.
 \end{proof}
@@ -337,7 +346,15 @@ Upstream commercial retail donor reports $\tilde{G}_{h,k,t}$ at hub $h \in \math
 
 \begin{proposition}[One-Sided Cantelli Hub-Supply Duality]
 \label{prop:cantelli}
-Define the deconvolved hub-supply moment ambiguity set $\mathcal{P}_{h,k}^{\text{sup}}(\varepsilon) = \{\mathbb{Q} \in \mathcal{M}_+(\mathbb{R}) : \mathbb{E}_{\mathbb{Q}}[A_{h,k,t}] = B_{h,k,t}^{\text{TEFAP}} + \hat{G}_{h,k,t}^{\text{EB}},\; \operatorname{Var}_{\mathbb{Q}}(A_{h,k,t}) \le \Sigma_{h,k}^{\text{sup}}(\varepsilon)\}$. For any reliability level $\alpha_{\text{sup}} \in (0, 1)$, the distributionally robust chance constraint $\inf_{\mathbb{Q} \in \mathcal{P}_{h,k}^{\text{sup}}(\varepsilon)} \mathbb{Q}\!\left(\sum_{i \in \mathcal{N}} x_{h,i,k} \le A_{h,k,t}\right) \ge 1 - \alpha_{\text{sup}}$ is equivalent to the linear capacity bound $\sum_{i \in \mathcal{N}} x_{h,i,k} \le \underline{A}_{h,k,t}^{\text{dec}}(\varepsilon)$, where the nonnegative operational dispatch capacity is
+Define the deconvolved hub-supply moment ambiguity set
+\[
+    \mathcal{P}_{h,k}^{\text{sup}}(\varepsilon) = \left\{\mathbb{Q} \in \mathcal{M}_+(\mathbb{R}) : \mathbb{E}_{\mathbb{Q}}[A_{h,k,t}] = B_{h,k,t}^{\text{TEFAP}} + \hat{G}_{h,k,t}^{\text{EB}},\; \operatorname{Var}_{\mathbb{Q}}(A_{h,k,t}) \le \Sigma_{h,k}^{\text{sup}}(\varepsilon)\right\}.
+\]
+For any reliability level $\alpha_{\text{sup}} \in (0, 1)$, the distributionally robust chance constraint
+\[
+    \inf_{\mathbb{Q} \in \mathcal{P}_{h,k}^{\text{sup}}(\varepsilon)} \mathbb{Q}\!\left(\sum_{i \in \mathcal{N}} x_{h,i,k} \le A_{h,k,t}\right) \ge 1 - \alpha_{\text{sup}}
+\]
+is equivalent to the linear capacity bound $\sum_{i \in \mathcal{N}} x_{h,i,k} \le \underline{A}_{h,k,t}^{\text{dec}}(\varepsilon)$, where the nonnegative operational dispatch capacity is
 \begin{equation}
     \underline{A}_{h,k,t}^{\text{dec}}(\varepsilon) = \max\!\left\{0,\; B_{h,k,t}^{\text{TEFAP}} + \hat{G}_{h,k,t}^{\text{EB}} - c_{\text{sup}}\sqrt{\frac{1-\alpha_{\text{sup}}}{\alpha_{\text{sup}}}} \sqrt{\Sigma_{h,k}^{\text{sup}}(\varepsilon)}\right\},
     \label{eq:hub_cantelli}
@@ -359,7 +376,12 @@ Define the deconvolved moment ambiguity set over $\mathcal{M}_+(\mathbb{R})$ for
 
 \begin{theorem}[Lorentz Second-Order Cone Reformulation of Deconvolved Moment-DRO]
 \label{thm:socp}
-For any tract allocation $q_{i,k} \ge 0$, the worst-case expected mismatch loss $L_{i,k}^{\text{DRO}}(q_{i,k}) = \sup_{\mathbb{Q} \in \mathcal{P}_{i,k}^{\text{dec}}(\varepsilon)} \mathbb{E}_{\mathbb{Q}}[p_k(D_{i,k} - q_{i,k})^+ + h_k(q_{i,k} - D_{i,k})^+]$ and worst-case proportional deprivation rate $\delta_{i,k}^{\text{DRO}}(q_{i,k}) = \frac{1}{\hat{\mu}_{i,k,t}^{\text{EB}}} \sup_{\mathbb{Q} \in \mathcal{P}_{i,k}^{\text{dec}}(\varepsilon)} \mathbb{E}_{\mathbb{Q}}[(D_{i,k} - q_{i,k})^+]$ admit the exact zero-gap Lorentz Second-Order Cone representations over $\mathcal{P}_{i,k}^{\text{dec}}(\varepsilon)$:
+For any tract allocation $q_{i,k} \ge 0$, define the worst-case expected mismatch loss and worst-case proportional deprivation rate:
+\begin{align*}
+    L_{i,k}^{\text{DRO}}(q_{i,k}) &= \sup_{\mathbb{Q} \in \mathcal{P}_{i,k}^{\text{dec}}(\varepsilon)} \mathbb{E}_{\mathbb{Q}}\!\left[p_k(D_{i,k} - q_{i,k})^+ + h_k(q_{i,k} - D_{i,k})^+\right], \\
+    \delta_{i,k}^{\text{DRO}}(q_{i,k}) &= \frac{1}{\hat{\mu}_{i,k,t}^{\text{EB}}} \sup_{\mathbb{Q} \in \mathcal{P}_{i,k}^{\text{dec}}(\varepsilon)} \mathbb{E}_{\mathbb{Q}}\!\left[(D_{i,k} - q_{i,k})^+\right].
+\end{align*}
+Both quantities admit the exact zero-gap Lorentz Second-Order Cone representations over $\mathcal{P}_{i,k}^{\text{dec}}(\varepsilon)$:
 \begin{equation}
     L_{i,k}^{\text{DRO}}(q_{i,k}) = \min_{u_{i,k} \ge 0} \left\{ \frac{p_k - h_k}{2}\bigl(\hat{\mu}_{i,k,t}^{\text{EB}} - q_{i,k}\bigr) + \frac{p_k + h_k}{2} u_{i,k} \;\middle|\; \left\| \begin{bmatrix} q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}} \\ \sqrt{\Sigma_{i,k}(\varepsilon)} \end{bmatrix} \right\|_2 \le u_{i,k} \right\},
     \label{eq:socp_loss}
@@ -423,7 +445,12 @@ Consider two tracts $i$ (a hidden road-network food desert with weight $w_i > 1$
     \Delta d_{h,ij}^{\max} = d_{hi} - d_{hj} = \frac{(M_i - M_j) + E_i}{c_{\text{tr},k}}.
     \label{eq:haul_threshold}
 \end{equation}
-In the special case where both tracts share both an equal proportional fill rate $q_{i,k}^*/\hat{\mu}_{i,k,t}^{\text{EB}} = q_{j,k}^*/\hat{\mu}_{j,k,t}^{\text{EB}} = f < 1$ and equal standardized predictive uncertainty $\Sigma_{i,k}(\varepsilon)/(\hat{\mu}_{i,k,t}^{\text{EB}})^2 = \Sigma_{j,k}(\varepsilon)/(\hat{\mu}_{j,k,t}^{\text{EB}})^2 = \bar{c}^2$, the marginal shortage savings cancel identically ($M_i = M_j$), reducing \eqref{eq:haul_threshold} to
+In the special case where both tracts share both an equal proportional fill rate and equal standardized predictive uncertainty,
+\[
+    \frac{q_{i,k}^*}{\hat{\mu}_{i,k,t}^{\text{EB}}} = \frac{q_{j,k}^*}{\hat{\mu}_{j,k,t}^{\text{EB}}} = f < 1, \qquad
+    \frac{\Sigma_{i,k}(\varepsilon)}{\bigl(\hat{\mu}_{i,k,t}^{\text{EB}}\bigr)^2} = \frac{\Sigma_{j,k}(\varepsilon)}{\bigl(\hat{\mu}_{j,k,t}^{\text{EB}}\bigr)^2} = \bar{c}^2,
+\]
+the marginal shortage savings cancel identically ($M_i = M_j$), reducing \eqref{eq:haul_threshold} to
 \begin{equation}
     \Delta d_{h,ij}^{\max} = \frac{E_i}{c_{\text{tr},k}} = \frac{\lambda_{\text{eq}}\, w_i \theta_k}{2\, c_{\text{tr},k} (1-\beta) N \hat{\mu}_{i,k,t}^{\text{EB}}} \left( 1 + \frac{1 - f}{\sqrt{(1 - f)^2 + \bar{c}^2}} \right) > 0,
     \label{eq:haul_special}
@@ -441,11 +468,11 @@ Subtracting \eqref{eq:kkt_shadow} for tract $j$ ($\psi_j = 0, \gamma_j^{\text{nu
 % ============================================================================
 
 While regional networks ($N \le 1{,}000$ tracts) solve rapidly via open-source interior-point SOCP solvers (\texttt{Clarabel}), multi-state food-bank consortia spanning $N \ge 4{,}000$ census tracts involve over 108,000 reduced conic variables ($2HN + 3N + 1$), where interior-point KKT matrix factorizations scale super-linearly. Exploiting the bipartite structure of \eqref{eq:pperm_full}, we decouple hub-level transport flows $\mathbf{X} \in \mathbb{R}_+^{H \times N \times 2}$ from tract-level conic-CVaR-nutrition allocations $\mathbf{Q} \in \mathbb{R}_+^{N \times 2}$ via the consensus constraint $\mathcal{A}(\mathbf{X}) = \sum_{h=1}^H \mathbf{X}_h = \mathbf{Q}$ over the separable domains:
-\begin{equation}
-    \mathcal{X} = \left\{ \mathbf{X} \ge \mathbf{0} : \sum_{i \in \mathcal{N}} X_{h,i,k} \le \underline{A}_{h,k,t}^{\text{dec}}(\varepsilon),\; \forall h \in \mathcal{H},\; k \in \mathcal{K} \right\}, \qquad
-    \mathcal{Q} = \left\{ \mathbf{Q} \ge \mathbf{0} : Q_{i,P} \ge \underline{\pi}_P (Q_{i,P} + Q_{i,S}),\; \forall i \in \mathcal{N} \right\}.
+\begin{align}
+    \mathcal{X} &= \left\{ \mathbf{X} \ge \mathbf{0} : \sum_{i \in \mathcal{N}} X_{h,i,k} \le \underline{A}_{h,k,t}^{\text{dec}}(\varepsilon),\; \forall h \in \mathcal{H},\; k \in \mathcal{K} \right\}, \nonumber \\
+    \mathcal{Q} &= \left\{ \mathbf{Q} \ge \mathbf{0} : Q_{i,P} \ge \underline{\pi}_P (Q_{i,P} + Q_{i,S}),\; \forall i \in \mathcal{N} \right\}.
     \label{eq:admm_sets}
-\end{equation}
+\end{align}
 With penalty $\rho > 0$ and scaled dual $\mathbf{U} \in \mathbb{R}^{N \times 2}$, the augmented Lagrangian is:
 \begin{equation}
     \mathcal{L}_\rho(\mathbf{X}, \mathbf{Q}, \mathbf{U}) = f(\mathbf{X}) + g(\mathbf{Q}) + \frac{\rho}{2} \left\| \mathcal{A}(\mathbf{X}) - \mathbf{Q} + \mathbf{U} \right\|_F^2 - \frac{\rho}{2} \|\mathbf{U}\|_F^2,
@@ -457,10 +484,11 @@ where $f(\mathbf{X}) = \sum_{h,i,k} c_{\text{tr},k} d_{hi} X_{h,i,k} + \mathbb{I
 
 \paragraph{Hub-Separable Linearized Proximal $\mathbf{X}$-Update (Exact).}
 Adding the positive semidefinite proximal metric $\frac{1}{2}\|\mathbf{X} - \mathbf{X}^{(r)}\|_{\mathbf{M}_X}^2$ with $\mathbf{M}_X = \frac{1}{\alpha_X}\mathbf{I} - \rho \mathcal{A}^\top \mathcal{A}$ and $\alpha_X = (\rho H)^{-1}$ cancels cross-hub coupling and decomposes the $\mathbf{X}$-update into $2H$ independent exact Euclidean projections onto capped simplices:
-\begin{equation}
-    \mathbf{X}_{h,:,k}^{(r+1)} = \arg\min_{\mathbf{x} \in \mathbb{R}_+^N :\, \mathbf{1}^\top \mathbf{x} \le \underline{A}_{h,k,t}^{\text{dec}}} \frac{1}{2}\left\| \mathbf{x} - \mathbf{v}_{h,k}^{(r)} \right\|_2^2, \qquad \mathbf{v}_{h,k}^{(r)} = \mathbf{X}_{h,:,k}^{(r)} - \alpha_X \Bigl( c_{\text{tr},k} \mathbf{d}_{h,:} + \rho \bigl(\mathcal{A}(\mathbf{X}^{(r)})_{:,k} - \mathbf{Q}_{:,k}^{(r)} + \mathbf{U}_{:,k}^{(r)}\bigr) \Bigr).
+\begin{align}
+    \mathbf{X}_{h,:,k}^{(r+1)} &= \arg\min_{\mathbf{x} \in \mathbb{R}_+^N :\, \mathbf{1}^\top \mathbf{x} \le \underline{A}_{h,k,t}^{\text{dec}}} \frac{1}{2}\left\| \mathbf{x} - \mathbf{v}_{h,k}^{(r)} \right\|_2^2, \nonumber \\
+    \mathbf{v}_{h,k}^{(r)} &= \mathbf{X}_{h,:,k}^{(r)} - \alpha_X \Bigl( c_{\text{tr},k} \mathbf{d}_{h,:} + \rho \bigl(\mathcal{A}(\mathbf{X}^{(r)})_{:,k} - \mathbf{Q}_{:,k}^{(r)} + \mathbf{U}_{:,k}^{(r)}\bigr) \Bigr).
     \label{eq:x_proj}
-\end{equation}
+\end{align}
 By the KKT conditions of \eqref{eq:x_proj}, if $\sum_{i=1}^N \max(v_{h,i,k}^{(r)}, 0) \le \underline{A}_{h,k,t}^{\text{dec}}$, the exact projection is $\max(\mathbf{v}_{h,k}^{(r)}, 0)$ in $O(N)$ time; otherwise the cap binds and is solved exactly in $O(N \log N)$ time via sorting \citep{duchi2008efficient}.
 
 \paragraph{Inexact Projected-Newton $\mathbf{Q}$-Update with Direct Proximal KKT Residual Control.}
@@ -471,7 +499,8 @@ Holding $\mathbf{S}^{(r+1)} = \mathcal{A}(\mathbf{X}^{(r+1)})$ fixed, the $\math
 \end{equation}
 Notice that while the $\mathrm{CVaR}_\beta$ quantile couples all tracts globally, \emph{conditional on} the active tail subgradient weights $\psi_i \in [0, \frac{\lambda_{\text{eq}}}{(1-\beta)N}]$ computed via $O(N)$ partial selection (\texttt{quickselect}), the subgradient $\mathbf{g}(\mathbf{Q}) \in \partial \Phi_r(\mathbf{Q})$ and strictly positive diagonal Hessian $\mathbf{H}(\mathbf{Q})$ decouple across tracts:
 \begin{align}
-    g_{i,k} &= -\frac{p_k - h_k}{2} + \frac{p_k + h_k}{2}\frac{Q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}}}{u_{i,k}} - \frac{\psi_i w_i \theta_k}{2\hat{\mu}_{i,k,t}^{\text{EB}}}\!\left(1 - \frac{Q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}}}{u_{i,k}}\right) + \rho\bigl(Q_{i,k} - S_{i,k}^{(r+1)} - U_{i,k}^{(r)}\bigr), \label{eq:q_grad} \\
+    g_{i,k} &= -\frac{p_k - h_k}{2} + \frac{p_k + h_k}{2}\frac{Q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}}}{u_{i,k}} \nonumber \\
+            &\quad - \frac{\psi_i w_i \theta_k}{2\hat{\mu}_{i,k,t}^{\text{EB}}}\!\left(1 - \frac{Q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}}}{u_{i,k}}\right) + \rho\bigl(Q_{i,k} - S_{i,k}^{(r+1)} - U_{i,k}^{(r)}\bigr), \label{eq:q_grad} \\
     H_{i,k} &= \frac{p_k + h_k + \psi_i w_i \theta_k / \hat{\mu}_{i,k,t}^{\text{EB}}}{2}\,\frac{\Sigma_{i,k}(\varepsilon)}{u_{i,k}^3} + \rho \ge \rho > 0. \label{eq:q_hess}
 \end{align}
 For each projected damped-Newton step $\mathbf{Q}^{\text{new}} = \Pi_{\mathcal{Q}}\!\bigl(\mathbf{Q} - \eta_Q \mathbf{H}^{-1}\mathbf{g}(\mathbf{Q})\bigr)$ (computed analytically via the exact 3-case $O(1)$ projection onto $\mathcal{Q}_i$ in Appendix~\ref{app:calibration}), the first-order optimality condition of Euclidean projection onto $\mathcal{Q}$ implies $\frac{1}{\eta_Q}\mathbf{H}\odot(\mathbf{Q} - \mathbf{Q}^{\text{new}}) - \mathbf{g}(\mathbf{Q}) \in \mathcal{N}_{\mathcal{Q}}(\mathbf{Q}^{\text{new}})$. Adding any subgradient $\mathbf{g}(\mathbf{Q}^{\text{new}}) \in \partial \Phi_r(\mathbf{Q}^{\text{new}})$ yields the \emph{exact computable KKT optimality residual}:
@@ -533,9 +562,10 @@ Let $\Sigma_{i,k}(\varepsilon) > 0$ for all $(i,k)$ and $F(\mathbf{X}, \mathbf{Q
 (i) In Step~1, computing $\mathbf{R}_k$ and $\nabla_{\mathbf{X}_k}$ costs $O(HN)$, and projecting $2H$ hub rows onto capped simplices via \citet{duchi2008efficient} costs $O(HN \log N)$. In Step~2, each inner sweep computes $u_{i,k}, \tilde{\delta}_i, \mathbf{g}, \mathbf{H}$, the exact $\beta$-quantile via \texttt{quickselect}, the 3-case 2D cone projection $\Pi_{\mathcal{Q}_i}$, and the KKT residual \eqref{eq:kkt_inner_res} in $O(N)$ operations, totaling $O(J_r N)$ across $J_r$ inner sweeps. Combining Steps~1--3 gives $O(HN \log N + J_r N)$ operations and $O(HN)$ memory.
 
 (ii) Writing $\mathcal{A}(\mathbf{X}) = (\mathbf{1}_H^\top \otimes \mathbf{I}_{2N})\operatorname{vec}(\mathbf{X})$ gives $\|\mathcal{A}^\top \mathcal{A}\|_2 = H$, so $\alpha_X = (\rho H)^{-1}$ ensures $\mathbf{M}_X = \frac{1}{\alpha_X}\mathbf{I} - \rho \mathcal{A}^\top \mathcal{A} \succeq \mathbf{0}$. Let $\mathbf{w} = (\mathbf{X}, \mathbf{Q}, \boldsymbol{\Lambda})$ with $\boldsymbol{\Lambda} = \rho\mathbf{U}$, $\mathcal{F}(\mathbf{w}) = (-\mathcal{A}^\top \boldsymbol{\Lambda},\; \boldsymbol{\Lambda},\; \mathcal{A}(\mathbf{X}) - \mathbf{Q})$, and $\mathbf{G} = \operatorname{diag}(\mathbf{M}_X, \rho\mathbf{I}_{2N}, \rho^{-1}\mathbf{I}_{2N}) \succeq \mathbf{0}$. By the exact first-order optimality of Step~1 and the certified inexact KKT inclusion $\mathbf{e}^{(r+1)} \in \partial g(\mathbf{Q}^{(r+1)}) + \boldsymbol{\Lambda}^{(r+1)} + \mathcal{N}_{\mathcal{Q}}(\mathbf{Q}^{(r+1)})$ from \eqref{eq:kkt_inner_res} in Step~2, the proximal ADMM variational inequality of \citet[Lemma~3.1]{he2012on} acquires the single additive perturbation $\langle \mathbf{e}^{(r+1)}, \mathbf{Q}^{(r+1)} - \mathbf{Q} \rangle$:
-\[
-    F(\mathbf{X}^{(r+1)}, \mathbf{Q}^{(r+1)}) - F(\mathbf{X}, \mathbf{Q}) + \langle \mathbf{w}^{(r+1)} - \mathbf{w},\; \mathcal{F}(\mathbf{w}) \rangle \le \frac{1}{2}\!\left(\|\mathbf{w} - \mathbf{w}^{(r)}\|_{\mathbf{G}}^2 - \|\mathbf{w} - \mathbf{w}^{(r+1)}\|_{\mathbf{G}}^2\right) + \|\mathbf{e}^{(r+1)}\|_F \|\mathbf{Q}^{(r+1)} - \mathbf{Q}\|_F.
-\]
+\begin{align*}
+    F(\mathbf{X}^{(r+1)}, \mathbf{Q}^{(r+1)}) - F(\mathbf{X}, \mathbf{Q}) &+ \langle \mathbf{w}^{(r+1)} - \mathbf{w},\; \mathcal{F}(\mathbf{w}) \rangle \\
+    &\le \frac{1}{2}\!\left(\|\mathbf{w} - \mathbf{w}^{(r)}\|_{\mathbf{G}}^2 - \|\mathbf{w} - \mathbf{w}^{(r+1)}\|_{\mathbf{G}}^2\right) + \|\mathbf{e}^{(r+1)}\|_F \|\mathbf{Q}^{(r+1)} - \mathbf{Q}\|_F.
+\end{align*}
 Setting $\mathbf{w} = \mathbf{w}^*$ (which satisfies the KKT saddle-point variational inequality $F(\mathbf{X}, \mathbf{Q}) - F(\mathbf{X}^*, \mathbf{Q}^*) + \langle \mathbf{w} - \mathbf{w}^*, \mathcal{F}(\mathbf{w}^*) \rangle \ge 0$) and applying standard quasi-Fej\'er monotonicity with summable errors $\sum_{r=0}^\infty \|\mathbf{e}^{(r+1)}\|_F \le E < \infty$ establishes uniform boundedness of $\|\mathbf{w}^{(r)} - \mathbf{w}^*\|_{\mathbf{G}}$ and hence $\|\mathbf{Q}^{(r+1)} - \mathbf{Q}^*\|_F \le D_{\mathcal{Q}} < \infty$. Summing the perturbed variational inequality from $r = 0$ to $K - 1$, dividing by $K$, and applying Jensen's inequality to convex $F$ yields
 \[
     F(\bar{\mathbf{X}}^{(K)}, \bar{\mathbf{Q}}^{(K)}) - F(\mathbf{X}, \mathbf{Q}) + \langle \bar{\mathbf{w}}^{(K)} - \mathbf{w},\; \mathcal{F}(\mathbf{w}) \rangle \le \frac{\frac{1}{2}\|\mathbf{w} - \mathbf{w}^{(0)}\|_{\mathbf{G}}^2 + D_{\mathcal{Q}} E}{K}.
@@ -673,7 +703,7 @@ Four findings stand out from Tables~\ref{tab:exp1}--\ref{tab:exp1_regional} and 
 
 \subsection{Privacy--Utility--Equity Frontier Analysis (Experiment~2)}
 
-To identify the operational privacy-budget crossover thresholds across $\varepsilon \in \{0.15, 0.25, 0.50, 1.0, 2.0, 5.0\}$, Table~\ref{tab:exp2} and Figure~\ref{fig:privacy_frontier} report the multi-region privacy sweep under the valid $(\varepsilon,\delta)$-DP accountant. Note that Experiments~2 and~3A use an independently generated common-random-number (CRN) benchmark suite (14 evaluation weeks per region, seed 2026) distinct from the 40-cluster Experiment~1 suite (10 seeds $\times$ 16 weeks); hence absolute weekly cost levels (e.g., \$147,050 in Table~\ref{tab:exp2} vs.\ \$154,936 in Table~\ref{tab:exp1} at $\varepsilon = 0.5$) are not directly comparable across tables, whereas relative policy rankings and percentage gaps remain consistent.
+To identify the operational privacy-budget crossover thresholds across $\varepsilon \in \{0.15,\allowbreak 0.25,\allowbreak 0.50,\allowbreak 1.0,\allowbreak 2.0,\allowbreak 5.0\}$, Table~\ref{tab:exp2} and Figure~\ref{fig:privacy_frontier} report the multi-region privacy sweep under the valid $(\varepsilon,\delta)$-DP accountant. Note that Experiments~2 and~3A use an independently generated common-random-number (CRN) benchmark suite (14 evaluation weeks per region, seed 2026) distinct from the 40-cluster Experiment~1 suite (10 seeds $\times$ 16 weeks); hence absolute weekly cost levels (e.g., \$147,050 in Table~\ref{tab:exp2} vs.\ \$154,936 in Table~\ref{tab:exp1} at $\varepsilon = 0.5$) are not directly comparable across tables, whereas relative policy rankings and percentage gaps remain consistent.
 
 \begin{table}[htbp]
 \centering

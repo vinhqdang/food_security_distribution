@@ -1,73 +1,66 @@
-\documentclass[12pt,letterpaper]{article}
-
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
+\documentclass[ijoc,sglanonrev]{informs4}
+\usepackage{eqndefns-left}
+\RequirePackage{tgtermes}
 \usepackage{mathptmx}
-\usepackage[margin=1in]{geometry}
-\usepackage[compact]{titlesec}
-\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\RequirePackage{bm}
+
+\OneAndAHalfSpacedXII
+
+\usepackage{mathtools}
 \usepackage{booktabs,tabularx,array,multirow}
 \usepackage{enumitem}
-\usepackage{setspace}
-\usepackage{fancyhdr}
-\usepackage[authoryear,round]{natbib}
-\usepackage{xr-hyper}
 \usepackage{xcolor}
-\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{xr}
 \externaldocument{IJOC_Manuscript}
 
-\onehalfspacing
+\usepackage{natbib}
+ \bibpunct[, ]{(}{)}{,}{a}{}{,}%
+ \def\bibfont{\footnotesize}%
+ \def\bibsep{0pt}%
+ \def\bibhang{24pt}%
+ \def\newblock{\ }%
+ \def\BIBand{and}%
+
+\EquationsNumberedThrough
+\TheoremsNumberedThrough
+\MANUSCRIPTNO{}
+
 \emergencystretch=2.5em
 \allowdisplaybreaks
-\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
-\setlength{\intextsep}{8pt plus 2pt minus 2pt}
-
-\renewcommand{\thesection}{EC.\arabic{section}}
-\renewcommand{\thetable}{EC.\arabic{table}}
-\renewcommand{\theequation}{EC.\arabic{equation}}
-
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\small\textit{Online Supplement --- Dang: Deconvolved DRO for Equitable Food-Bank Allocation}}
-\fancyhead[R]{\small\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
-\setlength{\headheight}{15pt}
+\setlength{\textfloatsep}{4pt plus 1.5pt minus 1.5pt}
+\setlength{\intextsep}{4pt plus 1.5pt minus 1.5pt}
 
 \begin{document}
 
-\thispagestyle{plain}
+\RUNAUTHOR{Dang}
+\RUNTITLE{Online Supplement --- Deconvolved DRO for Food-Bank Allocation}
+
+\ECSwitch
+\ECHead{Online Supplement: Deconvolved Distributionally Robust Optimization for Equitable Food-Bank Allocation under Differential Privacy}
+
 \begin{center}
-    {\Large\bfseries Online Supplement (Electronic Companion)\par}
-    \vspace{0.4em}
-    {\large Deconvolved Distributionally Robust Optimization for Equitable Food-Bank Allocation under Differential Privacy\par}
-    \vspace{0.3em}
-    {\normalsize Quang-Vinh Dang $\cdot$ \texttt{dqvinh87@gmail.com}\par}
+    {\normalsize Quang-Vinh Dang $\cdot$ British University Vietnam, Hung Yen, Vietnam $\cdot$ \texttt{vinh.dq4@buv.edu.vn} $\cdot$ ORCID: 0000-0002-3877-8024\par}
 \end{center}
-\vspace{0.4em}
-\hrule
-\vspace{0.6em}
+\vspace{0.3em}
 
 \section{Complete Mathematical Proofs}
 \label{ec:proofs}
 
 All equation, proposition, lemma, theorem, corollary, and algorithm cross-references in this section correspond to the numbering in the main manuscript.
 
-\subsection*{Proof of Proposition~\ref{prop:rdp}}
-\begin{proof}
+\begin{proof}{Proof of Proposition~\ref{prop:rdp}.}
 (i) By \citet[Proposition~7]{mironov2017renyi}, each sub-weekly Gaussian vector mechanism with $L_2$ sensitivity $\Delta_D$ and variance $m\,\sigma_{\text{RDP}}^2$ satisfies $(\alpha, \frac{\alpha \Delta_D^2}{2 m \sigma_{\text{RDP}}^2})$-RDP for every $\alpha > 1$. By additivity of R\'enyi divergence under $m$-fold adaptive composition, the sequence $\{\tilde{\mathbf{Y}}_{i,t}^{(j)}\}_{j=1}^m$ satisfies $(\alpha, \frac{\alpha \Delta_D^2}{2 \sigma_{\text{RDP}}^2})$-RDP. By \citet[Proposition~3]{mironov2017renyi}, $(\alpha, \bar{\varepsilon})$-RDP implies $(\bar{\varepsilon} + \frac{\ln(1/\delta)}{\alpha - 1}, \delta)$-DP. Minimizing $g(\alpha) = \frac{\alpha \Delta_D^2}{2\sigma^2} + \frac{\ln(1/\delta)}{\alpha - 1}$ over $\alpha > 1$ via $g'(\alpha^*) = 0$ yields $\alpha^* = 1 + \frac{\sigma \sqrt{2\ln(1/\delta)}}{\Delta_D} > 1$ and $\varepsilon(\sigma) = \bigl(\frac{\Delta_D}{\sqrt{2}\sigma} + \sqrt{\ln(1/\delta)}\bigr)^2 - \ln(1/\delta)$. Inverting $\varepsilon(\sigma) = \varepsilon$ yields \eqref{eq:sigma_rdp} for all $\varepsilon > 0$ (avoiding the classical $\varepsilon \in (0,1)$ restriction). Because the $m$ independent noises each have variance $m\,\sigma_{\text{RDP}}^2$, their cycle average $\bar{\eta}_{i,k,t} = \frac{1}{m}\sum_{j=1}^m \eta_{i,k,t}^{(j)}$ has exact variance $\frac{1}{m^2} \cdot m \cdot m\,\sigma_{\text{RDP}}^2 = \sigma_{\text{RDP}}^2(\varepsilon,\delta)$. Since averaging, linear shrinkage using public priors and previously released DP summaries, and clipping at $\underline{\mu}$ are deterministic post-processing operations, \eqref{eq:eb_shrinkage} preserves $(\varepsilon,\delta)$-DP by post-processing immunity \citep{dwork2014algorithmic}.
 
-(ii) For any affine weight $\gamma \in \mathbb{R}$, independence of $D_{i,k,t}^{\text{sig}}$ and $\bar{\eta}_{i,k,t}$ implies $\mathbb{E}[(\gamma \tilde{Y}_{i,k,t} + (1-\gamma)\hat{\mu}_{i,k}^{\text{prior}} - D_{i,k,t}^{\text{sig}})^2] = (1-\gamma)^2 \hat{v}_{i,k}^2 + \gamma^2 \sigma_{\text{RDP}}^2(\varepsilon,\delta)$, which is strictly convex in $\gamma$ and uniquely minimized at $\gamma_{i,k}(\varepsilon)$ in \eqref{eq:eb_shrinkage}, yielding \eqref{eq:posterior_var}. Differentiating $R(\hat{v}^2) = \frac{\sigma_{\text{RDP}}^2}{\hat{v}^2 + \sigma_{\text{RDP}}^2}$ gives $R'(\hat{v}^2) = -\frac{\sigma_{\text{RDP}}^2}{(\hat{v}^2 + \sigma_{\text{RDP}}^2)^2} < 0$. Finally, projecting onto the closed convex set $[\underline{\mu}, \infty)$ is 1-Lipschitz, so whenever $D_{i,k,t}^{\text{sig}} \ge \underline{\mu}$ almost surely, $(\hat{\mu}_{i,k,t}^{\text{EB}} - D_{i,k,t}^{\text{sig}})^2 \le (\gamma_{i,k}\tilde{Y}_{i,k,t} + (1-\gamma_{i,k})\hat{\mu}_{i,k}^{\text{prior}} - D_{i,k,t}^{\text{sig}})^2$ pointwise.
+(ii) For any affine weight $\gamma \in \mathbb{R}$, independence of $D_{i,k,t}^{\text{sig}}$ and $\bar{\eta}_{i,k,t}$ implies $\mathbb{E}[(\gamma \tilde{Y}_{i,k,t} + (1-\gamma)\hat{\mu}_{i,k}^{\text{prior}} - D_{i,k,t}^{\text{sig}})^2] = (1-\gamma)^2 \hat{v}_{i,k}^2 + \gamma^2 \sigma_{\text{RDP}}^2(\varepsilon,\delta)$, which is strictly convex in $\gamma$ and uniquely minimized at $\gamma_{i,k}(\varepsilon)$ in \eqref{eq:eb_shrinkage}, yielding \eqref{eq:posterior_var}. Differentiating $R(\hat{v}^2) = \frac{\sigma_{\text{RDP}}^2}{\hat{v}^2 + \sigma_{\text{RDP}}^2}$ gives $R'(\hat{v}^2) = -\frac{\sigma_{\text{RDP}}^2}{(\hat{v}^2 + \sigma_{\text{RDP}}^2)^2} < 0$. Finally, projecting onto the closed convex set $[\underline{\mu}, \infty)$ is 1-Lipschitz, so whenever $D_{i,k,t}^{\text{sig}} \ge \underline{\mu}$ almost surely, $(\hat{\mu}_{i,k,t}^{\text{EB}} - D_{i,k,t}^{\text{sig}})^2 \le (\gamma_{i,k}\tilde{Y}_{i,k,t} + (1-\gamma_{i,k})\hat{\mu}_{i,k}^{\text{prior}} - D_{i,k,t}^{\text{sig}})^2$ pointwise.\Halmos
 \end{proof}
 
-\subsection*{Proof of Lemma~\ref{lem:small_area}}
-\begin{proof}
+\begin{proof}{Proof of Lemma~\ref{lem:small_area}.}
 (i) Directly from \eqref{eq:rdp_release}, $\mathbb{E}[(\tilde{Y}_{i,k,t} - D_{i,k,t}^{\text{sig}})^2] = \sigma_{\text{RDP}}^2(\varepsilon,\delta)$, which is invariant to $\hat{\mu}_{i,k}^{\text{prior}}$; dividing its square root by $\hat{\mu}_{i,k}^{\text{prior}}$ yields $\Theta(1/\hat{\mu}_{i,k}^{\text{prior}})$.
 
-(ii) Writing $\gamma_{i,k}\tilde{Y}_{i,k,t} + (1-\gamma_{i,k})\hat{\mu}_{i,k}^{\text{prior}} - D_{i,k,t}^{\text{sig}} = \gamma_{i,k} \bar{\eta}_{i,k,t} - (1-\gamma_{i,k})(D_{i,k,t}^{\text{sig}} - \mathbb{E}[D_{i,k,t}^{\text{sig}}]) - (1-\gamma_{i,k}) b_{i,k}$ and using zero-mean independence yields \eqref{eq:eb_bias_mse}. Since $\sigma_{\text{RDP}}^2 - \tau_{i,k}^2 = (1-\gamma_{i,k})\sigma_{\text{RDP}}^2$, strict MSE dominance over $\tilde{Y}_{i,k,t}$ is equivalent to $(1-\gamma_{i,k})^2 b_{i,k}^2 < (1-\gamma_{i,k})\sigma_{\text{RDP}}^2 \iff b_{i,k}^2 < \hat{v}_{i,k}^2 + \sigma_{\text{RDP}}^2(\varepsilon,\delta)$. Setting $b_{i,k} = 0$ and $\hat{v}_{i,k} = c_v \hat{\mu}_{i,k}^{\text{prior}}$ gives $\mathrm{RRMSE}_{\text{EB}}(i,\varepsilon) < c_v$ uniformly across all tract scales.
+(ii) Writing $\gamma_{i,k}\tilde{Y}_{i,k,t} + (1-\gamma_{i,k})\hat{\mu}_{i,k}^{\text{prior}} - D_{i,k,t}^{\text{sig}} = \gamma_{i,k} \bar{\eta}_{i,k,t} - (1-\gamma_{i,k})(D_{i,k,t}^{\text{sig}} - \mathbb{E}[D_{i,k,t}^{\text{sig}}]) - (1-\gamma_{i,k}) b_{i,k}$ and using zero-mean independence yields \eqref{eq:eb_bias_mse}. Since $\sigma_{\text{RDP}}^2 - \tau_{i,k}^2 = (1-\gamma_{i,k})\sigma_{\text{RDP}}^2$, strict MSE dominance over $\tilde{Y}_{i,k,t}$ is equivalent to $(1-\gamma_{i,k})^2 b_{i,k}^2 < (1-\gamma_{i,k})\sigma_{\text{RDP}}^2 \iff b_{i,k}^2 < \hat{v}_{i,k}^2 + \sigma_{\text{RDP}}^2(\varepsilon,\delta)$. Setting $b_{i,k} = 0$ and $\hat{v}_{i,k} = c_v \hat{\mu}_{i,k}^{\text{prior}}$ gives $\mathrm{RRMSE}_{\text{EB}}(i,\varepsilon) < c_v$ uniformly across all tract scales.\Halmos
 \end{proof}
 
-\subsection*{Proof of Proposition~\ref{prop:deconv}}
-\begin{proof}
+\begin{proof}{Proof of Proposition~\ref{prop:deconv}.}
 (i) Under moment ambiguity $\{\mathbb{Q} : \mathbb{E}_{\mathbb{Q}}[D] = \mu,\, \operatorname{Var}_{\mathbb{Q}}(D) \le \Sigma\}$, Scarf's worst-case expected mismatch loss is $L(q) = \frac{p_k - h_k}{2}(\mu - q) + \frac{p_k + h_k}{2}\sqrt{(q - \mu)^2 + \Sigma}$ \citep{scarf1958minmax}. Setting $L'(q^*) = 0$ solves uniquely to $q^*(\Sigma) = \mu + \frac{p_k - h_k}{2\sqrt{p_k h_k}}\sqrt{\Sigma}$. Subtracting $q^*(\Sigma_{i,k}(\varepsilon))$ from $q^*(\Sigma_{i,k}^{\text{naive}})$ yields \eqref{eq:double_buffer}. For perishables ($p_P = 28, h_P = 14$), $\frac{p_P - h_P}{2\sqrt{p_P h_P}} \approx 0.3536$, directly converting artificial DP noise $\sigma_{\text{RDP}} = \Theta(\Delta_D/\varepsilon)$ into excess perishable dispatch.
 
 (ii) Define $W(q) = \mathbb{E}[(q - D_{i,P,t})^+]$. Since $W'(q) = F_{D_{i,P,t}}(q)$ and $q_{i,P}^{\text{naive}} > q_{i,P}^{\text{dec}} > \hat{\mu}_{i,P,t}^{\text{EB}} \ge \operatorname{Median}(D_{i,P,t})$, we have $F_{D_{i,P,t}}(q) \ge \frac{1}{2}$ on $[q_{i,P}^{\text{dec}}, q_{i,P}^{\text{naive}}]$, giving
@@ -75,16 +68,14 @@ All equation, proposition, lemma, theorem, corollary, and algorithm cross-refere
     W(q_{i,P}^{\text{naive}}) - W(q_{i,P}^{\text{dec}}) = \int_{q_{i,P}^{\text{dec}}}^{q_{i,P}^{\text{naive}}} F_{D_{i,P,t}}(q)\,dq \ge \frac{1}{2}\Delta q_{i,P}^{\text{double}}.
 \]
 
-(iii) Under temporal stationarity, independence (or $\alpha$-mixing with summable autocovariance), and finite fourth moments, the sample variance satisfies $s_{\tilde{Y},i,k}^2 = \sigma_{\text{sig},i,k}^2 + \sigma_{\text{RDP}}^2(\varepsilon,\delta) + O_p(M^{-1/2})$ by the central limit theorem for sample second moments. Subtracting the exact known constant $\sigma_{\text{RDP}}^2(\varepsilon,\delta)$ and applying the 1-Lipschitz map $x \mapsto \max\{\underline{\sigma}_{i,k}^2, x\}$ yields $\hat{v}_{i,k}^2 = \max\{\underline{\sigma}_{i,k}^2, \sigma_{\text{sig},i,k}^2\} + O_p(M^{-1/2})$.
+(iii) Under temporal stationarity, independence (or $\alpha$-mixing with summable autocovariance), and finite fourth moments, the sample variance satisfies $s_{\tilde{Y},i,k}^2 = \sigma_{\text{sig},i,k}^2 + \sigma_{\text{RDP}}^2(\varepsilon,\delta) + O_p(M^{-1/2})$ by the central limit theorem for sample second moments. Subtracting the exact known constant $\sigma_{\text{RDP}}^2(\varepsilon,\delta)$ and applying the 1-Lipschitz map $x \mapsto \max\{\underline{\sigma}_{i,k}^2, x\}$ yields $\hat{v}_{i,k}^2 = \max\{\underline{\sigma}_{i,k}^2, \sigma_{\text{sig},i,k}^2\} + O_p(M^{-1/2})$.\Halmos
 \end{proof}
 
-\subsection*{Proof of Proposition~\ref{prop:cantelli}}
-\begin{proof}
-Let $Z = A_{h,k,t} - \mathbb{E}_{\mathbb{Q}}[A_{h,k,t}]$, so $\mathbb{E}_{\mathbb{Q}}[Z] = 0$ and $\operatorname{Var}_{\mathbb{Q}}(Z) \le \Sigma_{h,k}^{\text{sup}}(\varepsilon)$. For any buffer $\Delta_A \ge 0$, Cantelli's one-sided inequality gives $\sup_{\mathbb{Q} \in \mathcal{P}_{h,k}^{\text{sup}}} \mathbb{Q}(Z < -\Delta_A) = \frac{\Sigma_{h,k}^{\text{sup}}(\varepsilon)}{\Sigma_{h,k}^{\text{sup}}(\varepsilon) + \Delta_A^2}$. Setting this equal to $\alpha_{\text{sup}}$ yields $\Delta_A = \sqrt{\frac{1-\alpha_{\text{sup}}}{\alpha_{\text{sup}}}\Sigma_{h,k}^{\text{sup}}(\varepsilon)}$, establishing \eqref{eq:hub_cantelli}.
+\begin{proof}{Proof of Proposition~\ref{prop:cantelli}.}
+Let $Z = A_{h,k,t} - \mathbb{E}_{\mathbb{Q}}[A_{h,k,t}]$, so $\mathbb{E}_{\mathbb{Q}}[Z] = 0$ and $\operatorname{Var}_{\mathbb{Q}}(Z) \le \Sigma_{h,k}^{\text{sup}}(\varepsilon)$. For any buffer $\Delta_A \ge 0$, Cantelli's one-sided inequality gives $\sup_{\mathbb{Q} \in \mathcal{P}_{h,k}^{\text{sup}}} \mathbb{Q}(Z < -\Delta_A) = \frac{\Sigma_{h,k}^{\text{sup}}(\varepsilon)}{\Sigma_{h,k}^{\text{sup}}(\varepsilon) + \Delta_A^2}$. Setting this equal to $\alpha_{\text{sup}}$ yields $\Delta_A = \sqrt{\frac{1-\alpha_{\text{sup}}}{\alpha_{\text{sup}}}\Sigma_{h,k}^{\text{sup}}(\varepsilon)}$, establishing \eqref{eq:hub_cantelli}.\Halmos
 \end{proof}
 
-\subsection*{Proof of Theorem~\ref{thm:socp}}
-\begin{proof}
+\begin{proof}{Proof of Theorem~\ref{thm:socp}.}
 Using the identities $(D - q)^+ = \frac{1}{2}(D - q + |D - q|)$ and $(q - D)^+ = \frac{1}{2}(q - D + |D - q|)$, we decompose
 \[
     p_k(D - q)^+ + h_k(q - D)^+ = \frac{p_k - h_k}{2}(D - q) + \frac{p_k + h_k}{2}|D - q|.
@@ -93,21 +84,18 @@ Since $\mathbb{E}_{\mathbb{Q}}[D - q] = \hat{\mu}_{i,k,t}^{\text{EB}} - q_{i,k}$
 \[
     \mathbb{E}_{\mathbb{Q}}\bigl[|D - q_{i,k}|\bigr] \le \sqrt{\mathbb{E}_{\mathbb{Q}}\bigl[(D - q_{i,k})^2\bigr]} = \sqrt{(q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}})^2 + \operatorname{Var}_{\mathbb{Q}}(D)} \le \sqrt{(q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}})^2 + \Sigma_{i,k}(\varepsilon)}.
 \]
-Let $r = \sqrt{(q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}})^2 + \Sigma_{i,k}(\varepsilon)} > 0$. The two-point law $\mathbb{Q}^* \in \mathcal{M}_+(\mathbb{R})$ placing mass $\pi_+ = \frac{1}{2}\bigl(1 + \frac{\hat{\mu}_{i,k,t}^{\text{EB}} - q_{i,k}}{r}\bigr) \in (0, 1)$ at $d_+ = q_{i,k} + r$ and mass $\pi_- = 1 - \pi_+$ at $d_- = q_{i,k} - r$ satisfies $\mathbb{E}_{\mathbb{Q}^*}[D] = q_{i,k} + (2\pi_+ - 1)r = \hat{\mu}_{i,k,t}^{\text{EB}}$, $\operatorname{Var}_{\mathbb{Q}^*}(D) = r^2 - (\hat{\mu}_{i,k,t}^{\text{EB}} - q_{i,k})^2 = \Sigma_{i,k}(\varepsilon)$, and $\mathbb{E}_{\mathbb{Q}^*}[|D - q_{i,k}|] = r$, attaining the bound tightly \citep{scarf1958minmax,delage2010moment}. Setting $p_k = 1, h_k = 0$ yields \eqref{eq:socp_dep}. Introducing epigraph variable $u_{i,k} \ge \sqrt{(q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}})^2 + \Sigma_{i,k}(\varepsilon)}$ expresses both quantities via a single 3-dimensional Lorentz cone per $(i,k)$.
+Let $r = \sqrt{(q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}})^2 + \Sigma_{i,k}(\varepsilon)} > 0$. The two-point law $\mathbb{Q}^* \in \mathcal{M}_+(\mathbb{R})$ placing mass $\pi_+ = \frac{1}{2}\bigl(1 + \frac{\hat{\mu}_{i,k,t}^{\text{EB}} - q_{i,k}}{r}\bigr) \in (0, 1)$ at $d_+ = q_{i,k} + r$ and mass $\pi_- = 1 - \pi_+$ at $d_- = q_{i,k} - r$ satisfies $\mathbb{E}_{\mathbb{Q}^*}[D] = q_{i,k} + (2\pi_+ - 1)r = \hat{\mu}_{i,k,t}^{\text{EB}}$, $\operatorname{Var}_{\mathbb{Q}^*}(D) = r^2 - (\hat{\mu}_{i,k,t}^{\text{EB}} - q_{i,k})^2 = \Sigma_{i,k}(\varepsilon)$, and $\mathbb{E}_{\mathbb{Q}^*}[|D - q_{i,k}|] = r$, attaining the bound tightly \citep{scarf1958minmax,delage2010moment}. Setting $p_k = 1, h_k = 0$ yields \eqref{eq:socp_dep}. Introducing epigraph variable $u_{i,k} \ge \sqrt{(q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}})^2 + \Sigma_{i,k}(\varepsilon)}$ expresses both quantities via a single 3-dimensional Lorentz cone per $(i,k)$.\Halmos
 \end{proof}
 
-\subsection*{Proof of Proposition~\ref{prop:kkt}}
-\begin{proof}
-Because $\Sigma_{i,k}(\varepsilon) > 0$ and $\underline{A}_{h,k,t}^{\text{dec}}(\varepsilon) > 0$, choosing $x_{h,i,k} = \frac{\underline{A}_{h,k,t}^{\text{dec}}}{2N} > 0$ (strictly feasible for \eqref{eq:pperm_cap} and \eqref{eq:pperm_nutr} whenever $\underline{A}_{h,P}^{\text{dec}}/(\underline{A}_{h,P}^{\text{dec}} + \underline{A}_{h,S}^{\text{dec}}) > \underline{\pi}_P$), $u_{i,k} = \sqrt{(q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}})^2 + \Sigma_{i,k}(\varepsilon)} + 1$, $\zeta = 0$, and $\xi_i$ strictly above the right-hand side of \eqref{eq:pperm_cvar} establishes Slater's condition, guaranteeing strong duality and KKT necessity/sufficiency. Eliminating the binding epigraph $u_{i,k}(q_{i,k}) = \sqrt{(q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}})^2 + \Sigma_{i,k}(\varepsilon)} > 0$ (which is $C^\infty$ with $\frac{\partial u_{i,k}}{\partial q_{i,k}} = \frac{q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}}}{u_{i,k}}$) and forming the Lagrangian yields $\sum_i \psi_i = \lambda_{\text{eq}}$ from $\frac{\partial \mathcal{L}}{\partial \zeta} = 0$, $\psi_i \in [0, \frac{\lambda_{\text{eq}}}{(1-\beta)N}]$ from $\frac{\partial \mathcal{L}}{\partial \xi_i} = 0$, and \eqref{eq:kkt_shadow} from $\frac{\partial \mathcal{L}}{\partial x_{h,i,k}} = 0$ on active links $x_{h,i,k}^* > 0$ ($\eta_{h,i,k} = 0$). Since $\frac{\hat{\mu}_{i,k,t}^{\text{EB}} - q_{i,k}^*}{u_{i,k}^*} \in (-1, 1)$ whenever $\Sigma_{i,k}(\varepsilon) > 0$, $(1 + \frac{\hat{\mu}_{i,k,t}^{\text{EB}} - q_{i,k}^*}{u_{i,k}^*}) > 0$ strictly everywhere.
+\begin{proof}{Proof of Proposition~\ref{prop:kkt}.}
+Because $\Sigma_{i,k}(\varepsilon) > 0$ and $\underline{A}_{h,k,t}^{\text{dec}}(\varepsilon) > 0$, choosing $x_{h,i,k} = \frac{\underline{A}_{h,k,t}^{\text{dec}}}{2N} > 0$ (strictly feasible for \eqref{eq:pperm_cap} and \eqref{eq:pperm_nutr} whenever $\underline{A}_{h,P}^{\text{dec}}/(\underline{A}_{h,P}^{\text{dec}} + \underline{A}_{h,S}^{\text{dec}}) > \underline{\pi}_P$), $u_{i,k} = \sqrt{(q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}})^2 + \Sigma_{i,k}(\varepsilon)} + 1$, $\zeta = 0$, and $\xi_i$ strictly above the right-hand side of \eqref{eq:pperm_cvar} establishes Slater's condition, guaranteeing strong duality and KKT necessity/sufficiency. Eliminating the binding epigraph $u_{i,k}(q_{i,k}) = \sqrt{(q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}})^2 + \Sigma_{i,k}(\varepsilon)} > 0$ (which is $C^\infty$ with $\frac{\partial u_{i,k}}{\partial q_{i,k}} = \frac{q_{i,k} - \hat{\mu}_{i,k,t}^{\text{EB}}}{u_{i,k}}$) and forming the Lagrangian yields $\sum_i \psi_i = \lambda_{\text{eq}}$ from $\frac{\partial \mathcal{L}}{\partial \zeta} = 0$, $\psi_i \in [0, \frac{\lambda_{\text{eq}}}{(1-\beta)N}]$ from $\frac{\partial \mathcal{L}}{\partial \xi_i} = 0$, and \eqref{eq:kkt_shadow} from $\frac{\partial \mathcal{L}}{\partial x_{h,i,k}} = 0$ on active links $x_{h,i,k}^* > 0$ ($\eta_{h,i,k} = 0$). Since $\frac{\hat{\mu}_{i,k,t}^{\text{EB}} - q_{i,k}^*}{u_{i,k}^*} \in (-1, 1)$ whenever $\Sigma_{i,k}(\varepsilon) > 0$, $(1 + \frac{\hat{\mu}_{i,k,t}^{\text{EB}} - q_{i,k}^*}{u_{i,k}^*}) > 0$ strictly everywhere.\Halmos
 \end{proof}
 
-\subsection*{Proof of Corollary~\ref{cor:haul}}
-\begin{proof}
-Subtracting \eqref{eq:kkt_shadow} for tract $j$ ($\psi_j = 0, \gamma_j^{\text{nutr}} = 0$) from \eqref{eq:kkt_shadow} for tract $i$ ($\psi_i = \frac{\lambda_{\text{eq}}}{(1-\beta)N}, \gamma_i^{\text{nutr}} = 0$) cancels the shared hub shadow price $\nu_h^k$ and yields $c_{\text{tr},k}(d_{hi} - d_{hj}) = (M_i - M_j) + E_i$, establishing \eqref{eq:haul_threshold}. Under $q_{\ell,k}^*/\hat{\mu}_{\ell,k,t}^{\text{EB}} = f$ and $\Sigma_{\ell,k}(\varepsilon)/(\hat{\mu}_{\ell,k,t}^{\text{EB}})^2 = \bar{c}^2$ for $\ell \in \{i,j\}$, dividing numerator and denominator of $\frac{\hat{\mu}_{\ell,k,t}^{\text{EB}} - q_{\ell,k}^*}{u_{\ell,k}^*}$ by $\hat{\mu}_{\ell,k,t}^{\text{EB}} > 0$ yields $\frac{1 - f}{\sqrt{(1 - f)^2 + \bar{c}^2}}$ identically for both tracts, so $M_i = M_j$ and \eqref{eq:haul_threshold} simplifies to \eqref{eq:haul_special}.
+\begin{proof}{Proof of Corollary~\ref{cor:haul}.}
+Subtracting \eqref{eq:kkt_shadow} for tract $j$ ($\psi_j = 0, \gamma_j^{\text{nutr}} = 0$) from \eqref{eq:kkt_shadow} for tract $i$ ($\psi_i = \frac{\lambda_{\text{eq}}}{(1-\beta)N}, \gamma_i^{\text{nutr}} = 0$) cancels the shared hub shadow price $\nu_h^k$ and yields $c_{\text{tr},k}(d_{hi} - d_{hj}) = (M_i - M_j) + E_i$, establishing \eqref{eq:haul_threshold}. Under $q_{\ell,k}^*/\hat{\mu}_{\ell,k,t}^{\text{EB}} = f$ and $\Sigma_{\ell,k}(\varepsilon)/(\hat{\mu}_{\ell,k,t}^{\text{EB}})^2 = \bar{c}^2$ for $\ell \in \{i,j\}$, dividing numerator and denominator of $\frac{\hat{\mu}_{\ell,k,t}^{\text{EB}} - q_{\ell,k}^*}{u_{\ell,k}^*}$ by $\hat{\mu}_{\ell,k,t}^{\text{EB}} > 0$ yields $\frac{1 - f}{\sqrt{(1 - f)^2 + \bar{c}^2}}$ identically for both tracts, so $M_i = M_j$ and \eqref{eq:haul_threshold} simplifies to \eqref{eq:haul_special}.\Halmos
 \end{proof}
 
-\subsection*{Proof of Theorem~\ref{thm:admm}}
-\begin{proof}
+\begin{proof}{Proof of Theorem~\ref{thm:admm}.}
 (i) In Step~1, computing $\mathbf{R}_k$ and $\nabla_{\mathbf{X}_k}$ costs $O(HN)$, and projecting $2H$ hub rows onto capped simplices via \citet{duchi2008efficient} costs $O(HN \log N)$. In Step~2, each inner sweep computes $u_{i,k}, \tilde{\delta}_i, \mathbf{g}, \mathbf{H}$, the exact $\beta$-quantile via \texttt{quickselect}, the 3-case 2D cone projection $\Pi_{\mathcal{Q}_i}$, and the KKT residual \eqref{eq:kkt_inner_res} in $O(N)$ operations, totaling $O(J_r N)$ across $J_r$ inner sweeps. Combining Steps~1--3 gives $O(HN \log N + J_r N)$ operations and $O(HN)$ memory.
 
 (ii) Writing $\mathcal{A}(\mathbf{X}) = (\mathbf{1}_H^\top \otimes \mathbf{I}_{2N})\operatorname{vec}(\mathbf{X})$ gives $\|\mathcal{A}^\top \mathcal{A}\|_2 = H$, so $\alpha_X = (\rho H)^{-1}$ ensures $\mathbf{M}_X = \frac{1}{\alpha_X}\mathbf{I} - \rho \mathcal{A}^\top \mathcal{A} \succeq \mathbf{0}$. Let $\mathbf{w} = (\mathbf{X}, \mathbf{Q}, \boldsymbol{\Lambda})$ with $\boldsymbol{\Lambda} = \rho\mathbf{U}$, $\mathcal{F}(\mathbf{w}) = (-\mathcal{A}^\top \boldsymbol{\Lambda},\; \boldsymbol{\Lambda},\; \mathcal{A}(\mathbf{X}) - \mathbf{Q})$, and $\mathbf{G} = \operatorname{diag}(\mathbf{M}_X, \rho\mathbf{I}_{2N}, \rho^{-1}\mathbf{I}_{2N}) \succeq \mathbf{0}$. By the exact first-order optimality of Step~1 and the certified inexact KKT inclusion $\mathbf{e}^{(r+1)} \in \partial g(\mathbf{Q}^{(r+1)}) + \boldsymbol{\Lambda}^{(r+1)} + \mathcal{N}_{\mathcal{Q}}(\mathbf{Q}^{(r+1)})$ from \eqref{eq:kkt_inner_res} in Step~2, the proximal ADMM variational inequality of \citet[Lemma~3.1]{he2012on} acquires the single additive perturbation $\langle \mathbf{e}^{(r+1)}, \mathbf{Q}^{(r+1)} - \mathbf{Q} \rangle$:
@@ -119,7 +107,7 @@ Setting $\mathbf{w} = \mathbf{w}^*$ (which satisfies the KKT saddle-point variat
 \[
     F(\bar{\mathbf{X}}^{(K)}, \bar{\mathbf{Q}}^{(K)}) - F(\mathbf{X}, \mathbf{Q}) + \langle \bar{\mathbf{w}}^{(K)} - \mathbf{w},\; \mathcal{F}(\mathbf{w}) \rangle \le \frac{\frac{1}{2}\|\mathbf{w} - \mathbf{w}^{(0)}\|_{\mathbf{G}}^2 + D_{\mathcal{Q}} E}{K}.
 \]
-Maximizing over $\|\boldsymbol{\Lambda} - \boldsymbol{\Lambda}^*\|_F \le \rho$ at $(\mathbf{X}^*, \mathbf{Q}^*)$ and combining with the KKT saddle-point lower bound $F(\bar{\mathbf{X}}^{(K)}, \bar{\mathbf{Q}}^{(K)}) - F(\mathbf{X}^*, \mathbf{Q}^*) \ge -\langle \boldsymbol{\Lambda}^*, \bar{\mathbf{r}}_{\text{prim}}^{(K)} \rangle$ establishes \eqref{eq:admm_rate}.
+Maximizing over $\|\boldsymbol{\Lambda} - \boldsymbol{\Lambda}^*\|_F \le \rho$ at $(\mathbf{X}^*, \mathbf{Q}^*)$ and combining with the KKT saddle-point lower bound $F(\bar{\mathbf{X}}^{(K)}, \bar{\mathbf{Q}}^{(K)}) - F(\mathbf{X}^*, \mathbf{Q}^*) \ge -\langle \boldsymbol{\Lambda}^*, \bar{\mathbf{r}}_{\text{prim}}^{(K)} \rangle$ establishes \eqref{eq:admm_rate}.\Halmos
 \end{proof}
 
 
@@ -180,7 +168,7 @@ Direct verification of the normal-cone condition $\mathbf{y} - \Pi_{\mathcal{Q}_
 \section{Supplementary Literature, Notation, and Regional Benchmark Tables}
 \label{ec:tables}
 
-This section provides the literature positioning matrix (Table~\ref{tab:lit_position}), complete mathematical notation summary (Table~\ref{tab:notation}), disaggregated regional performance across all four US territories (Table~\ref{tab:exp1_regional}), and compound shock and fairness Pareto sweep tables (Table~\ref{tab:exp3}).
+This section provides the literature positioning matrix (Table~\ref{tab:lit_position}), complete mathematical notation summary (Table~\ref{tab:notation}), regional benchmark summary (Table~\ref{tab:regions}), disaggregated regional performance across all four US territories (Table~\ref{tab:exp1_regional}), privacy--utility--equity frontier (Table~\ref{tab:exp2}), compound shock and fairness Pareto sweeps (Table~\ref{tab:exp3}), and naively centered \texttt{DP-SAA}/\texttt{DP-WDRO} and prior-misspecification tables (Table~\ref{tab:exp5_6}).
 
 \begin{table}[htbp]
 \centering
@@ -394,9 +382,7 @@ $+25\%$ & \texttt{No\_Share\_Siloed} / \textbf{\texttt{PPERM\_DRO}} & 243,225 / 
 \end{table}
 
 
-{\small
-\bibliographystyle{apalike}
+\bibliographystyle{informs2014}
 \bibliography{references_ijoc}
-}
 
 \end{document}

@@ -1,7 +1,7 @@
 # Deconvolved Distributionally Robust Optimization for Equitable Food-Bank Allocation under Differential Privacy (`PPERM-DRO` & `PPERM-ADMM`)
 
 **Target Journal:** *INFORMS Journal on Computing* (IJOC — Area: *Computational Modeling & Applications*)  
-**Author:** Quang-Vinh Dang (`dqvinh87@gmail.com`)  
+**Author:** Quang-Vinh Dang, British University Vietnam, Hung Yen, Vietnam (`vinh.dq4@buv.edu.vn`, ORCID: [0000-0002-3877-8024](https://orcid.org/0000-0002-3877-8024))  
 **License:** Eclipse Public License v2.0 (see [`LICENSE`](LICENSE))
 
 ### Quick IJOC Manuscript Downloads (`manuscript_ijoc/`)

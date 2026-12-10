@@ -102,7 +102,12 @@ def extract_table_block(text: str, label: str) -> tuple[str, str]:
 
 def build_tex_files(move_extra_tables: bool = True) -> None:
     IJOC_DIR.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(EJOR_BIB, IJOC_BIB)
+    # Strip `doi =` lines so informs2014.bst matches official INFORMS-IJOC-Template.pdf (no 2-line dx.doi.org URLs)
+    bib_lines = [
+        ln for ln in EJOR_BIB.read_text(encoding="utf-8").splitlines()
+        if not re.match(r"^\s*doi\s*=", ln, flags=re.IGNORECASE)
+    ]
+    IJOC_BIB.write_text("\n".join(bib_lines) + "\n", encoding="utf-8")
 
     src = EJOR_TEX.read_text(encoding="utf-8")
 
@@ -206,22 +211,6 @@ Differential privacy \citep{dwork2014algorithmic} and R\'enyi-DP \citep{mironov2
 """
     body_main = body_main[:sec2_start] + concise_sec2 + body_main[sec3_start:]
 
-    # Tighten Section 7 (Managerial Implications) to crisp IJOC length
-    sec7_start = body_main.index("\\section{Managerial, Algorithmic, and Policy Implications}")
-    sec8_start = body_main.index("\\section{Conclusion, Limitations, and Future Research}")
-    concise_sec7 = r"""\section{Managerial, Algorithmic, and Policy Implications}
-\label{sec:managerial}
-
-Our analytical and computational results yield three operational prescriptions:
-\begin{enumerate}[leftmargin=1.6em,itemsep=2pt,topsep=2pt]
-    \item \textbf{Food-Bank Networks (Dispatch \& Solver Selection):} Off-the-shelf DP without statistical filtering and variance deconvolution underperforms static non-sharing across $\varepsilon \le 0.85$ (LP) and $\varepsilon \le 1.5$ (un-deconvolved DRO). Deploying Empirical-Bayes shrinkage with known-noise deconvolution reverses this failure mode (18.2\%--31.9\% cost savings and 56.8\%--67.4\% waste reduction at $\varepsilon = 0.5$). The fairness Pareto knee $\lambda_{\text{eq}} \in [8{,}000, 18{,}000]$ captures over 90\% of Atkinson equity gains for $+0.29\%$ transport cost. For $N \le 2{,}000$ tracts, open-source interior-point SOCP (\texttt{Clarabel}) delivers sub-3-second exact solves, whereas multi-state consortia ($N \ge 4{,}000$) benefit from license-free \texttt{PPERM-ADMM}.
-    \item \textbf{Commercial Grocery Donors (Surplus-Rescue APIs):} Calibrating weekly donor releases with store clip $\Delta_{\text{sup}} = 5.5$ cases (550 lbs/week) at $\varepsilon \in [0.5, 1.0], \delta = 10^{-5}$ bounds single-store shrinkage inference while recovering up to 56.4\% of full-visibility rescue value at $\varepsilon = 1.0$ and cutting dockside hub rationing by 85\%--98\%.
-    \item \textbf{Public Nutrition Agencies (USDA ERS / TEFAP):} Because straight-line proximity overlooks 3,945 hidden road-network food deserts (26.35M low-income residents), transitioning federal allocation formulas to road-network distances (\texttt{DD\_SRAM}) weighted by 20-year \texttt{STARS} store-exit churn and a perishable nutrition floor ($\underline{\pi}_P = 0.32$) protects fresh-food access in isolated tracts.
-\end{enumerate}
-
-"""
-    body_main = body_main[:sec7_start] + concise_sec7 + body_main[sec8_start:]
-
     # Tighten Section 1 (Introduction) cleanly without losing any citation or contribution
     sec1_start = body_main.index("\\section{Introduction}")
     sec2_start = body_main.index("\\section{Related Literature}")
@@ -235,18 +224,17 @@ Yet existing food-bank optimization models rely on two assumptions that break do
 Differential Privacy (DP) \citep{dwork2014algorithmic,mironov2017renyi} enables multi-party data sharing by perturbing store surplus and neighborhood demand counts with calibrated noise before release. However, passing raw DP signals into mathematical programs exposes the \emph{Naive-DP Value-Destruction Paradox}: because DP variance is calibrated to individual record sensitivity rather than community size \citep{pujol2020fairdecision,fioretto2022fairness}, standard linear or Distributionally Robust Optimization (DRO) models \citep{scarf1958minmax,delage2010moment,esfahani2018wasserstein} suffer (1) \emph{small-area estimation distortion} in rural and marginalized census tracts and (2) \emph{double-buffered perishable spoilage}, as robust optimizers hedge against known exogenous cryptographic noise as if it were physical demand risk. While \citet{selvi2026differential} study optimal privacy-noise design via DRO, the complementary \emph{downstream operational allocation problem} under $(\varepsilon,\delta)$-DP streams remains open.
 
 This paper makes three Operations Research contributions:
-\begin{enumerate}[leftmargin=1.6em,itemsep=1.5pt,topsep=2pt]
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt,topsep=1.5pt]
     \item \textbf{Privacy-Aware Statistical Filtering and Known-Noise Deconvolution:} Grounded in an audit of 84,119 US 2020 Census tracts (2025 USDA \texttt{SRAM}) and 703,441 longitudinal SNAP retailers (2005--2025 \texttt{STARS}), we establish a valid $m$-invariant R\'enyi-DP accounting law with Empirical-Bayes precision-weighted shrinkage, positivity clipping, known-noise variance deconvolution, and one-sided Cantelli hub duality (Propositions~\ref{prop:rdp}--\ref{prop:cantelli}, Lemma~\ref{lem:small_area}).
     \item \textbf{Equity-Aware Deconvolved Conic DRO:} We formulate \texttt{PPERM-DRO} as a compact Lorentz SOCP over deconvolved moment ambiguity sets—quantifying its outer-relaxation relationship to nonnegative demand—coupled with road-impedance weighted $\mathrm{CVaR}_{0.90}$ governance and a perishable nutrition floor (Theorem~\ref{thm:socp}), and derive KKT shadow-price amplification and road-haul subsidy thresholds for hidden food deserts (Proposition~\ref{prop:kkt}, Corollary~\ref{cor:haul}).
     \item \textbf{Scalable Inexact Operator Splitting and Reproducible Computational Study:} We design \texttt{PPERM-ADMM}, a license-free inexact proximal consensus ADMM solver with $O(HN\log N + J_r N)$ per-iteration cost and proven $O(1/K)$ ergodic convergence under summable inner KKT tolerances (Algorithm~\ref{alg:admm}, Theorem~\ref{thm:admm}), validated across four US regional benchmarks (730 tracts; $K = 40$ clusters, 640 ecosystem-weeks) and scalability tests up to $N = 4{,}000$ tracts (108,001 conic variables).
 \end{enumerate}
 
-The remainder of the paper is organized as follows. Section~\ref{sec:lit} reviews related literature, Section~\ref{sec:empirical} presents the nationwide empirical diagnosis, Section~\ref{sec:model} formulates \texttt{PPERM-DRO}, Section~\ref{sec:admm} develops \texttt{PPERM-ADMM}, Section~\ref{sec:experiments} reports all six computational suites, Section~\ref{sec:managerial} outlines operational implications, and Section~\ref{sec:conclusion} concludes. Complete proofs, parameter calibrations, closed-form projections, and extended tables appear in the Online Supplement.
+The remainder of the paper is organized as follows. Section~\ref{sec:lit} reviews related literature, Section~\ref{sec:empirical} presents the nationwide empirical diagnosis, Section~\ref{sec:model} formulates \texttt{PPERM-DRO}, Section~\ref{sec:admm} develops \texttt{PPERM-ADMM}, Section~\ref{sec:experiments} reports all six computational suites, and Section~\ref{sec:conclusion} summarizes managerial implications, limitations, and conclusions. Complete proofs, parameter calibrations, closed-form projections, and extended tables appear in the Online Supplement.
 
 """
     body_main = body_main[:sec1_start] + concise_sec1 + body_main[sec2_start:]
 
-    # Tighten Section 3 (Empirical Diagnosis) prose slightly while preserving Table 1, Figure 1, and all numbers
     sec3_intro_old = (
         "To ground our mathematical formulation in empirical spatial and socioeconomic structure rather than "
         "stylized synthetic topologies, we constructed a nationwide US food-security and retail-access audit "
@@ -278,21 +266,80 @@ The remainder of the paper is organized as follows. Section~\ref{sec:lit} review
     assert sec3_intro_old in body_main, "sec3_intro_old mismatch"
     body_main = body_main.replace(sec3_intro_old, sec3_intro_new)
 
-    # Tighten Section 8 (Conclusion) cleanly
-    sec8_start = body_main.index("\\section{Conclusion, Limitations, and Future Research}")
-    concise_sec8 = r"""\section{Conclusion, Limitations, and Future Research}
+    # Merge Section 7 & Section 8 into a single crisp IJOC concluding section (standard 7-section IJOC structure)
+    sec7_start = body_main.index("\\section{Managerial, Algorithmic, and Policy Implications}")
+    concise_sec78 = r"""\section{Managerial Implications, Limitations, and Conclusion}
 \label{sec:conclusion}
 
-We introduced \texttt{PPERM-DRO} and \texttt{PPERM-ADMM} for multi-echelon perishable food-bank allocation under valid $(\varepsilon,\delta)$-differentially private supply and demand streams. Grounded in an audit of 84,119 US Census tracts and 703,441 longitudinal SNAP retailers, we proved why naive DP causes small-area distortion and double-buffered spoilage, and resolved both pathologies via valid $m$-invariant R\'enyi-DP composition, Empirical-Bayes precision-weighted shrinkage with positivity clipping, known-noise variance deconvolution, one-sided Cantelli hub duality, a compact Lorentz SOCP, road-impedance weighted $\mathrm{CVaR}_{0.90}$ governance, and an inexact proximal consensus ADMM solver with proven $O(1/K)$ ergodic convergence. Across six computational suites ($K = 40$ independent clusters; 640 ecosystem-weeks; up to $N = 4{,}000$ tracts), \texttt{PPERM-DRO} consistently outperformed siloed dispatch, naive DP-LP/DRO, and naively centered \texttt{DP-SAA}/\texttt{DP-WDRO}.
+This paper introduced \texttt{PPERM-DRO} and \texttt{PPERM-ADMM} for multi-echelon perishable food-bank allocation under valid $(\varepsilon,\delta)$-differentially private supply and demand streams. Grounded in an audit of 84,119 US Census tracts and 703,441 longitudinal SNAP retailers, we proved why naive DP triggers small-area distortion and double-buffered spoilage, and resolved both pathologies via valid $m$-invariant R\'enyi-DP composition, Empirical-Bayes precision-weighted shrinkage with positivity clipping, known-noise variance deconvolution, one-sided Cantelli hub duality, a compact Lorentz SOCP, road-impedance weighted $\mathrm{CVaR}_{0.90}$ governance, and an inexact proximal consensus ADMM solver with proven $O(1/K)$ ergodic convergence.
 
-Four limitations motivate future work: (i) replacing tract-level \texttt{DD\_SRAM}/\texttt{SD\_SRAM} road-tortuosity proxies with explicit OSRM/ArcGIS routing matrices and multi-stop vehicle routing (VRP); (ii) extending our outer moment relaxation over $\mathcal{M}_+(\mathbb{R})$ (8.29\% negative lower Scarf atoms) to support-constrained conic DRO or measurement-error-aware Wasserstein DRO with deconvolved centers; (iii) generalizing known-noise deconvolution to multi-period cold-chain inventory carryover; and (iv) modeling commercial grocers' endogenous opt-in incentives under varying $(\varepsilon,\delta)$ guarantees.
+\noindent\textbf{Operational Prescriptions.}
+(1) \emph{Food-Bank Networks:} Off-the-shelf DP without filtering and deconvolution underperforms static non-sharing across $\varepsilon \le 0.85$ (LP) and $\varepsilon \le 1.5$ (DRO); deploying \texttt{PPERM-DRO} cuts social cost by 18.2\%--31.9\% and perishable waste by 56.8\%--67.4\% at $\varepsilon = 0.5$, while $\lambda_{\text{eq}} \in [8{,}000, 18{,}000]$ captures $>90\%$ of Atkinson equity gains for $+0.29\%$ transport cost. Networks with $N \le 2{,}000$ tracts should use open-source \texttt{Clarabel} SOCP (sub-3\,s exact solves), whereas multi-state consortia ($N \ge 4{,}000$) benefit from license-free \texttt{PPERM-ADMM}.
+(2) \emph{Commercial Donors \& Public Agencies:} Calibrating weekly donor clips ($\Delta_{\text{sup}} = 5.5$ cases at $\varepsilon \in [0.5, 1.0]$) protects store-margin privacy while recovering up to 56.4\% of full-visibility rescue value and cutting dockside rationing by 85\%--98\%. Transitioning federal formulas from Euclidean proximity to road-network distances (\texttt{DD\_SRAM}) with 20-year \texttt{STARS} churn weights and a perishable floor ($\underline{\pi}_P = 0.32$) protects 3,945 hidden food deserts (26.35M low-income residents).
+
+\noindent\textbf{Limitations and Future Research.}
+Four extensions merit future study: (i) replacing tract-level \texttt{DD\_SRAM}/\texttt{SD\_SRAM} road-tortuosity proxies with explicit OSRM/ArcGIS routing matrices and multi-stop VRP tours; (ii) extending our outer moment relaxation over $\mathcal{M}_+(\mathbb{R})$ (8.29\% negative lower Scarf atoms) to support-constrained conic DRO or measurement-error-aware Wasserstein DRO; (iii) multi-period cold-chain inventory carryover under known-noise deconvolution; and (iv) game-theoretic modeling of commercial grocers' endogenous opt-in under varying $(\varepsilon,\delta)$ guarantees.
 """
-    body_main = body_main[:sec8_start] + concise_sec8
+    body_main = body_main[:sec7_start] + concise_sec78
 
-    # Normalize ALL figure widths cleanly via regex to 0.74\textwidth so figures pack crisply within 25p
+    # Shorten theorem/proposition/lemma/remark optional bracket titles so informs4.cls never overflows
+    for old_t, new_t in [
+        ("[Valid R\\'enyi-DP Accounting and Conditional Linear-MMSE Shrinkage]", "[R\\'enyi-DP Accounting and EB Shrinkage]"),
+        ("[Scale-Asymmetric Noise Amplification and Uniform Small-Area MSE Contraction]", "[Small-Area Noise and MSE Contraction]"),
+        ("[Double-Buffering Over-Allocation Distortion, Spoilage Bound, and Consistency]", "[Double-Buffering Distortion and Consistency]"),
+        ("[One-Sided Cantelli Hub-Supply Duality]", "[Cantelli Hub-Supply Duality]"),
+        ("[Lorentz Second-Order Cone Reformulation of Deconvolved Moment-DRO]", "[Lorentz SOCP Reformulation]"),
+        ("[Nonnegative Demand Support Relaxation and Dimensional Compactness]", "[Support Relaxation and Compactness]"),
+        ("[KKT Shadow-Price Amplification in Hidden Road-Network Food Deserts]", "[KKT Shadow-Price Amplification]"),
+        ("[Road-Haul Subsidy Threshold for Hidden Food Deserts]", "[Road-Haul Subsidy Threshold]"),
+        ("[Per-Iteration Complexity and Global $O(1/K)$ Ergodic Convergence of Inexact \\texttt{PPERM-ADMM}]", "[Complexity and $O(1/K)$ Convergence]"),
+    ]:
+        body_main = body_main.replace(old_t, new_t)
+
+    # Wrap long KKT equation cleanly in align so it never overflows informs4 12pt margins
+    kkt_old = (
+        "\\begin{equation}\n"
+        "    c_{\\text{tr},k} d_{hi} + \\nu_h^k = \\underbrace{\\left( \\frac{p_k - h_k}{2} + \\frac{p_k + h_k}{2} \\frac{\\hat{\\mu}_{i,k,t}^{\\text{EB}} - q_{i,k}^*}{u_{i,k}^*} \\right)}_{\\text{Marginal Deconvolved Shortage Savings}} + \\underbrace{\\frac{\\psi_i w_i \\theta_k}{2\\hat{\\mu}_{i,k,t}^{\\text{EB}}} \\left( 1 + \\frac{\\hat{\\mu}_{i,k,t}^{\\text{EB}} - q_{i,k}^*}{u_{i,k}^*} \\right)}_{\\text{Impedance-Weighted Tail-Equity Boost}} + s_k \\gamma_i^{\\text{nutr}},\n"
+        "    \\label{eq:kkt_shadow}\n"
+        "\\end{equation}"
+    )
+    kkt_new = (
+        "\\begin{align}\n"
+        "    c_{\\text{tr},k} d_{hi} + \\nu_h^k &= \\underbrace{\\left( \\frac{p_k - h_k}{2} + \\frac{p_k + h_k}{2} \\frac{\\hat{\\mu}_{i,k,t}^{\\text{EB}} - q_{i,k}^*}{u_{i,k}^*} \\right)}_{\\text{Marginal Deconvolved Shortage Savings}}\n"
+        "    + \\underbrace{\\frac{\\psi_i w_i \\theta_k}{2\\hat{\\mu}_{i,k,t}^{\\text{EB}}} \\left( 1 + \\frac{\\hat{\\mu}_{i,k,t}^{\\text{EB}} - q_{i,k}^*}{u_{i,k}^*} \\right)}_{\\text{Impedance-Weighted Tail-Equity Boost}} + s_k \\gamma_i^{\\text{nutr}},\n"
+        "    \\label{eq:kkt_shadow}\n"
+        "\\end{align}"
+    )
+    body_main = body_main.replace(kkt_old, kkt_new)
+
+    # Tighten verbose paragraphs in Section 3 (3 bullets) to save ~0.6 page cleanly while keeping all numbers
+    sec3_bullets_start = body_main.index("Table~\\ref{tab:national_audit} and Figure~\\ref{fig:national_audit} document three structural")
+    sec4_start = body_main.index("\\section{Mathematical Formulation")
+    concise_sec3_bullets = r"""Table~\ref{tab:national_audit} and Figure~\ref{fig:national_audit} reveal three structural regularities:
+(1) \textbf{Hidden Road-Network Food Deserts ($+167.44\%$):} Evaluating \texttt{LILA 1\&10} via road driving distance (\texttt{DD\_SRAM}) expands food deserts from 2,356 Euclidean tracts (23.32M low-income residents) to 6,301 tracts (49.67M residents), uncovering 3,945 hidden road-network food deserts ($\texttt{DD\_SRAM}=1, \texttt{SD\_SRAM}=0$).
+(2) \textbf{Retail Churn (64.59\%) and Fresh Deficit:} Of 703,441 SNAP retailers tracked over 2005--2025, 454,378 exited; among 249,063 active stores, only 17.7\% (44,143) are full-line fresh grocers versus 73.7\% (183,580) limited-assortment stores, motivating robust hub-supply protection and a perishable nutrition floor.
+(3) \textbf{Scale-Asymmetric DP Distortion (Figure~\ref{fig:national_audit}b):} At $\varepsilon = 0.5$, 90th-percentile DP noise CV spikes to 187.5\%--300.0\% in smallest-quartile (Q1) tracts versus 85.7\%--103.4\% in Q4 tracts, destabilizing isolated food deserts unless countered by shrinkage and variance deconvolution.
+
+"""
+    body_main = body_main[:sec3_bullets_start] + concise_sec3_bullets + body_main[sec4_start:]
+
+    # Also tighten Section 6.1 benchmark prose slightly (details are in Table EC.4 & Table EC.1)
+    sec61_start = body_main.index("\\subsection{Complete-Territory US Regional Benchmarks")
+    sec62_start = body_main.index("\\subsection{Multi-Region Comparative Performance")
+    concise_sec61 = r"""\subsection{Complete-Territory US Regional Benchmarks and Experimental Design}
+\label{sec:exp_design}
+
+We evaluate \texttt{PPERM-DRO} and \texttt{PPERM-ADMM} across four complete-territory US regional ecosystems built directly from 2025 USDA \texttt{SRAM}, 2005--2025 \texttt{STARS}, and 2020 Census centroids (Table~EC.4 of the Online Supplement): \textbf{Baltimore City, MD} (199 tracts, 57 active supermarkets, 3 hubs), \textbf{Appalachian Kentucky} (98 rural tracts, 55 supermarkets, 2 hubs), \textbf{Mississippi Delta} (70 tracts, 41 supermarkets, 2 hubs), and \textbf{Phoenix--Maricopa East, AZ} (363 tracts, 252 supermarkets, 4 hubs), totaling 730 populated tracts and 405 commercial donors.
+
+All computational suites are data-grounded semi-synthetic benchmarks driven by real tract populations, \texttt{DD\_SRAM}/\texttt{SD\_SRAM} road-tortuosity proxies, and \texttt{STARS} store churn, paired with spatially correlated lognormal--gamma demand surges and Student-$t$ donor-supply shocks ($\nu = 5$). Each weekly trajectory runs $M = 16$ initialization weeks followed by 16 out-of-sample evaluation weeks. To eliminate temporal pseudoreplication, Experiment~1 runs 10 independent Monte Carlo seeds per region ($K = 40$ independent region-seed clusters; 640 ecosystem-weeks) with cluster-level paired inference (2,000-draw cluster-bootstrap 95\% CIs, Cohen's $d$, and Holm--Bonferroni Wilcoxon tests). Under strict privacy ($\varepsilon = 0.5, \delta = 10^{-5}$), all five privacy-preserving models observe the \emph{exact same} valid $(\varepsilon,\delta)$-DP Gaussian release. Operational parameters appear in Table~EC.1 of the Online Supplement. Experiments~2--3 use an independently generated common-random-number (CRN) benchmark suite distinct from the 40-cluster Experiment~1 suite; hence absolute cost levels are directly comparable within each suite rather than across suites. All SOCP models solve via open-source \texttt{Clarabel} in \texttt{CVXPY} alongside pure-NumPy \texttt{PPERM-ADMM}.
+
+"""
+    body_main = body_main[:sec61_start] + concise_sec61 + body_main[sec62_start:]
+
+    # Normalize ALL figure widths cleanly via regex to 0.64\textwidth so figures pack crisply within 25p in informs4.cls
     body_main = re.sub(
         r"\\includegraphics\[width=[0-9.]+\\textwidth\]",
-        r"\\includegraphics[width=0.74\\textwidth]",
+        r"\\includegraphics[width=0.64\\textwidth]",
         body_main,
     )
 
@@ -301,91 +348,84 @@ Four limitations motivate future work: (i) replacing tract-level \texttt{DD\_SRA
     assert abs_words <= 300, f"IJOC abstract exceeds 300 words ({abs_words})"
     print(f"[IJOC Check] Abstract word count: {abs_words}/300 words (formula-free)")
 
-    main_tex = rf"""\documentclass[12pt,letterpaper]{{article}}
-
-\usepackage[T1]{{fontenc}}
-\usepackage[utf8]{{inputenc}}
+    main_tex = rf"""\documentclass[ijoc,sglanonrev]{{informs4}}
+\usepackage{{eqndefns-left}}
+\RequirePackage{{tgtermes}}
 \usepackage{{mathptmx}}
-\usepackage[margin=1in]{{geometry}}
-\usepackage[compact]{{titlesec}}
-\usepackage{{amsmath,amssymb,amsthm,mathtools,bm}}
-\usepackage{{graphicx}}
+\RequirePackage{{bm}}
+
+\OneAndAHalfSpacedXII
+
+\usepackage{{mathtools}}
 \usepackage{{booktabs,tabularx,array,multirow}}
 \usepackage{{algorithm}}
 \usepackage{{algpseudocode}}
 \usepackage{{enumitem}}
-\usepackage{{setspace}}
-\usepackage{{fancyhdr}}
-\usepackage[authoryear,round]{{natbib}}
 \usepackage{{xcolor}}
+
+\usepackage{{natbib}}
+ \bibpunct[, ]{{(}}{{)}}{{'}}{{a}}{{}}{{,}}%
+ \def\bibfont{{\footnotesize}}%
+ \def\bibsep{{0pt}}%
+ \def\bibhang{{24pt}}%
+ \def\newblock{{\ }}%
+ \def\BIBand{{and}}%
+
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{{hyperref}}
 
-\onehalfspacing
+\EquationsNumberedThrough
+\TheoremsNumberedThrough
+\ECRepeatTheorems
+
+\MANUSCRIPTNO{{}}
+
 \emergencystretch=2.5em
 \allowdisplaybreaks
-\setlist{{itemsep=1pt,topsep=2pt,parsep=0pt}}
-\setlength{{\bibsep}}{{0pt}}
-\setlength{{\textfloatsep}}{{5pt plus 2pt minus 2pt}}
-\setlength{{\intextsep}}{{5pt plus 2pt minus 2pt}}
-\setlength{{\abovecaptionskip}}{{2.5pt}}
-\setlength{{\belowcaptionskip}}{{1.5pt}}
-\AtBeginDocument{{\setlength{{\abovedisplayskip}}{{4.5pt}}\setlength{{\belowdisplayskip}}{{4.5pt}}\setlength{{\abovedisplayshortskip}}{{2.5pt}}\setlength{{\belowdisplayshortskip}}{{2.5pt}}}}
-
-\pagestyle{{fancy}}
-\fancyhf{{}}
-\fancyhead[L]{{\small\textit{{Dang: Deconvolved DRO for Equitable Food-Bank Allocation under Differential Privacy}}}}
-\fancyhead[R]{{\small\thepage}}
-\renewcommand{{\headrulewidth}}{{0.4pt}}
-\setlength{{\headheight}}{{15pt}}
-
-\newtheorem{{lemma}}{{Lemma}}
-\newtheorem{{proposition}}{{Proposition}}
-\newtheorem{{theorem}}{{Theorem}}
-\newtheorem{{corollary}}{{Corollary}}
-\newtheorem{{remark}}{{Remark}}
+\setlist{{itemsep=0.5pt,topsep=1.5pt,parsep=0pt}}
+\setlength{{\textfloatsep}}{{4pt plus 1.5pt minus 1.5pt}}
+\setlength{{\intextsep}}{{4pt plus 1.5pt minus 1.5pt}}
+\setlength{{\abovecaptionskip}}{{2pt}}
+\setlength{{\belowcaptionskip}}{{1pt}}
+\AtBeginDocument{{\setlength{{\abovedisplayskip}}{{3.5pt}}\setlength{{\belowdisplayskip}}{{3.5pt}}\setlength{{\abovedisplayshortskip}}{{2pt}}\setlength{{\belowdisplayshortskip}}{{2pt}}}}
 
 \begin{{document}}
 
-\thispagestyle{{plain}}
-\begin{{center}}
-    {{\Large\bfseries Deconvolved Distributionally Robust Optimization for Equitable Food-Bank Allocation under Differential Privacy\par}}
-    \vspace{{0.35em}}
-    {{\large Quang-Vinh Dang\par}}
-    \vspace{{0.12em}}
-    {{\small Independent Researcher / Supply Chain Optimization Group, Viet Nam $\cdot$ \texttt{{dqvinh87@gmail.com}}\par}}
-\end{{center}}
+\RUNAUTHOR{{Dang}}
+\RUNTITLE{{Deconvolved DRO for Food-Bank Allocation under DP}}
+\TITLE{{Deconvolved Distributionally Robust Optimization for Equitable Food-Bank Allocation under Differential Privacy}}
 
-\vspace{{0.15em}}
-\noindent\textbf{{Keywords:}} Distributionally robust optimization; differential privacy; second-order cone programming; alternating direction method of multipliers; humanitarian food-bank logistics.
+\ARTICLEAUTHORS{{%
+\AUTHOR{{Quang-Vinh Dang}}
+\AFF{{British University Vietnam, Hung Yen, Vietnam, \EMAIL{{vinh.dq4@buv.edu.vn}}, ORCID: 0000-0002-3877-8024}}
+}}
 
-\vspace{{0.15em}}
-\noindent\textbf{{Abstract.}} {IJOC_ABSTRACT}
+\ABSTRACT{{%
+{IJOC_ABSTRACT}
+}}
 
-\vspace{{0.15em}}
-\hrule
-\vspace{{0.3em}}
+\FUNDING{{This research received no external funding. The author declares no competing financial or personal interests. All data pipelines, solvers, and replication scripts are openly archived at \url{{https://github.com/vinhqdang/food_security_distribution}}.}}
+
+\KEYWORDS{{Distributionally robust optimization; differential privacy; second-order cone programming; alternating direction method of multipliers; humanitarian food-bank logistics}}
+
+\maketitle
 
 {body_main}
 
-\section*{{Funding, Disclosures, and Reproducibility}}
-\noindent\textbf{{Funding and Competing Interests:}} This research received no external funding. The author declares no competing financial or personal interests.
-\textbf{{Software and Data Availability:}} All data-processing scripts (2025 USDA ERS \texttt{{SRAM}}, 2005--2025 USDA FNA \texttt{{STARS}}, 2020 US Census Tract Gazetteer), \texttt{{PPERM-DRO}} and \texttt{{PPERM-ADMM}} solvers, experimental benchmarks, and figure generators are openly archived with replication instructions at \url{{https://github.com/vinhqdang/food_security_distribution}}.
-\textbf{{Generative AI Disclosure:}} AI-assisted coding and language-editing tools were used to streamline software engineering and readability; the author reviewed, mathematically verified, and edited all derivations, code, results, and text, and assumes full responsibility for the manuscript.
+\ACKNOWLEDGMENT{{AI-assisted coding and language-editing tools were used during manuscript preparation to streamline software engineering and readability; the author reviewed, mathematically verified, and edited all derivations, code, results, and text, and assumes full responsibility for the manuscript.}}
 
-{{\footnotesize\sloppy
-\bibliographystyle{{apalike}}
+\bibliographystyle{{informs2014}}
 \bibliography{{references_ijoc}}
-}}
 
 \end{{document}}
 """
+    main_tex = main_tex.replace(r"\bibpunct[, ]{(}{)}{'}{a}{}{,}%", r"\bibpunct[, ]{(}{)}{,}{a}{}{,}%")
     MAIN_TEX.write_text(main_tex, encoding="utf-8")
 
-    # Build Online Supplement (Electronic Companion)
+    # Build Online Supplement (Electronic Companion) using official informs4.cls
     proof_sections = []
     for (title, _ref), pbody in zip(PROOF_TITLES, proofs_raw):
         proof_sections.append(
-            f"\\subsection*{{{title}}}\n\\begin{{proof}}\n{pbody.strip()}\n\\end{{proof}}\n"
+            f"\\begin{{proof}}{{{title}.}}\n{pbody.strip()}\\Halmos\n\\end{{proof}}\n"
         )
     all_proofs_tex = "\n".join(proof_sections)
 
@@ -396,59 +436,55 @@ Four limitations motivate future work: (i) replacing tract-level \texttt{DD\_SRA
 \section{{Supplementary Literature, Notation, and Regional Benchmark Tables}}
 \label{{ec:tables}}
 
-This section provides the literature positioning matrix (Table~\ref{{tab:lit_position}}), complete mathematical notation summary (Table~\ref{{tab:notation}}), disaggregated regional performance across all four US territories (Table~\ref{{tab:exp1_regional}}), and compound shock and fairness Pareto sweep tables (Table~\ref{{tab:exp3}}).
+This section provides the literature positioning matrix (Table~\ref{{tab:lit_position}}), complete mathematical notation summary (Table~\ref{{tab:notation}}), regional benchmark summary (Table~\ref{{tab:regions}}), disaggregated regional performance across all four US territories (Table~\ref{{tab:exp1_regional}}), privacy--utility--equity frontier (Table~\ref{{tab:exp2}}), compound shock and fairness Pareto sweeps (Table~\ref{{tab:exp3}}), and naively centered \texttt{{DP-SAA}}/\texttt{{DP-WDRO}} and prior-misspecification tables (Table~\ref{{tab:exp5_6}}).
 
 {ec3_blocks}
 """
 
-    supp_tex = rf"""\documentclass[12pt,letterpaper]{{article}}
-
-\usepackage[T1]{{fontenc}}
-\usepackage[utf8]{{inputenc}}
+    supp_tex = rf"""\documentclass[ijoc,sglanonrev]{{informs4}}
+\usepackage{{eqndefns-left}}
+\RequirePackage{{tgtermes}}
 \usepackage{{mathptmx}}
-\usepackage[margin=1in]{{geometry}}
-\usepackage[compact]{{titlesec}}
-\usepackage{{amsmath,amssymb,amsthm,mathtools,bm}}
+\RequirePackage{{bm}}
+
+\OneAndAHalfSpacedXII
+
+\usepackage{{mathtools}}
 \usepackage{{booktabs,tabularx,array,multirow}}
 \usepackage{{enumitem}}
-\usepackage{{setspace}}
-\usepackage{{fancyhdr}}
-\usepackage[authoryear,round]{{natbib}}
-\usepackage{{xr-hyper}}
 \usepackage{{xcolor}}
-\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{{hyperref}}
+\usepackage{{xr}}
 \externaldocument{{IJOC_Manuscript}}
 
-\onehalfspacing
+\usepackage{{natbib}}
+ \bibpunct[, ]{{(}}{{)}}{{'}}{{a}}{{}}{{,}}%
+ \def\bibfont{{\footnotesize}}%
+ \def\bibsep{{0pt}}%
+ \def\bibhang{{24pt}}%
+ \def\newblock{{\ }}%
+ \def\BIBand{{and}}%
+
+\EquationsNumberedThrough
+\TheoremsNumberedThrough
+\MANUSCRIPTNO{{}}
+
 \emergencystretch=2.5em
 \allowdisplaybreaks
-\setlength{{\textfloatsep}}{{8pt plus 2pt minus 2pt}}
-\setlength{{\intextsep}}{{8pt plus 2pt minus 2pt}}
-
-\renewcommand{{\thesection}}{{EC.\arabic{{section}}}}
-\renewcommand{{\thetable}}{{EC.\arabic{{table}}}}
-\renewcommand{{\theequation}}{{EC.\arabic{{equation}}}}
-
-\pagestyle{{fancy}}
-\fancyhf{{}}
-\fancyhead[L]{{\small\textit{{Online Supplement --- Dang: Deconvolved DRO for Equitable Food-Bank Allocation}}}}
-\fancyhead[R]{{\small\thepage}}
-\renewcommand{{\headrulewidth}}{{0.4pt}}
-\setlength{{\headheight}}{{15pt}}
+\setlength{{\textfloatsep}}{{4pt plus 1.5pt minus 1.5pt}}
+\setlength{{\intextsep}}{{4pt plus 1.5pt minus 1.5pt}}
 
 \begin{{document}}
 
-\thispagestyle{{plain}}
+\RUNAUTHOR{{Dang}}
+\RUNTITLE{{Online Supplement --- Deconvolved DRO for Food-Bank Allocation}}
+
+\ECSwitch
+\ECHead{{Online Supplement: Deconvolved Distributionally Robust Optimization for Equitable Food-Bank Allocation under Differential Privacy}}
+
 \begin{{center}}
-    {{\Large\bfseries Online Supplement (Electronic Companion)\par}}
-    \vspace{{0.4em}}
-    {{\large Deconvolved Distributionally Robust Optimization for Equitable Food-Bank Allocation under Differential Privacy\par}}
-    \vspace{{0.3em}}
-    {{\normalsize Quang-Vinh Dang $\cdot$ \texttt{{dqvinh87@gmail.com}}\par}}
+    {{\normalsize Quang-Vinh Dang $\cdot$ British University Vietnam, Hung Yen, Vietnam $\cdot$ \texttt{{vinh.dq4@buv.edu.vn}} $\cdot$ ORCID: 0000-0002-3877-8024\par}}
 \end{{center}}
-\vspace{{0.4em}}
-\hrule
-\vspace{{0.6em}}
+\vspace{{0.3em}}
 
 \section{{Complete Mathematical Proofs}}
 \label{{ec:proofs}}
@@ -464,10 +500,14 @@ All equation, proposition, lemma, theorem, corollary, and algorithm cross-refere
 
 {extra_tables_tex}
 
+\bibliographystyle{{informs2014}}
+\bibliography{{references_ijoc}}
+
 \end{{document}}
 """
+    supp_tex = supp_tex.replace(r"\bibpunct[, ]{(}{)}{'}{a}{}{,}%", r"\bibpunct[, ]{(}{)}{,}{a}{}{,}%")
     SUPP_TEX.write_text(supp_tex, encoding="utf-8")
-    print(f"[OK] Wrote {MAIN_TEX.name} and {SUPP_TEX.name}")
+    print(f"[OK] Wrote official informs4.cls {MAIN_TEX.name} and {SUPP_TEX.name}")
 
 
 def build_cover_letter() -> None:
@@ -548,7 +588,11 @@ def build_cover_letter() -> None:
             False,
         ),
         ("Thank you very much for your time and consideration.", False),
-        ("Sincerely,\n\nQuang-Vinh Dang\nCorresponding Author\nEmail: dqvinh87@gmail.com", False),
+        (
+            "Sincerely,\n\nQuang-Vinh Dang\nBritish University Vietnam, Hung Yen, Vietnam\n"
+            "Email: vinh.dq4@buv.edu.vn\nORCID: https://orcid.org/0000-0002-3877-8024",
+            False,
+        ),
     ]
     for idx, (txt, bold) in enumerate(paras):
         p = doc.add_paragraph()
@@ -642,6 +686,10 @@ def build_zip_bundle() -> None:
         zf.writestr("04_LaTeX_Source_Archive/IJOC_Manuscript.tex", flat_main)
         zf.write(SUPP_TEX, "04_LaTeX_Source_Archive/IJOC_Online_Supplement.tex")
         zf.write(IJOC_BIB, "04_LaTeX_Source_Archive/references_ijoc.bib")
+        for cls_file in ["informs4.cls", "informs2014.bst", "eqndefns-left.sty", "informs_Logo.pdf"]:
+            p = IJOC_DIR / cls_file
+            if p.exists():
+                zf.write(p, f"04_LaTeX_Source_Archive/{cls_file}")
         for fig in sorted(FIG_DIR.glob("*.png")):
             zf.write(fig, f"04_LaTeX_Source_Archive/{fig.name}")
     print(f"[OK] Wrote IJOC ScholarOne Submission ZIP: {ZIP_FILE} ({ZIP_FILE.stat().st_size / 1e6:.2f} MB)")

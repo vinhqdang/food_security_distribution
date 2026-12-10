@@ -1,0 +1,47 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,urlcolor=blue!60!black]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7.5pt}
+\setstretch{1.15}
+
+\begin{document}
+
+\begin{flushright}
+December 9, 2026
+\end{flushright}
+
+\textbf{Area Editor, Computational Modeling \& Applications}\\
+\textbf{Professor Andrea Lodi, Editor-in-Chief}\\
+\textit{INFORMS Journal on Computing}
+
+\vspace{4pt}
+\textbf{Subject: New Submission --- ``Deconvolved Distributionally Robust Optimization for Equitable Food-Bank Allocation under Differential Privacy''}
+
+Dear Area Editor and Professor Lodi,
+
+I am pleased to submit our original research manuscript entitled ``Deconvolved Distributionally Robust Optimization for Equitable Food-Bank Allocation under Differential Privacy'' (together with its 9-page Online Supplement and open-source GitHub reproducibility repository) for consideration for publication in the \textit{INFORMS Journal on Computing} (IJOC).
+
+\textbf{1. Appropriateness for \textit{INFORMS Journal on Computing}:} IJOC is the premier venue for research at the intersection of mathematical optimization, scalable algorithm design, and reproducible computational operations research. Our manuscript sits directly alongside recent IJOC contributions on distributionally robust optimization in humanitarian and operational settings (e.g., Noyan, Rudolf, and Lejeune, IJOC 2022, 34(2):729--751), open-source DRO software and modeling environments (e.g., Chen and Xiong, RSOME in Python, IJOC 2023, 35(4)), and scalable first-order and ADMM-based conic optimization algorithms (e.g., stochastic first-order algorithms for constrained DRO, IJOC 2025, 37(2); low-rank ADMM splitting for conic programming, IJOC 2026, 38(5)). Extending this literature, we investigate a novel computational OR challenge: solving multi-echelon perishable food-bank allocation under differentially private supply and demand streams without incurring small-area noise blow-up or double-buffered perishable spoilage.
+
+\textbf{2. Justification of Editorial Area (Computational Modeling \& Applications):} We submit this manuscript to the \textit{Computational Modeling \& Applications} area because it combines an emerging public-sector humanitarian logistics application grounded in large-scale federal spatial data (84,119 US Census tracts from the 2025 USDA SRAM and 703,441 longitudinal SNAP retailers) with a substantial computational and algorithmic contribution: (i) a compact Lorentz Second-Order Cone Program (\texttt{PPERM-DRO}) unifying valid R\'enyi-DP composition, Empirical-Bayes precision-weighted shrinkage, known-noise variance deconvolution, one-sided Cantelli hub duality, and road-impedance weighted $\mathrm{CVaR}_{0.90}$ governance; (ii) \texttt{PPERM-ADMM}, a license-free inexact proximal consensus operator-splitting solver with $O(HN \log N + J_r N)$ per-iteration complexity and provable $O(1/K)$ ergodic convergence under summable inner KKT residuals; and (iii) an open-source, fully reproducible computational benchmark suite (40 independent region-seed clusters, 640 ecosystem-weeks, and scalability tests up to $N = 4{,}000$ tracts with 108,001 conic variables) demonstrating 18.2\%--31.9\% social cost savings and 56.8\%--67.4\% perishable waste reductions over naive DP baselines.
+
+\textbf{3. Compliance with IJOC Format, Length, Software, and Ethics Policies:} The main manuscript strictly complies with IJOC's May 2025 formatting and length policy (25/25 pages including all references, tables, and figures; official \texttt{informs4.cls} single-column, 12pt, 1.5-spaced, 1-inch margins, no footnotes), accompanied by a separate 9-page Online Supplement containing full proofs, parameter calibrations, and extended tables. In accordance with the IJOC Software and Data Policies, all source code, solvers, data pipelines, and replication instructions (with \texttt{README.md}, \texttt{LICENSE}, \texttt{AUTHORS}, and \texttt{requirements.txt}) are openly hosted at \url{https://github.com/vinhqdang/food_security_distribution} and ready for \texttt{INFORMSJoC} repository archiving upon acceptance. This manuscript is original, has not been published previously, is not under consideration elsewhere, and the author declares no competing interests.
+
+Thank you very much for your time and consideration.
+
+Sincerely,
+
+\vspace{4pt}
+\textbf{Quang-Vinh Dang}\\
+British University Vietnam, Hung Yen, Vietnam\\
+Email: \texttt{vinh.dq4@buv.edu.vn}\\
+ORCID: \url{https://orcid.org/0000-0002-3877-8024}
+
+\end{document}

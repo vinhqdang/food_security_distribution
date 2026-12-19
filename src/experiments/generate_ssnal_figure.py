@@ -62,10 +62,10 @@ def build_fig7() -> None:
 
     r8 = df_v2.iloc[-1]
     ax.annotate(
-        f"N=8,000:\nSSNAL-W: {r8['speedup_vs_cl1e7_warm']:.1f}x vs Clarabel\n({r8['ssnal_warm_gap_pct']:+.3f}% gap, KKT {r8['ssnal_warm_orig_kkt']:.1e})",
+        f"N=8,000:\nSSNAL-W: {r8['speedup_vs_cl1e7_warm']:.1f}x vs Clarabel, {r8['speedup_vs_scs_warm']:.1f}x vs SCS\n({r8['ssnal_warm_gap_pct']:+.3f}% gap, full KKT {r8['ssnal_warm_full_kkt']:.1e})",
         xy=(8000, r8["ssnal_warm_sec"]),
-        xytext=(2400, 0.35),
-        fontsize=7.3,
+        xytext=(2100, 0.30),
+        fontsize=7.1,
         bbox=dict(boxstyle="round,pad=0.3", fc="#f0fdfa", ec="#0f766e", lw=0.9),
         arrowprops=dict(arrowstyle="->", color="#0f766e", lw=1.0),
     )

@@ -1,5 +1,5 @@
 Lifted nonnegative-support (D>=0) deconvolved DRO SOCP for private hub allocation.
 Constrained PPERM-SSNAL preserves HxH dual-hub and O(N) arrowhead Newton structure.
-PPERM-SSNAL hits 0.001% gap (KKT ~1e-6) 9.2x faster than Clarabel & 3.6x vs SCS.
+PPERM-SSNAL hits 0.001% gap (full KKT 1.3e-3) 10.0x vs Clarabel & 3.3x vs SCS.
 Fair 4-way ablation isolates hub-SSN (4-11x speed) & arrowhead-SSN (6-71x gap).
 Finite-sample M=16 checks & 40-cluster US benchmarks validate DP deconvolution.

@@ -147,97 +147,102 @@ def compute_kkt_diagnostics(
 
 def evaluate_unified_original_kkt(
     X: np.ndarray,
-    nu: np.ndarray | None,
+    nu: np.ndarray,
+    gamma_nutr: np.ndarray,
+    psi: np.ndarray,
+    zeta: float,
     dist_hi: np.ndarray,
     vuln_w: np.ndarray,
     mu_hat: np.ndarray,
     sig_sq: np.ndarray,
     hub_supply_cap: np.ndarray,
     params: CostGovernanceParams,
-    gamma_nutr: np.ndarray | None = None,
 ) -> dict[str, float]:
     """
-    Unified, solver-agnostic KKT diagnostic evaluated identically on the ORIGINAL
-    nonsmoothed nonnegative-support SOCP (Eq. 16) for Clarabel, SCS, ADMM, and SSNAL.
+    Full certified KKT residual evaluated identically on the ORIGINAL nonsmoothed
+    nonnegative-support SOCP (Eq. 16) via Proposition 5 for Clarabel, SCS, and PPERM-SSNAL:
+      1. eta_P    : normalized primal feasibility (hub cap, nonnegativity, perishable floor)
+      2. eta_S    : normalized Proposition 5 stationarity & nonnegativity complementarity ||min(X, r)|| / scale
+      3. eta_C    : normalized hub-capacity & nutrition-floor complementarity
+      4. eta_CVaR : normalized CVaR dual feasibility, sum(psi)=lambda_eq, and epigraph complementarity
+      5. full_kkt : max(eta_P, eta_S, eta_C, eta_CVaR)
+    Note: For (X=0, nu=0, gamma_nutr=0), eta_S >> 0 so trivial infeasible/suboptimal points never pass.
     """
     H, N = dist_hi.shape
     mu_safe = np.maximum(mu_hat, 1.0)
     var_amb = np.maximum(sig_sq, 1e-4)
     q = X.sum(axis=0)
+    row_sums = X.sum(axis=1)
     q_scale = max(float(np.linalg.norm(q)), 1.0)
     x_scale = max(float(np.linalg.norm(X)), 1.0)
     cap_scale = max(float(np.linalg.norm(hub_supply_cap)), 1.0)
 
-    # 1. Original primal feasibility: hub capacity, nonnegativity, perishable cone
-    row_sums = X.sum(axis=1)
-    cap_viol = float(np.linalg.norm(np.maximum(row_sums - hub_supply_cap, 0.0))) / cap_scale
-    neg_viol = float(np.linalg.norm(np.maximum(-X, 0.0))) / x_scale
     avail_fresh_ratio = float(hub_supply_cap[:, 0].sum() / max(hub_supply_cap.sum(), 1.0))
     eff_floor = min(params.min_perishable_share, 0.82 * avail_fresh_ratio)
+
+    # 1. Primal feasibility (eta_P)
+    cap_viol = float(np.linalg.norm(np.maximum(row_sums - hub_supply_cap, 0.0))) / cap_scale
+    neg_viol = float(np.linalg.norm(np.maximum(-X, 0.0))) / x_scale
     cone_viol = float(
         np.linalg.norm(np.maximum(eff_floor * (q[:, 0] + q[:, 1]) - q[:, 0], 0.0))
     ) / q_scale
-    prim_res = max(cap_viol, neg_viol, cone_viol)
+    eta_P = max(cap_viol, neg_viol, cone_viol)
 
-    # 2. Original hub complementarity (when hub duals nu are available)
-    if nu is not None:
-        nu_pos = np.maximum(nu, 0.0)
-        slack_h = np.maximum(hub_supply_cap - row_sums, 0.0)
-        comp_res = float(np.linalg.norm(np.minimum(nu_pos, slack_h))) / cap_scale
-    else:
-        nu_pos = np.zeros((H, 2), dtype=np.float64)
-        comp_res = float("nan")
-
-    # 3. Original nonsmoothed dual stationarity on X (exact subgradient of S^+ and CVaR)
+    # 2. Dual feasibility & Proposition 5 stationarity + nonnegativity complementarity (eta_S)
     S, dS, _ = nonneg_shortfall_and_derivs(q, mu_safe, var_amb)
     dep = vuln_w * (
         params.theta_perishable * S[:, 0] / mu_safe[:, 0]
         + params.theta_staple * S[:, 1] / mu_safe[:, 1]
     )
-    tail_m = max(int(np.ceil((1.0 - params.cvar_beta) * N)), 1)
-    zeta_orig = float(np.partition(dep, N - tail_m)[N - tail_m])
-    psi = np.zeros(N, dtype=np.float64)
-    strict_tail = dep > zeta_orig + 1e-9
-    tie_tail = np.abs(dep - zeta_orig) <= 1e-9
-    denom = (1.0 - params.cvar_beta) * N
-    psi[strict_tail] = params.lambda_equity / denom
-    rem_mass = max(1.0 - float(np.sum(strict_tail)) / denom, 0.0)
-    if np.any(tie_tail) and rem_mass > 0.0:
-        psi[tie_tail] = params.lambda_equity * (rem_mass / float(np.sum(tie_tail)))
+    psi_ub = params.lambda_equity / ((1.0 - params.cvar_beta) * N)
+    df_nu = float(np.linalg.norm(np.maximum(-nu, 0.0))) / max(float(np.linalg.norm(nu)), 1.0)
+    df_gn = float(np.linalg.norm(np.maximum(-gamma_nutr, 0.0))) / max(float(np.linalg.norm(gamma_nutr)), 1.0)
+    df_psi = (
+        float(np.linalg.norm(np.maximum(-psi, 0.0)))
+        + float(np.linalg.norm(np.maximum(psi - psi_ub, 0.0)))
+    ) / max(float(np.linalg.norm(psi)), 1.0)
+
+    nu_pos = np.maximum(nu, 0.0)
+    gn_pos = np.maximum(gamma_nutr, 0.0)
+    psi_pos = np.clip(psi, 0.0, psi_ub)
 
     g_q = np.empty((N, 2), dtype=np.float64)
-    g_q[:, 0] = params.h_spoilage_perishable + (
-        params.p_shortage_perishable + params.h_spoilage_perishable
-        + psi * vuln_w * params.theta_perishable / mu_safe[:, 0]
-    ) * dS[:, 0]
-    g_q[:, 1] = params.h_holding_staple + (
-        params.p_shortage_staple + params.h_holding_staple
-        + psi * vuln_w * params.theta_staple / mu_safe[:, 1]
-    ) * dS[:, 1]
-
-    if gamma_nutr is not None:
-        gn = np.maximum(gamma_nutr, 0.0)
-        g_q[:, 0] -= (1.0 - eff_floor) * gn
-        g_q[:, 1] += eff_floor * gn
-
+    g_q[:, 0] = (
+        params.h_spoilage_perishable
+        + (params.p_shortage_perishable + params.h_spoilage_perishable + psi_pos * vuln_w * params.theta_perishable / mu_safe[:, 0]) * dS[:, 0]
+        - (1.0 - eff_floor) * gn_pos
+    )
+    g_q[:, 1] = (
+        params.h_holding_staple
+        + (params.p_shortage_staple + params.h_holding_staple + psi_pos * vuln_w * params.theta_staple / mu_safe[:, 1]) * dS[:, 1]
+        + eff_floor * gn_pos
+    )
     c_tr = np.stack([params.c_transport_perishable * dist_hi, params.c_transport_staple * dist_hi], axis=2)
     red_cost = c_tr + nu_pos[:, None, :] + g_q[None, :, :]
-    # Stationarity violation on active positive flows: ||X * max(-red_cost, 0)|| / scale
-    # Normalized Fisher-Burmeister / min residual: ||min(X, red_cost)||_F / max(||X||_F, ||c_tr||_F, 1)
-    if nu is not None:
-        dual_scale = max(x_scale, float(np.linalg.norm(c_tr)), 1.0)
-        # Dual feasibility violation max(-red_cost, 0) weighted by scale & complementarity min(X, max(red_cost,0))
-        dual_stat = float(np.linalg.norm(np.minimum(X, red_cost))) / dual_scale
-    else:
-        dual_stat = float("nan")
+    stat_scale = max(x_scale, float(np.linalg.norm(c_tr)), float(np.linalg.norm(g_q)), 1.0)
+    eta_S = float(np.linalg.norm(np.minimum(X, red_cost))) / stat_scale
+
+    # 3. Hub capacity & nutrition-floor complementarity (eta_C)
+    c_hub = float(np.linalg.norm(np.minimum(nu_pos, np.maximum(hub_supply_cap - row_sums, 0.0)))) / cap_scale
+    c_nutr = float(np.linalg.norm(np.minimum(gn_pos, np.maximum(q[:, 0] - eff_floor * (q[:, 0] + q[:, 1]), 0.0)))) / q_scale
+    eta_C = max(c_hub, c_nutr)
+
+    # 4. CVaR subgradient & dual feasibility (eta_CVaR)
+    psi_scale = max(float(np.linalg.norm(psi_pos)), 1.0)
+    cvar_sum = abs(float(np.sum(psi)) - params.lambda_equity) / params.lambda_equity
+    cvar_c1 = float(np.linalg.norm(np.minimum(psi_pos, np.maximum(zeta - dep, 0.0)))) / psi_scale
+    cvar_c2 = float(np.linalg.norm(np.minimum(psi_ub - psi_pos, np.maximum(dep - zeta, 0.0)))) / psi_scale
+    eta_CVaR = max(cvar_sum, cvar_c1, cvar_c2, df_nu, df_gn, df_psi)
 
     return {
-        "prim_res": prim_res,
+        "eta_P": eta_P,
         "cap_viol": cap_viol,
         "cone_viol": cone_viol,
-        "comp_res": comp_res,
-        "dual_stat": dual_stat,
-        "max_orig_kkt": max(prim_res, comp_res if np.isfinite(comp_res) else 0.0),
+        "eta_S": eta_S,
+        "eta_C": eta_C,
+        "comp_res": c_hub,
+        "eta_CVaR": eta_CVaR,
+        "full_kkt": max(eta_P, eta_S, eta_C, eta_CVaR),
     }
 
 
@@ -250,10 +255,10 @@ def solve_nonneg_socp_cvxpy(
     hub_supply_cap: np.ndarray,
     solver: str = "CLARABEL",
     tol: float = 1e-7,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, float, float]:
     """
     Exact lifted SOCP for Nonnegative-Support PPERM-DRO via CVXPY (Clarabel or SCS).
-    Returns (X_sol, nu_sol, gamma_nutr_sol, elapsed_sec).
+    Returns (X_sol, nu_sol, gamma_nutr_sol, psi_sol, zeta_sol, elapsed_sec).
     """
     t0 = time.perf_counter()
     H, N = dist_hi.shape
@@ -283,6 +288,16 @@ def solve_nonneg_socp_cvxpy(
     eff_floor = min(params.min_perishable_share, 0.82 * avail_fresh_ratio)
     c_nutr = q_P >= eff_floor * (q_P + q_S)
 
+    dep_rate = cp.multiply(
+        vuln_w,
+        params.theta_perishable * cp.multiply(1.0 / mu_safe[:, 0], s_P)
+        + params.theta_staple * cp.multiply(1.0 / mu_safe[:, 1], s_S),
+    )
+    zeta = cp.Variable()
+    xi = cp.Variable(N, nonneg=True)
+    c_cvar = xi >= dep_rate - zeta
+    cvar_term = zeta + (1.0 / ((1.0 - params.cvar_beta) * N)) * cp.sum(xi)
+
     constraints = [
         c_cap_P,
         c_cap_S,
@@ -293,6 +308,7 @@ def solve_nonneg_socp_cvxpy(
         cp.SOC(u_P, cp.vstack([z_P - mu_safe[:, 0], std_amb[:, 0]]), axis=0),
         cp.SOC(u_S, cp.vstack([z_S - mu_safe[:, 1], std_amb[:, 1]]), axis=0),
         c_nutr,
+        c_cvar,
     ]
 
     tr_cost = (
@@ -309,16 +325,6 @@ def solve_nonneg_socp_cvxpy(
             + (params.p_shortage_staple + params.h_holding_staple) * s_S
         )
     )
-
-    dep_rate = cp.multiply(
-        vuln_w,
-        params.theta_perishable * cp.multiply(1.0 / mu_safe[:, 0], s_P)
-        + params.theta_staple * cp.multiply(1.0 / mu_safe[:, 1], s_S),
-    )
-    zeta = cp.Variable()
-    xi = cp.Variable(N, nonneg=True)
-    constraints.append(xi >= dep_rate - zeta)
-    cvar_term = zeta + (1.0 / ((1.0 - params.cvar_beta) * N)) * cp.sum(xi)
 
     prob = cp.Problem(cp.Minimize(tr_cost + mm_cost + params.lambda_equity * cvar_term), constraints)
     if solver.upper() == "CLARABEL":
@@ -340,7 +346,11 @@ def solve_nonneg_socp_cvxpy(
     gn_sol = np.zeros(N, dtype=np.float64)
     if c_nutr.dual_value is not None:
         gn_sol = np.maximum(np.asarray(c_nutr.dual_value, dtype=np.float64), 0.0)
-    return x_sol, nu_sol, gn_sol, time.perf_counter() - t0
+    psi_sol = np.zeros(N, dtype=np.float64)
+    if c_cvar.dual_value is not None:
+        psi_sol = np.maximum(np.asarray(c_cvar.dual_value, dtype=np.float64), 0.0)
+    zeta_sol = float(zeta.value) if zeta.value is not None else 0.0
+    return x_sol, nu_sol, gn_sol, psi_sol, zeta_sol, time.perf_counter() - t0
 
 
 def solve_nonneg_socp_clarabel(
@@ -353,7 +363,7 @@ def solve_nonneg_socp_clarabel(
     tol: float = 1e-7,
 ) -> tuple[np.ndarray, float]:
     """Exact Clarabel lifted SOCP for Nonnegative-Support PPERM-DRO (backwards-compatible wrapper)."""
-    x_sol, _, _, elapsed = solve_nonneg_socp_cvxpy(
+    x_sol, _, _, _, _, elapsed = solve_nonneg_socp_cvxpy(
         dist_hi, vuln_w, params, mu_hat, sigma_sq_amb, hub_supply_cap, solver="CLARABEL", tol=tol
     )
     return x_sol, elapsed
@@ -547,17 +557,16 @@ def _solve_q_zeta_constrained_ssn(
     a1: float, a2: float, r_p: float, r_s: float,
     max_ssn: int = 8,
     kkt_tol: float = 1e-6,
+    tau_init: float = 2e-3,
     use_arrowhead_reduction: bool = True,
-) -> tuple[np.ndarray, float, int]:
+) -> tuple[np.ndarray, float, int, float]:
     """
     Exact O(N) Constrained Arrowhead Semismooth Newton solving the projected KKT residual:
       R(Q, zeta) = [ Q - Pi_Q(Q - alpha_q * grad_Q Phi);  grad_zeta Phi ] = 0,
     with alpha_q = 1 / sigma.
-    The exact (2N+1) x (2N+1) Clarke generalized Jacobian W(Q, zeta) = [[B, u], [v^T, alpha_z]]
-    has 2x2 block-diagonal B_i = I_2 - J_{Pi,i}(I_2 - alpha_q * D_i) with det(B_i) >= 1 > 0
-    on ALL four faces of Q_i, inverted in exact O(N) flops via Schur complement!
-    When `use_arrowhead_reduction=False`, solves the same constrained system via
-    unpreconditioned GMRES/CG-like projected gradient sweeps (for algorithmic ablation).
+    The (2N+1) x (2N+1) regularized generalized Newton matrix W(Q, zeta) = [[B, u], [v^T, alpha_z]]
+    has 2x2 block-diagonal B_i = I_2 - J_{Pi,i}(I_2 - alpha_q * D_i) with det(B_i) > 0 for ALL
+    symmetric 0 <= J_{Pi,i} <= I_2 and Schur complement >= mu_0 > 0, inverted in O(N) flops.
     """
     N = mu_safe.shape[0]
     Q = Q_init.copy()
@@ -588,7 +597,7 @@ def _solve_q_zeta_constrained_ssn(
         return mm + cv + quad
 
     n_sweeps = 0
-    tau = 2e-3
+    tau = float(tau_init)
     for _ in range(max_ssn):
         n_sweeps += 1
         S, dS, d2S = nonneg_shortfall_and_derivs(Q, mu_safe, var_amb)
@@ -687,9 +696,9 @@ def _solve_q_zeta_constrained_ssn(
             dep2 = wt0 * S2[:, 0] + wt1 * S2[:, 1]
             zeta = float(np.partition(dep2, N - tail_m)[N - tail_m])
 
-        tau = max(tau * 0.65, 1e-4)
+        tau = max(tau * 0.65, 1e-5)
 
-    return Q, zeta, n_sweeps
+    return Q, zeta, n_sweeps, tau
 
 
 # ---------------------------------------------------------------------------
@@ -760,10 +769,12 @@ def solve_pperm_ssnal(
     trace: list[dict[str, float]] = []
     total_ssn_steps = 0
 
+    tau_final = 2e-3
     for r in range(max_outer):
         Q_prev = Q.copy()
         gamma_x = max(0.06 / (r + 1.0), 2e-3)
         inner_tol = max(5e-3 / ((r + 1.0) ** 2.0), 1e-6)
+        tau_r = max(2e-3 * (0.90 ** r), 1e-4)
 
         # Joint inner ALM minimization (up to 3 alternating SSN passes until joint change <= inner_tol)
         for _j in range(3):
@@ -777,10 +788,11 @@ def solve_pperm_ssnal(
                 )
             sum_X = X.sum(axis=0)
             target_Q = sum_X + Y / sigma
-            Q, zeta, n_sw = _solve_q_zeta_constrained_ssn(
+            Q, zeta, n_sw, tau_final = _solve_q_zeta_constrained_ssn(
                 Q, zeta, target_Q, mu_safe, var_amb, vuln_w, params,
                 sigma=sigma, a1=a1, a2=a2, r_p=r_p, r_s=r_s,
-                max_ssn=8, kkt_tol=inner_tol, use_arrowhead_reduction=use_arrowhead_reduction,
+                max_ssn=8, kkt_tol=inner_tol, tau_init=tau_r,
+                use_arrowhead_reduction=use_arrowhead_reduction,
             )
             total_ssn_steps += n_sw
             if float(np.linalg.norm(Q - Q_inner_prev)) / max(float(np.linalg.norm(Q)), 1.0) <= inner_tol:
@@ -809,6 +821,42 @@ def solve_pperm_ssnal(
         if prim_rel > 0.20 * dual_rel and sigma < sigma_max:
             sigma = min(sigma * 1.8, sigma_max)
 
+    # Recover CVaR dual multiplier psi and perishable-floor dual gamma_nutr for full KKT certification
+    S_fin, dS_fin, _ = nonneg_shortfall_and_derivs(Q, mu_safe, var_amb)
+    dep_fin = vuln_w * (
+        params.theta_perishable * S_fin[:, 0] / mu_safe[:, 0]
+        + params.theta_staple * S_fin[:, 1] / mu_safe[:, 1]
+    )
+    psi_ub = params.lambda_equity / ((1.0 - params.cvar_beta) * N)
+    # Exact Huber-Moreau dual derivative at final tau_final; refine zeta via 1D bisection if needed so sum(psi) == lambda_eq
+    psi_fin = psi_ub * np.clip((dep_fin - zeta) / max(tau_final, 1e-6), 0.0, 1.0)
+    if abs(float(np.sum(psi_fin)) - params.lambda_equity) > 1e-6 * params.lambda_equity:
+        lo_z, hi_z = float(np.min(dep_fin)) - tau_final, float(np.max(dep_fin)) + tau_final
+        for _ in range(40):
+            mid_z = 0.5 * (lo_z + hi_z)
+            s_mid = float(np.sum(psi_ub * np.clip((dep_fin - mid_z) / max(tau_final, 1e-6), 0.0, 1.0)))
+            if s_mid > params.lambda_equity:
+                lo_z = mid_z
+            else:
+                hi_z = mid_z
+        zeta = 0.5 * (lo_z + hi_z)
+        psi_fin = psi_ub * np.clip((dep_fin - zeta) / max(tau_final, 1e-6), 0.0, 1.0)
+
+    gq0 = params.h_spoilage_perishable + (
+        params.p_shortage_perishable + params.h_spoilage_perishable
+        + psi_fin * vuln_w * params.theta_perishable / mu_safe[:, 0]
+    ) * dS_fin[:, 0]
+    gq1 = params.h_holding_staple + (
+        params.p_shortage_staple + params.h_holding_staple
+        + psi_fin * vuln_w * params.theta_staple / mu_safe[:, 1]
+    ) * dS_fin[:, 1]
+    on_bnd = (a1 * Q[:, 0] + a2 * Q[:, 1]) <= 1e-4 * np.maximum(Q[:, 0] + Q[:, 1], 1.0)
+    gamma_nutr = np.where(
+        on_bnd,
+        np.maximum(0.0, (a1 * (gq0 - Y[:, 0]) + a2 * (gq1 - Y[:, 1])) / (a1 * a1 + a2 * a2)),
+        0.0,
+    )
+
     elapsed = time.perf_counter() - t0
     kkt = compute_kkt_diagnostics(X, Q, Y, nu, dist_hi, vuln_w, mu_safe, var_amb, hub_supply_cap, params)
     out: dict[str, Any] = {
@@ -819,7 +867,11 @@ def solve_pperm_ssnal(
         "prim_rel": prim_rel,
         "dual_rel": dual_rel,
         "kkt": kkt,
-        "state": {"X": X, "Q": Q, "Y": Y, "nu": nu, "zeta": zeta, "sigma": sigma},
+        "state": {
+            "X": X, "Q": Q, "Y": Y, "nu": nu,
+            "gamma_nutr": gamma_nutr, "psi": psi_fin,
+            "zeta": zeta, "sigma": sigma,
+        },
     }
     if record_trace:
         out["trace"] = trace

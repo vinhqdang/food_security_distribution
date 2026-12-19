@@ -1,5 +1,5 @@
-Prove DP noise causes over-allocation or collapse (q*=0) under D>=0 support.
+Analyze DP-induced over-allocation and collapse (q*=0) under D>=0 support.
 Constrained PPERM-SSNAL preserves HxH dual-hub and O(N) arrowhead Newton structure.
-PPERM-SSNAL hits +0.0008% gap (KKT 1.3e-3) 9.4x vs Clarabel & 2.7x vs SCS (N=8k).
-4-way ablation isolates hub-SSN (4-11x speed) & arrowhead-SSN (6-71x gap gain).
+PPERM-SSNAL hits +0.0008% diff (KKT 1.3e-3) 9.4x vs Clarabel & 2.7x vs SCS (N=8k).
+4-way ablation isolates hub-SSN (4-11x speed) & arrowhead-SSN (6-71x diff gain).
 Exact D>=0 40-cluster US benchmarks cut waste 60% & rescue Q1 tracts (+41 pp).

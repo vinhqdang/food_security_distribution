@@ -1,0 +1,13 @@
+policy,regime,n_tract_weeks,pct_tract_weeks,zero_tot_pct,zero_P_pct,fill_lt_10_pct,fill_lt_25_pct,fill_lt_50_pct,mean_fill_pct,perishable_waste_pct
+Naive_DP_DRO,Regime_I_Moderate,8422,72.11,8.75,9.05,12.28,13.83,17.67,71.76,15.23
+Naive_DP_DRO,Regime_II_Extreme,3258,27.89,63.69,64.43,76.34,81.31,84.87,15.28,10.88
+Naive_DP_DRO,All_Tract_Weeks,11680,100.0,24.08,24.49,30.15,32.65,36.41,56.01,15.07
+EB_DP_NoDeconv_DRO,Regime_I_Moderate,9808,83.97,7.67,7.79,13.42,16.43,19.94,70.05,8.23
+EB_DP_NoDeconv_DRO,Regime_II_Extreme,1872,16.03,55.5,55.88,74.15,86.97,92.47,10.25,6.18
+EB_DP_NoDeconv_DRO,All_Tract_Weeks,11680,100.0,15.33,15.5,23.15,27.73,31.57,60.47,8.21
+PPERM_DRO,Regime_I_Moderate,11451,98.04,0.06,0.06,0.06,0.06,2.0,81.09,6.58
+PPERM_DRO,Regime_II_Extreme,229,1.96,7.86,7.86,7.86,7.86,8.73,74.11,7.78
+PPERM_DRO,All_Tract_Weeks,11680,100.0,0.21,0.21,0.21,0.21,2.13,80.95,6.59
+PPERM_DRO_Scarf,Regime_I_Moderate,11451,98.04,0.0,0.0,0.0,0.0,1.06,81.51,6.48
+PPERM_DRO_Scarf,Regime_II_Extreme,229,1.96,0.0,0.0,0.0,0.0,0.0,92.19,36.75
+PPERM_DRO_Scarf,All_Tract_Weeks,11680,100.0,0.0,0.0,0.0,0.0,1.04,81.72,6.81

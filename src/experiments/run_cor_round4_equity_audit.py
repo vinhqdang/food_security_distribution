@@ -75,7 +75,7 @@ def _compute_tract_diagnostics(
 def _generate_dp_streams(eco, params: CostGovernanceParams, traj: dict[str, np.ndarray], epsilon_dp: float, seed: int):
     rng = np.random.default_rng(seed)
     D_sig = traj["D_signal"]
-    A_donor = traj["A_donor_true"]
+    A_donor_clip = traj.get("A_donor_clipped", traj["A_donor_true"])
     total_T, N, _ = D_sig.shape
     H = eco.dist_hi.shape[0]
 
@@ -86,10 +86,11 @@ def _generate_dp_streams(eco, params: CostGovernanceParams, traj: dict[str, np.n
     z_demand = rng.standard_normal(size=(total_T, N, 2))
     Y_rdp = D_sig + z_demand * sig_rdp_vec[None, None, :]
 
-    sig_store_rdp = sigma_rdp_gaussian(params.sensitivity_donor_store, epsilon_dp, params.delta_dp, params.n_subweekly_queries)
-    hub_dp_std_rdp = np.sqrt(eco.hub_donor_counts)[:, None] * sig_store_rdp * np.array([[0.46, 0.54]])
+    delta_sup_l2 = 2.0 * float(params.donor_dev_clip_radius)
+    sig_hub_rdp = sigma_rdp_gaussian(delta_sup_l2, epsilon_dp, params.delta_dp, params.n_subweekly_queries)
+    hub_dp_std_rdp = np.full((H, 2), sig_hub_rdp, dtype=float)
     z_donor = rng.standard_normal(size=(total_T, H, 2))
-    G_rdp = A_donor + z_donor * hub_dp_std_rdp[None, :, :]
+    G_rdp = A_donor_clip + z_donor * hub_dp_std_rdp[None, :, :]
     return Y_rdp, G_rdp, sig_rdp_vec, hub_dp_std_rdp
 
 

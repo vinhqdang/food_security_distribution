@@ -1,9 +1,9 @@
 policy,regime,n_tw,pct_tw,zero_pct,lt10_pct,lt25_pct,lt50_pct,mean_fill_pct,waste_pct
-Naive_DP_DRO,Regime_I_Moderate,9024,77.3,12.85,18.83,21.66,28.34,61.67,11.32
-Naive_DP_DRO,Regime_II_Extreme,2656,22.7,75.53,87.16,90.62,93.41,7.27,7.87
-EB_DP_NoDeconv_DRO,Regime_I_Moderate,10436,89.3,9.84,19.32,23.84,31.24,58.26,5.06
-EB_DP_NoDeconv_DRO,Regime_II_Extreme,1244,10.7,64.31,80.14,89.55,95.1,7.96,3.16
-PPERM_DRO,Regime_I_Moderate,11357,97.2,0.11,0.11,0.11,3.83,77.89,5.57
-PPERM_DRO,Regime_II_Extreme,323,2.8,18.27,18.27,18.27,21.67,63.56,4.84
-PPERM_DRO_Scarf,Regime_I_Moderate,11357,97.2,0.0,0.0,0.0,2.09,78.37,5.38
-PPERM_DRO_Scarf,Regime_II_Extreme,323,2.8,0.0,0.0,0.0,0.62,90.91,41.04
+Naive_DP_DRO,Regime_I_Moderate,9024,77.3,12.8,18.81,21.35,27.65,61.93,10.55
+Naive_DP_DRO,Regime_II_Extreme,2656,22.7,75.34,86.67,90.4,93.3,7.35,6.79
+EB_DP_NoDeconv_DRO,Regime_I_Moderate,10436,89.3,10.29,21.7,25.57,31.5,57.62,4.66
+EB_DP_NoDeconv_DRO,Regime_II_Extreme,1244,10.7,68.73,86.33,92.85,96.3,5.82,2.89
+PPERM_DRO,Regime_I_Moderate,11357,97.2,0.18,0.19,0.2,5.69,75.56,4.78
+PPERM_DRO,Regime_II_Extreme,323,2.8,19.81,19.81,19.81,23.53,61.12,3.81
+PPERM_DRO_Scarf,Regime_I_Moderate,11357,97.2,0.0,0.0,0.0,3.36,76.17,4.6
+PPERM_DRO_Scarf,Regime_II_Extreme,323,2.8,0.0,0.0,0.0,0.62,89.72,40.08

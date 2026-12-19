@@ -38,7 +38,7 @@ class CostGovernanceParams:
     delta_dp: float = 1e-5                  # (epsilon, delta)-DP failure probability bound
     sensitivity_demand_P: float = 1.8       # household/micro-pantry weekly clip (180 lbs perishable)
     sensitivity_demand_S: float = 2.2       # household/micro-pantry weekly clip (220 lbs staple)
-    sensitivity_donor_store: float = 5.5    # single supermarket weekly rescue clip (550 lbs)
+    donor_dev_clip_radius: float = 15.0     # store-week L2 deviation clip radius C_dev (cases) around public baseline; replacement L2 sensitivity Delta_sup = 2 * C_dev = 30.0 cases
     n_subweekly_queries: int = 3            # sub-weekly sensing updates composed per dispatch cycle
     supply_reliability_alpha: float = 0.25  # hub supply Cantelli safety reliability parameter
     cantelli_scale: float = 1.0             # exact theoretical Cantelli multiplier c_sup = 1.0 (Prop. 3)
@@ -215,20 +215,55 @@ def simulate_ecosystem_trajectories(
             D_signal[t, :, k] = sig_tk
             D_realized[t, :, k] = real_tk
 
-    # Upstream commercial retail donor supply realizations at each hub
+    # Upstream commercial retail donor supply realizations: explicit store-level simulation
+    # with public contractual baseline g_bar_{s,k} and L2-clipped weekly deviation clip_{C_dev}(g_{s,t} - g_bar_s)
     A_donor_true = np.zeros((total_T, H, 2))
+    A_donor_clipped = np.zeros((total_T, H, 2))
     A_total_true = np.zeros((total_T, H, 2))
     donor_cv = 0.22 * shock_severity
+    c_dev = float(params.donor_dev_clip_radius)
+
+    # Pre-extract per-hub store baseline vectors (n_s, 2) whose sum matches eco.hub_donor_mean[h]
+    hub_store_baselines: list[np.ndarray] = []
+    if not eco.donors_df.empty and "Assigned_Hub_ID" in eco.donors_df.columns and not eco.hubs_df.empty:
+        for h_idx, hid in enumerate(eco.hubs_df["Hub_ID"]):
+            sub_d = eco.donors_df[eco.donors_df["Assigned_Hub_ID"] == hid]
+            if len(sub_d) > 0 and "Mean_Surplus_Cases" in sub_d.columns:
+                raw_m = np.maximum(sub_d["Mean_Surplus_Cases"].to_numpy(dtype=float), 1.0)
+                base_2 = np.column_stack([0.46 * raw_m, 0.54 * raw_m])
+                # Normalize exact hub sum to eco.hub_donor_mean[h_idx]
+                scale = eco.hub_donor_mean[h_idx] / np.maximum(base_2.sum(axis=0), 1e-8)
+                hub_store_baselines.append(base_2 * scale[None, :])
+            else:
+                n_s = max(int(eco.hub_donor_counts[h_idx]), 1)
+                hub_store_baselines.append(np.tile(eco.hub_donor_mean[h_idx] / n_s, (n_s, 1)))
+    else:
+        for h_idx in range(H):
+            n_s = max(int(eco.hub_donor_counts[h_idx]), 1)
+            hub_store_baselines.append(np.tile(eco.hub_donor_mean[h_idx] / n_s, (n_s, 1)))
+
     for t in range(total_T):
-        supply_shock = rng.normal(0.0, donor_cv, size=(H, 2))
-        donor_tk = np.maximum(eco.hub_donor_mean * (1.0 + supply_shock), 0.25 * eco.hub_donor_mean)
-        A_donor_true[t] = donor_tk
-        A_total_true[t] = eco.hub_tefap + donor_tk
+        for h_idx in range(H):
+            g_bar = hub_store_baselines[h_idx]  # (n_s, 2)
+            n_s = g_bar.shape[0]
+            # Common regional/hub supply shock + idiosyncratic store-level fluctuation
+            hub_z = rng.normal(0.0, 0.85 * donor_cv, size=(1, 2))
+            store_z = rng.normal(0.0, 0.53 * donor_cv, size=(n_s, 2))
+            g_true = np.maximum(g_bar * (1.0 + hub_z + store_z), 0.25 * g_bar)
+            dev = g_true - g_bar  # (n_s, 2)
+            norms = np.linalg.norm(dev, axis=1, keepdims=True)
+            clip_scale = np.minimum(1.0, c_dev / np.maximum(norms, 1e-12))
+            dev_clipped = dev * clip_scale
+
+            A_donor_true[t, h_idx] = g_true.sum(axis=0)
+            A_donor_clipped[t, h_idx] = eco.hub_donor_mean[h_idx] + dev_clipped.sum(axis=0)
+        A_total_true[t] = eco.hub_tefap + A_donor_true[t]
 
     return {
         "D_signal": D_signal,
         "D_realized": D_realized,
         "A_donor_true": A_donor_true,
+        "A_donor_clipped": A_donor_clipped,
         "A_total_true": A_total_true,
     }
 
@@ -674,13 +709,19 @@ def evaluate_dispatch_realization(
     H, N = eco.dist_hi.shape
     x_phys = x_dispatch.copy()
     hub_rationed = 0.0
+    n_marginal_feas = 0
     for h in range(H):
         for k in range(2):
             planned_hk = float(x_phys[h, :, k].sum())
             avail_hk = float(A_real_t[h, k])
+            excess_hk = max(planned_hk - avail_hk, 0.0)
+            if excess_hk <= 1e-4:
+                n_marginal_feas += 1
             if planned_hk > avail_hk and planned_hk > 1e-8:
                 hub_rationed += (planned_hk - avail_hk)
                 x_phys[h, :, k] *= (avail_hk / planned_hk)
+    hub_marginal_feas_rate = float(n_marginal_feas / max(2 * H, 1))
+    hub_joint_feas = float(hub_rationed <= 1e-4)
 
     q_phys = x_phys.sum(axis=0)  # (N, 2)
     unmet = np.maximum(D_real_t - q_phys, 0.0)
@@ -733,6 +774,12 @@ def evaluate_dispatch_realization(
     else:
         desert_fresh_share = float(q_phys[:, 0].sum() / max(q_phys.sum(), 1.0))
 
+    # Atkinson floor sensitivity helper (delta_f in {1e-2, 1e-3, 1e-4})
+    def _atk_f(fl: float) -> float:
+        ff = np.clip(tract_fill, fl, 1.0)
+        mf = float(np.mean(ff))
+        return float(np.clip(1.0 - (float(np.mean(ff ** (-0.5))) ** (-2.0)) / mf, 0.0, 1.0)) if mf > 0 else 0.0
+
     return {
         "total_social_cost": total_social_cost,
         "transport_cost": transport_cost,
@@ -744,12 +791,17 @@ def evaluate_dispatch_realization(
         "cvar90_deprivation": cvar90_unweighted_dep,
         "cvar90_weighted_deprivation": cvar90_weighted_dep,
         "atkinson_inequality": atkinson_index(tract_fill, eps_ineq=1.5),
+        "atkinson_floor_1e2": _atk_f(1e-2),
+        "atkinson_floor_1e4": _atk_f(1e-4),
         "gini_deprivation": gini_coefficient(tract_nutr_dep),
         "road_desert_fill_rate": road_desert_fill,
         "hidden_desert_fill_rate": hidden_desert_fill,
         "small_tract_fill_rate": small_tract_fill,
         "desert_fresh_share": desert_fresh_share,
         "hub_dock_rationed_cases": hub_rationed,
+        "hub_marginal_feasible_rate": hub_marginal_feas_rate,
+        "hub_joint_feasible": hub_joint_feas,
+        "zero_alloc_tot_rate": float(np.mean(q_phys.sum(axis=1) < 1e-3)),
     }
 
 
@@ -783,7 +835,7 @@ def run_policy_suite_on_trajectory(
     M = params.history_window
     D_sig = traj["D_signal"]
     D_real = traj["D_realized"]
-    A_donor = traj["A_donor_true"]
+    A_donor_clip = traj.get("A_donor_clipped", traj["A_donor_true"])
     A_tot = traj["A_total_true"]
     total_T, N, _ = D_sig.shape
     H = eco.dist_hi.shape[0]
@@ -798,11 +850,13 @@ def run_policy_suite_on_trajectory(
     z_demand = rng.standard_normal(size=(total_T, N, 2))
     Y_rdp = D_sig + z_demand * sig_rdp_vec[None, None, :]
 
-    # Upstream store-level valid (epsilon, delta)-DP noise aggregated at hub h
-    sig_store_rdp = sigma_rdp_gaussian(params.sensitivity_donor_store, epsilon_dp, params.delta_dp, params.n_subweekly_queries)
-    hub_dp_std_rdp = np.sqrt(eco.hub_donor_counts)[:, None] * sig_store_rdp * np.array([[0.46, 0.54]])
+    # Upstream store-week replacement (epsilon, delta)-DP on L2-clipped deviations around public baselines:
+    # Each store clips ||g_{s,t} - g_bar_s||_2 <= C_dev; replacement L2 sensitivity of hub sum is Delta_sup = 2 * C_dev.
+    delta_sup_l2 = 2.0 * float(params.donor_dev_clip_radius)
+    sig_hub_rdp = sigma_rdp_gaussian(delta_sup_l2, epsilon_dp, params.delta_dp, params.n_subweekly_queries)
+    hub_dp_std_rdp = np.full((H, 2), sig_hub_rdp, dtype=float)
     z_donor = rng.standard_normal(size=(total_T, H, 2))
-    G_rdp = A_donor + z_donor * hub_dp_std_rdp[None, :, :]
+    G_rdp = A_donor_clip + z_donor * hub_dp_std_rdp[None, :, :]
 
     # All privacy-preserving baselines (Naive_DP_Equity_LP, Naive_DP_DRO, EB_DP_NoDeconv_DRO,
     # Deconvolved_Utilitarian_DRO, PPERM_DRO) observe the exact same (eps, delta)-DP release (Y_rdp, G_rdp).

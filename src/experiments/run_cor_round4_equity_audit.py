@@ -96,7 +96,7 @@ def _generate_dp_streams(eco, params: CostGovernanceParams, traj: dict[str, np.n
 def _compute_period_moments(eco, params: CostGovernanceParams, Y_rdp, G_rdp, sig_rdp_vec, hub_dp_std_rdp, t: int):
     M = params.history_window
     hist_slice = slice(t - M, t)
-    cantelli_mult = np.sqrt((1.0 - params.supply_reliability_alpha) / params.supply_reliability_alpha) * 0.45
+    cantelli_mult = np.sqrt((1.0 - params.supply_reliability_alpha) / params.supply_reliability_alpha) * params.cantelli_scale
 
     s2_rdp_hist = np.var(Y_rdp[hist_slice], axis=0, ddof=1)
     min_var_floor = (0.10 * eco.mu_prior) ** 2
@@ -112,13 +112,13 @@ def _compute_period_moments(eco, params: CostGovernanceParams, Y_rdp, G_rdp, sig
     gamma_hub = deconv_hub_var / (deconv_hub_var + (hub_dp_std_rdp ** 2) + 1e-8)
     donor_eb = np.maximum(gamma_hub * G_rdp[t] + (1.0 - gamma_hub) * eco.hub_donor_mean, 0.0)
     post_hub_err = (deconv_hub_var * (hub_dp_std_rdp ** 2)) / (deconv_hub_var + (hub_dp_std_rdp ** 2) + 1e-8)
-    hub_cap_pperm = np.maximum(eco.hub_tefap + donor_eb - cantelli_mult * np.sqrt(post_hub_err), 0.1 * eco.hub_tefap)
+    hub_cap_pperm = eco.hub_tefap + np.maximum(donor_eb - cantelli_mult * np.sqrt(post_hub_err), 0.0)
 
     mu_naive_dp = np.maximum(Y_rdp[t], 1.0)
-    sigma_sq_naive_dro = s2_rdp_hist * 1.47
-    hub_cap_naive_dro = np.maximum(
-        eco.hub_tefap + np.maximum(G_rdp[t], 0.0) - cantelli_mult * np.sqrt(s2_hub_rdp),
-        0.1 * eco.hub_tefap,
+    sigma_sq_naive_dro = s2_rdp_hist * params.naive_var_mult
+    hub_cap_naive_dro = eco.hub_tefap + np.maximum(
+        np.maximum(G_rdp[t], 0.0) - cantelli_mult * np.sqrt(s2_hub_rdp),
+        0.0,
     )
     return mu_eb, sigma_sq_pperm, hub_cap_pperm, mu_naive_dp, sigma_sq_naive_dro, hub_cap_naive_dro
 

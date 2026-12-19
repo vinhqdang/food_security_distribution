@@ -1,0 +1,4 @@
+policy,n_cohort,zero_pct,lt10_pct,lt25_pct,lt50_pct,mean_fill_pct,waste_pct
+Naive_DP_DRO,2656,75.53,87.16,90.62,93.41,7.27,7.87
+PPERM_DRO,2656,2.41,2.41,2.41,8.85,74.67,8.25
+PPERM_DRO_100k,2656,0.15,0.15,0.15,1.62,80.69,11.74

@@ -13,7 +13,7 @@ Implements the four CIMO Design Propositions:
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 import time
 import cvxpy as cp
@@ -41,6 +41,8 @@ class CostGovernanceParams:
     sensitivity_donor_store: float = 5.5    # single supermarket weekly rescue clip (550 lbs)
     n_subweekly_queries: int = 3            # sub-weekly sensing updates composed per dispatch cycle
     supply_reliability_alpha: float = 0.25  # hub supply Cantelli safety reliability parameter
+    cantelli_scale: float = 1.0             # exact theoretical Cantelli multiplier c_sup = 1.0 (Prop. 3)
+    naive_var_mult: float = 1.0             # exact Proposition 2 un-deconvolved baseline variance (1.0 * s_Y^2)
     history_window: int = 16                # rolling weeks of privacy-protected ecosystem history
 
 
@@ -808,7 +810,7 @@ def run_policy_suite_on_trajectory(
     G_cls = G_rdp
 
     records = []
-    cantelli_mult = np.sqrt((1.0 - params.supply_reliability_alpha) / params.supply_reliability_alpha) * 0.45
+    cantelli_mult = np.sqrt((1.0 - params.supply_reliability_alpha) / params.supply_reliability_alpha) * params.cantelli_scale
 
     for t in range(M, total_T):
         hist_slice = slice(t - M, t)
@@ -831,21 +833,21 @@ def run_policy_suite_on_trajectory(
         intra_shock_var = 0.47 * deconv_sig_var * (1.0 + 1.0 / M)
         sigma_sq_pperm = post_sig_err + intra_shock_var
 
-        # Upstream Hub Supply Deconvolution & EB Shrinkage
+        # Upstream Hub Supply Deconvolution & EB Shrinkage (exact Prop. 3 on nonnegative donor stream + deterministic TEFAP)
         s2_hub_rdp = np.var(G_rdp[hist_slice], axis=0, ddof=1)
         deconv_hub_var = np.maximum(s2_hub_rdp - (hub_dp_std_rdp ** 2), (0.08 * eco.hub_donor_mean) ** 2)
         gamma_hub = deconv_hub_var / (deconv_hub_var + (hub_dp_std_rdp ** 2) + 1e-8)
         donor_eb = np.maximum(gamma_hub * G_rdp[t] + (1.0 - gamma_hub) * eco.hub_donor_mean, 0.0)
         post_hub_err = (deconv_hub_var * (hub_dp_std_rdp ** 2)) / (deconv_hub_var + (hub_dp_std_rdp ** 2) + 1e-8)
-        hub_cap_pperm = np.maximum(eco.hub_tefap + donor_eb - cantelli_mult * np.sqrt(post_hub_err), 0.1 * eco.hub_tefap)
+        hub_cap_pperm = eco.hub_tefap + np.maximum(donor_eb - cantelli_mult * np.sqrt(post_hub_err), 0.0)
 
-        # Naive DP point estimates & un-deconvolved variances (identical (eps, delta)-DP stream!)
+        # Naive DP point estimates & un-deconvolved variances (exact Prop. 2 when naive_var_mult = 1.0)
         mu_naive_dp = np.maximum(Y_cls[t], 1.0)
-        sigma_sq_naive_dro = s2_cls_hist * 1.47  # fails to subtract cryptographic noise variance!
-        hub_cap_naive_lp = np.maximum(eco.hub_tefap + np.maximum(G_cls[t], 0.0), 0.1 * eco.hub_tefap)
-        hub_cap_naive_dro = np.maximum(
-            eco.hub_tefap + np.maximum(G_cls[t], 0.0) - cantelli_mult * np.sqrt(np.var(G_cls[hist_slice], axis=0, ddof=1)),
-            0.1 * eco.hub_tefap,
+        sigma_sq_naive_dro = s2_cls_hist * params.naive_var_mult
+        hub_cap_naive_lp = eco.hub_tefap + np.maximum(G_cls[t], 0.0)
+        hub_cap_naive_dro = eco.hub_tefap + np.maximum(
+            np.maximum(G_cls[t], 0.0) - cantelli_mult * np.sqrt(np.var(G_cls[hist_slice], axis=0, ddof=1)),
+            0.0,
         )
 
         for pol in policies:
@@ -912,8 +914,8 @@ def run_policy_suite_on_trajectory(
                 x_sol, rt = solve_socp_dispatch(
                     eco, params,
                     mu_hat=mu_eb,
-                    sigma_sq_amb=s2_rdp_hist * 1.47,
-                    hub_supply_cap=np.maximum(eco.hub_tefap + donor_eb - cantelli_mult * np.sqrt(s2_hub_rdp), 0.1 * eco.hub_tefap),
+                    sigma_sq_amb=s2_rdp_hist * params.naive_var_mult,
+                    hub_supply_cap=eco.hub_tefap + np.maximum(donor_eb - cantelli_mult * np.sqrt(s2_hub_rdp), 0.0),
                     use_equity_cvar=True,
                     use_vuln_weights=True,
                     use_perishable_floor=True,
@@ -949,6 +951,19 @@ def run_policy_suite_on_trajectory(
             elif pol == "PPERM_DRO":
                 x_sol, rt = solve_socp_dispatch(
                     eco, params,
+                    mu_hat=mu_eb,
+                    sigma_sq_amb=sigma_sq_pperm,
+                    hub_supply_cap=hub_cap_pperm,
+                    use_equity_cvar=True,
+                    use_vuln_weights=True,
+                    use_perishable_floor=True,
+                    nonneg_support=nonneg_support,
+                )
+                priv_exposed = 0
+            elif pol == "PPERM_DRO_100k":
+                p_100k = replace(params, lambda_equity=100_000.0)
+                x_sol, rt = solve_socp_dispatch(
+                    eco, p_100k,
                     mu_hat=mu_eb,
                     sigma_sq_amb=sigma_sq_pperm,
                     hub_supply_cap=hub_cap_pperm,

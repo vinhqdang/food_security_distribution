@@ -171,12 +171,12 @@ def make_fig4_stress_pareto_scalability() -> None:
     ax.grid(alpha=0.25, linestyle="--")
     ax.legend(loc="upper left", fontsize=7.0, frameon=True, framealpha=0.92)
 
-    # (b) Price of Privacy-Preserving Fairness (Exact D >= 0 up to lambda = 100k)
+    # (b) Price of Privacy-Preserving Fairness (Exact D >= 0, all 4 regions incl. SE Texas, c_sup = 1.0)
     ax = axes[1]
-    df_p_exact = pd.read_csv(RES_DIR / "exp3_pareto_nonneg_exact.csv")
+    df_p_exact = pd.read_csv(RES_DIR / "exp3_pareto_theory_aligned.csv")
     sub_ex = df_p_exact.groupby("lambda_equity")[["transport_cost", "cvar90_weighted_deprivation"]].mean().reset_index().sort_values("lambda_equity")
-    ax.plot(sub_ex["transport_cost"] / 1e3, sub_ex["cvar90_weighted_deprivation"], label="PPERM-DRO (Exact D≥0, DP)", color=PALETTE["PPERM_DRO"], marker="o", linewidth=2.1, markersize=5.5)
-    for lam_val, tag, off in [(0, "λ=0", (4, -10)), (18000, "λ=18k", (4, 5)), (60000, "λ=60k", (4, 5)), (100000, "λ=100k", (-26, 6))]:
+    ax.plot(sub_ex["transport_cost"] / 1e3, sub_ex["cvar90_weighted_deprivation"], label="PPERM-DRO (Exact D≥0, c_sup=1)", color=PALETTE["PPERM_DRO"], marker="o", linewidth=2.1, markersize=5.5)
+    for lam_val, tag, off in [(0, "λ=0", (4, -10)), (18000, "λ=18k", (4, 5)), (60000, "λ=60k", (4, 5)), (100000, "λ=100k", (-28, 6))]:
         pt = sub_ex[sub_ex["lambda_equity"] == lam_val]
         if not pt.empty:
             ax.annotate(tag, (pt["transport_cost"].values[0] / 1e3, pt["cvar90_weighted_deprivation"].values[0]),

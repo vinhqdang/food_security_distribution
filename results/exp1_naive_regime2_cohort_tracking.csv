@@ -1,0 +1,4 @@
+policy,n_cohort,zero_tot_pct,fill_lt_10_pct,fill_lt_25_pct,fill_lt_50_pct,mean_fill_pct,perishable_waste_pct
+Naive_DP_DRO,3258,63.69,76.34,81.31,84.87,15.28,10.88
+PPERM_DRO_18k,3258,0.68,0.68,0.68,3.1,80.17,9.24
+PPERM_DRO_100k,3258,0.06,0.06,0.06,0.86,83.73,12.08

@@ -171,24 +171,23 @@ def make_fig4_stress_pareto_scalability() -> None:
     ax.grid(alpha=0.25, linestyle="--")
     ax.legend(loc="upper left", fontsize=7.0, frameon=True, framealpha=0.92)
 
-    # (b) Price of Privacy-Preserving Fairness
+    # (b) Price of Privacy-Preserving Fairness (Exact D >= 0 up to lambda = 100k)
     ax = axes[1]
-    for pol, lbl, mk in [
-        ("PPERM_DRO", "PPERM-DRO (Proposed, DP)", "o"),
-        ("Oracle_Equity_DRO", "Oracle Equity-DRO (Non-Private)", "D"),
-    ]:
-        sub = df_p[df_p["policy"] == pol].sort_values("lambda_equity")
-        ax.plot(sub["transport_cost"] / 1e3, sub["cvar90_weighted_deprivation"], label=lbl, color=PALETTE[pol], marker=mk, linewidth=2.0, markersize=5.5)
-        for lam_val, tag in [(0, "λ=0"), (18000, "λ=18k"), (60000, "λ=60k")]:
-            pt = sub[sub["lambda_equity"] == lam_val]
-            if not pt.empty:
-                ax.annotate(tag, (pt["transport_cost"].values[0] / 1e3, pt["cvar90_weighted_deprivation"].values[0]),
-                            textcoords="offset points", xytext=(4, 5), fontsize=7.0)
+    df_p_exact = pd.read_csv(RES_DIR / "exp3_pareto_nonneg_exact.csv")
+    sub_ex = df_p_exact.groupby("lambda_equity")[["transport_cost", "cvar90_weighted_deprivation"]].mean().reset_index().sort_values("lambda_equity")
+    ax.plot(sub_ex["transport_cost"] / 1e3, sub_ex["cvar90_weighted_deprivation"], label="PPERM-DRO (Exact D≥0, DP)", color=PALETTE["PPERM_DRO"], marker="o", linewidth=2.1, markersize=5.5)
+    for lam_val, tag, off in [(0, "λ=0", (4, -10)), (18000, "λ=18k", (4, 5)), (60000, "λ=60k", (4, 5)), (100000, "λ=100k", (-26, 6))]:
+        pt = sub_ex[sub_ex["lambda_equity"] == lam_val]
+        if not pt.empty:
+            ax.annotate(tag, (pt["transport_cost"].values[0] / 1e3, pt["cvar90_weighted_deprivation"].values[0]),
+                        textcoords="offset points", xytext=off, fontsize=7.0, color=PALETTE["PPERM_DRO"])
+    sub_or = df_p[df_p["policy"] == "Oracle_Equity_DRO"].sort_values("lambda_equity")
+    ax.plot(sub_or["transport_cost"] / 1e3, sub_or["cvar90_weighted_deprivation"], label="Oracle Equity-DRO (Non-Private)", color=PALETTE["Oracle_Equity_DRO"], marker="D", linestyle="--", linewidth=1.8, markersize=5.0)
     ax.set_xlabel("Logistics Transport Cost ($1,000s / week)")
     ax.set_ylabel("Weighted Tail Deprivation (CVaR_0.90)")
-    ax.set_title("(b) Price of Privacy-Preserving Fairness")
+    ax.set_title("(b) Exact D≥0 Efficiency–Equity Frontier")
     ax.grid(alpha=0.25, linestyle="--")
-    ax.legend(loc="upper right", fontsize=7.2, frameon=True, framealpha=0.92)
+    ax.legend(loc="upper right", fontsize=7.0, frameon=True, framealpha=0.92)
 
     # (c) Extended Scalability up to N = 4,000 Tracts
     ax = axes[2]

@@ -1,0 +1,5 @@
+Exact C1 nonnegative-support (D>=0) moment-DRO SOCP eliminates negative demand.
+New PPERM-SSNAL solver uses HxH dual-hub and O(N) arrowhead-CVaR semismooth Newton.
+PPERM-SSNAL hits 0.028% gap 11.4x faster than Clarabel at N=8,000 (280k vars).
+Known-noise DP deconvolution cuts waste 57%--67% and rescues Wasserstein DRO.
+40-cluster US benchmarks & 9-regime sensitivity confirm robust cost/equity gains.

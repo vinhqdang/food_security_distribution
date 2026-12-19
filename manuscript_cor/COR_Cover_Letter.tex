@@ -1,0 +1,43 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,urlcolor=blue!60!black]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\setstretch{1.15}
+
+\begin{document}
+\begin{flushright}December 18, 2026\end{flushright}
+\textbf{Editors-in-Chief}\\
+\textit{Computers \& Operations Research}\\
+Elsevier
+
+\textbf{Subject: Submission of Original Research Article --- ``Nonnegative-Support Deconvolved DRO and a Semismooth Newton Augmented Lagrangian Algorithm for Equitable Food-Bank Allocation under Differential Privacy''}
+
+Dear Editors,
+
+I am pleased to submit our original manuscript entitled ``Nonnegative-Support Deconvolved DRO and a Semismooth Newton Augmented Lagrangian Algorithm for Equitable Food-Bank Allocation under Differential Privacy'' for consideration for publication in \textit{Computers \& Operations Research} (COR).
+
+\textbf{Algorithmic and Methodological Fit with COR:} This paper addresses large-scale, multi-echelon perishable food-bank allocation under $(\varepsilon,\delta)$-differentially private supply and demand streams while protecting spatial tail equity. Grounded in a nationwide audit of 84,119 US Census tracts (2025 USDA SRAM) and 703,441 longitudinal SNAP retailers (2005--2025), our manuscript delivers three core mathematical programming and algorithmic contributions tailored directly to COR's readership:
+\begin{itemize}
+    \item \textbf{Exact $C^1$ Nonnegative-Support Moment-DRO ($D \ge 0$) \& Lifted SOCP:} Eliminates physically impossible negative demand atoms present in classical Scarf $\mathbb{R}$-relaxations (9.0\%--14.8\% of US regional tract pairs) via an exact two-regime $C^1$ shortfall law and a compact two-constraint lifted Lorentz SOCP, unified with valid $m$-invariant R\'enyi-DP accounting, Empirical-Bayes shrinkage, known-noise variance deconvolution, and Cantelli hub duality.
+    \item \textbf{\texttt{PPERM-SSNAL} --- A Novel Second-Order Semismooth Newton Augmented Lagrangian Algorithm:} Building on the outer SSNAL paradigm of Rockafellar (1976) and Li, Sun, and Toh (2018), we derive two exact problem-specific algebraic reductions: (a) an exact $H \times H$ dual-hub Semismooth Newton step via vectorized Sherman--Morrison active-hub projection (compressing 128,000 flow variables at $N = 8{,}000, H = 16$ into a $16 \times 16$ Clarke Jacobian), and (b) an exact $O(N)$ arrowhead Schur-complement Semismooth Newton step inverting the $(2N+1) \times (2N+1)$ coupled $\mathrm{CVaR}_{0.90}$--DRO--cone Jacobian with zero matrix factorizations.
+    \item \textbf{Extensive Reproducible Computational Validation:} Across 40 independent US region-seed clusters (640 ecosystem-weeks), 9 operational parameter regimes, deconvolved-center Wasserstein DRO benchmarks, and scalability tests up to $N = 8{,}000$ tracts (296,001 lifted SOCP variables), \texttt{PPERM-SSNAL} achieves 0.028\% optimality gap (19$\times$ tighter than accelerated first-order ADMM) while running 9.1$\times$--11.4$\times$ faster than interior-point \texttt{Clarabel} SOCP (4.13\,s vs.\ 46.92\,s).
+\end{itemize}
+
+\textbf{Declarations:} This manuscript is original, has not been published previously, and is not under consideration elsewhere. The author declares no competing interests. All source code, solvers, data pipelines, and benchmarks are openly archived at \url{https://github.com/vinhqdang/food_security_distribution}.
+
+Thank you very much for your time and consideration.
+
+Sincerely,\\[4pt]
+\textbf{Quang-Vinh Dang}\\
+British University Vietnam, Hung Yen, Vietnam\\
+Email: \texttt{vinh.dq4@buv.edu.vn}\\
+ORCID: \url{https://orcid.org/0000-0002-3877-8024}
+\end{document}

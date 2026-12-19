@@ -244,16 +244,19 @@ def solve_socp_dispatch(
     use_equity_cvar: bool = True,
     use_vuln_weights: bool = True,
     use_perishable_floor: bool = True,
+    nonneg_support: bool = False,
 ) -> tuple[np.ndarray, float]:
     """
-    Solve the multi-hub, multi-commodity dispatch problem (exact LP when sigma_sq_amb == 0,
-    exact Second-Order Cone Program via Theorem 1 when sigma_sq_amb > 0).
+    Solve the multi-hub, multi-commodity dispatch problem (exact LP when sigma_sq_amb == 0;
+    Theorem 1 Scarf R-relaxation when nonneg_support=False; Proposition 4 / Eq. (16) exact
+    lifted nonnegative-support D >= 0 SOCP when nonneg_support=True).
     Returns (x_dispatch of shape (H, N, 2), wall_time_seconds).
     """
     t0 = time.perf_counter()
     H, N = eco.dist_hi.shape
     mu_safe = np.maximum(mu_hat, 1.0)
-    std_amb = np.sqrt(np.maximum(sigma_sq_amb, 0.0))
+    var_amb = np.maximum(sigma_sq_amb, 0.0)
+    std_amb = np.sqrt(var_amb)
 
     x_P = cp.Variable((H, N), nonneg=True)
     x_S = cp.Variable((H, N), nonneg=True)
@@ -271,7 +274,30 @@ def solve_socp_dispatch(
     ]
 
     is_dro = bool(np.any(std_amb > 1e-6))
-    if is_dro:
+    if is_dro and nonneg_support:
+        var_pos = np.maximum(var_amb, 1e-4)
+        std_pos = np.sqrt(var_pos)
+        m2_v = mu_safe * mu_safe + var_pos
+        q_thr = m2_v / (2.0 * mu_safe)
+        slope_pos = (mu_safe * mu_safe) / m2_v
+
+        z_P = cp.Variable(N)
+        z_S = cp.Variable(N)
+        u_P = cp.Variable(N, nonneg=True)
+        u_S = cp.Variable(N, nonneg=True)
+        constraints += [
+            z_P >= q_P,
+            z_P >= q_thr[:, 0],
+            z_S >= q_S,
+            z_S >= q_thr[:, 1],
+            cp.SOC(u_P, cp.vstack([z_P - mu_safe[:, 0], std_pos[:, 0]])),
+            cp.SOC(u_S, cp.vstack([z_S - mu_safe[:, 1], std_pos[:, 1]])),
+        ]
+        shortfall_P = cp.multiply(slope_pos[:, 0], z_P - q_P) + 0.5 * ((mu_safe[:, 0] - z_P) + u_P)
+        shortfall_S = cp.multiply(slope_pos[:, 1], z_S - q_S) + 0.5 * ((mu_safe[:, 1] - z_S) + u_S)
+        mismatch_P = params.h_spoilage_perishable * (q_P - mu_safe[:, 0]) + (params.p_shortage_perishable + params.h_spoilage_perishable) * shortfall_P
+        mismatch_S = params.h_holding_staple * (q_S - mu_safe[:, 1]) + (params.p_shortage_staple + params.h_holding_staple) * shortfall_S
+    elif is_dro:
         u_P = cp.Variable(N, nonneg=True)
         u_S = cp.Variable(N, nonneg=True)
         # Vectorized 2nd-order cone constraints: || [q_i - mu_i, std_i] ||_2 <= u_i
@@ -732,6 +758,7 @@ def run_policy_suite_on_trajectory(
     epsilon_dp: float = 0.5,
     policies: list[str] | None = None,
     seed: int = 101,
+    nonneg_support: bool = False,
 ) -> pd.DataFrame:
     """
     Evaluate selected policies across all evaluation periods t = M, ..., M + T_eval - 1
@@ -877,6 +904,7 @@ def run_policy_suite_on_trajectory(
                     use_equity_cvar=True,
                     use_vuln_weights=True,
                     use_perishable_floor=True,
+                    nonneg_support=nonneg_support,
                 )
                 priv_exposed = 0
             elif pol == "EB_DP_NoDeconv_DRO":
@@ -889,6 +917,7 @@ def run_policy_suite_on_trajectory(
                     use_equity_cvar=True,
                     use_vuln_weights=True,
                     use_perishable_floor=True,
+                    nonneg_support=nonneg_support,
                 )
                 priv_exposed = 0
             elif pol == "Deconvolved_Utilitarian_DRO":
@@ -901,6 +930,20 @@ def run_policy_suite_on_trajectory(
                     use_equity_cvar=False,
                     use_vuln_weights=False,
                     use_perishable_floor=False,
+                    nonneg_support=nonneg_support,
+                )
+                priv_exposed = 0
+            elif pol == "PPERM_DRO_Scarf":
+                # Ablation of nonnegative support (Theorem 1 R-support Scarf outer relaxation)
+                x_sol, rt = solve_socp_dispatch(
+                    eco, params,
+                    mu_hat=mu_eb,
+                    sigma_sq_amb=sigma_sq_pperm,
+                    hub_supply_cap=hub_cap_pperm,
+                    use_equity_cvar=True,
+                    use_vuln_weights=True,
+                    use_perishable_floor=True,
+                    nonneg_support=False,
                 )
                 priv_exposed = 0
             elif pol == "PPERM_DRO":
@@ -912,6 +955,7 @@ def run_policy_suite_on_trajectory(
                     use_equity_cvar=True,
                     use_vuln_weights=True,
                     use_perishable_floor=True,
+                    nonneg_support=nonneg_support,
                 )
                 priv_exposed = 0
             elif pol == "Oracle_Equity_DRO":
@@ -923,6 +967,7 @@ def run_policy_suite_on_trajectory(
                     use_equity_cvar=True,
                     use_vuln_weights=True,
                     use_perishable_floor=True,
+                    nonneg_support=nonneg_support,
                 )
                 priv_exposed = 1
             else:

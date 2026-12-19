@@ -1,26 +1,25 @@
-# Deconvolved Distributionally Robust Optimization for Equitable Food-Bank Allocation under Differential Privacy (`PPERM-DRO` & `PPERM-ADMM`)
+# Nonnegative-Support Deconvolved DRO and a Constrained Semismooth Newton Augmented Lagrangian Algorithm for Equitable Food-Bank Allocation under Differential Privacy (`PPERM-DRO` & `PPERM-SSNAL`)
 
-**Target Journal:** *INFORMS Journal on Computing* (IJOC — Area: *Computational Modeling & Applications*)  
+**Target Journal:** *Computers & Operations Research* (COR, Elsevier)  
 **Author:** Quang-Vinh Dang, British University Vietnam, Hung Yen, Vietnam (`vinh.dq4@buv.edu.vn`, ORCID: [0000-0002-3877-8024](https://orcid.org/0000-0002-3877-8024))  
 **License:** Eclipse Public License v2.0 (see [`LICENSE`](LICENSE))
 
-### Quick IJOC Manuscript Downloads (`manuscript_ijoc/`)
-- **Main Manuscript PDF (IJOC Format: $\le 25$ pages, 12pt, 1.5-spaced, 1-in margins, Linearized `PDF-1.4`):** [Download IJOC_Manuscript.pdf](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript_ijoc/IJOC_Manuscript.pdf) · [View on GitHub](manuscript_ijoc/IJOC_Manuscript.pdf)
-- **Online Supplement / Electronic Companion PDF ($\le 10$ pages — Full Proofs & Parameter Calibrations):** [Download IJOC_Online_Supplement.pdf](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript_ijoc/IJOC_Online_Supplement.pdf) · [View on GitHub](manuscript_ijoc/IJOC_Online_Supplement.pdf)
-- **Complete 1-Click ScholarOne Submission ZIP (Main PDF + Online Supplement PDF + Cover Letter + Full LaTeX/BibTeX/300-DPI Figure Archive):** [Download IJOC_ScholarOne_Submission_Package.zip](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript_ijoc/IJOC_ScholarOne_Submission_Package.zip)
-- **IJOC Cover Letter (`.docx`):** [Download IJOC_Cover_Letter.docx](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript_ijoc/IJOC_Cover_Letter.docx)
+### Quick COR Manuscript Downloads (`manuscript_cor/`)
+- **Main Manuscript PDF (Elsevier `elsarticle` Format: 12pt, 1.5-spaced, Linearized `PDF-1.4`):** [Download COR_Manuscript.pdf](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript_cor/COR_Manuscript.pdf) · [View on GitHub](manuscript_cor/COR_Manuscript.pdf)
+- **COR Cover Letter (`.pdf`):** [Download COR_Cover_Letter.pdf](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript_cor/COR_Cover_Letter.pdf)
+- **Complete 1-Click Editorial Manager Submission ZIP (Main PDF + Highlights + Cover Letter + Full LaTeX/BibTeX/300-DPI Figure Archive):** [Download COR_EditorialManager_Submission_Package.zip](https://raw.githubusercontent.com/vinhqdang/food_security_distribution/main/manuscript_cor/COR_EditorialManager_Submission_Package.zip)
 
 ---
 
 ## Overview
 
-This repository provides the complete data-processing pipelines, mathematical optimization models, license-free operator-splitting solver, computational benchmarks, and publication figure generators for **`PPERM-DRO`** (*Privacy-Preserving Equitable Responsiveness Mechanism via Deconvolved Distributionally Robust Optimization*) and **`PPERM-ADMM`**.
+This repository provides the complete data-processing pipelines, mathematical optimization models, constrained second-order Semismooth Newton Augmented Lagrangian solver, computational benchmarks, and publication figure generators for **`PPERM-DRO`** (*Privacy-Preserving Equitable Responsiveness Mechanism via Deconvolved Distributionally Robust Optimization*) and **`PPERM-SSNAL`**.
 
 Key methodological and computational components:
-1. **Valid $m$-Invariant R\'enyi-DP Accounting & Empirical-Bayes Precision Shrinkage:** Ensures rigorous weekly $(\varepsilon, \delta)$-DP composition across $m$ sub-weekly sensing updates with positivity-preserving post-processing.
-2. **Known-Noise Variance Deconvolution & One-Sided Cantelli Hub Duality:** Separates known exogenous DP variance from latent physical demand and donor-supply volatility to prevent double-buffered perishable spoilage.
-3. **Compact Lorentz Second-Order Cone Program (SOCP) with Road-Impedance $\mathrm{CVaR}_{0.90}$ Governance:** Embeds tract-level road-network driving impedance (`DD_SRAM` vs. `SD_SRAM`) and 20-year `STARS` retail exit churn across 84,119 audited US Census tracts.
-4. **License-Free Inexact Proximal Consensus ADMM (`PPERM-ADMM`):** Pure-NumPy solver achieving $O(HN \log N + J_r N)$ per-iteration complexity and $O(1/K)$ ergodic convergence under summable inner KKT residuals, scaling up to $N = 4{,}000$ census tracts (108,001 conic variables).
+1. **Valid $m$-Invariant R\'enyi-DP Accounting & Empirical-Bayes Precision Shrinkage:** Ensures rigorous weekly event-level $(\varepsilon, \delta)$-DP composition across $m$ sub-weekly sensing updates with positivity-preserving post-processing.
+2. **Known-Noise Variance Deconvolution & Conservative Cantelli Hub Supply Bound:** Separates known exogenous DP variance from latent physical demand and donor-supply volatility to prevent double-buffered perishable spoilage.
+3. **Lifted Nonnegative-Support ($D \ge 0$) Lorentz SOCP with Road-Impedance $\mathrm{CVaR}_{0.90}$ Governance:** Embeds tract-level road-network driving impedance (`DD_SRAM` vs. `SD_SRAM`) and 20-year `STARS` retail exit churn across 84,119 audited US Census tracts.
+4. **Constrained Semismooth Newton Augmented Lagrangian (`PPERM-SSNAL`):** Pure-NumPy second-order solver exploiting an exact $H \times H$ dual-hub complementarity SSN reduction and an exact $O(N)$ nonsymmetric arrowhead Schur-complement SSN step directly on the projected KKT residual, scaling up to $N = 8{,}000$ census tracts (296,001 lifted SOCP variables).
 
 ---
 

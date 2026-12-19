@@ -37,33 +37,35 @@ plt.rcParams.update({
 
 
 def build_fig7() -> None:
+    df_v2 = pd.read_csv(RESULTS / "ssnal_v2_kkt_benchmark.csv")
     df_3w = pd.read_csv(RESULTS / "ssnal_3way_benchmark.csv")
     df_tr = pd.read_csv(RESULTS / "ssnal_convergence_trace.csv")
     df_nn = pd.read_csv(RESULTS / "ssnal_nonneg_vs_scarf.csv")
 
     fig, axes = plt.subplots(1, 3, figsize=(15.4, 4.4), dpi=300)
 
-    # Panel (a): 3-way scalability
+    # Panel (a): 4-solver scalability up to N = 8,000 (Clarabel, SCS, SSNAL, ADMM)
     ax = axes[0]
-    N = df_3w["N_tracts"].values
-    ax.plot(N, df_3w["clarabel_sec"], "o-", color="#b91c1c", lw=2.2, ms=6, label="Clarabel ($D\\geq 0$ SOCP)")
-    ax.plot(N, df_3w["ssnal_cold_sec"], "s-", color="#1d4ed8", lw=2.2, ms=5.5, label="PPERM-SSNAL Cold (0.07% gap)")
-    ax.plot(N, df_3w["ssnal_warm_sec"], "^-", color="#0f766e", lw=2.2, ms=6, label="PPERM-SSNAL Warm (0.03% gap)")
-    ax.plot(N, df_3w["admm_warm_sec"], "d--", color="#d97706", lw=1.8, ms=5, label="PPERM-ADMM Warm (0.54% gap)")
+    N = df_v2["N_tracts"].values
+    ax.plot(N, df_v2["clarabel_1e7_sec"], "o-", color="#b91c1c", lw=2.2, ms=6, label="Clarabel ($10^{-7}$ SOCP)")
+    ax.plot(N, df_v2["scs_1e4_sec"], "v-.", color="#7c3aed", lw=1.9, ms=5.5, label="SCS ($10^{-4}$ Conic Splitting)")
+    ax.plot(N, df_v2["ssnal_cold_sec"], "s-", color="#1d4ed8", lw=2.1, ms=5.5, label="PPERM-SSNAL Cold (+0.001% gap)")
+    ax.plot(N, df_v2["ssnal_warm_sec"], "^-", color="#0f766e", lw=2.2, ms=6, label="PPERM-SSNAL Warm (+0.002% gap)")
+    ax.plot(df_3w["N_tracts"].values, df_3w["admm_warm_sec"], "d--", color="#d97706", lw=1.7, ms=5, label="PPERM-ADMM Warm (0.54% gap)")
     ax.set_yscale("log")
     ax.set_xlabel("Census Tracts ($N$)")
     ax.set_ylabel("Wall-Clock Solve Time (s, log scale)")
-    ax.set_title("(a) 3-Way Scalability up to $N = 8{,}000$")
+    ax.set_title("(a) Solver Scalability up to $N = 8{,}000$")
     ax.set_ylim(0.06, 95)
     ax.grid(True, which="both", ls="--", alpha=0.28)
-    ax.legend(loc="upper left", frameon=True, framealpha=0.92)
+    ax.legend(loc="upper left", frameon=True, framealpha=0.92, fontsize=7.1)
 
-    r8 = df_3w.iloc[-1]
+    r8 = df_v2.iloc[-1]
     ax.annotate(
-        f"N=8,000:\nSSNAL-W: {r8['ssnal_warm_speedup']:.1f}x ({r8['ssnal_warm_gap_pct']:.3f}% gap)\nADMM-W: {r8['admm_warm_speedup']:.0f}x ({r8['admm_warm_gap_pct']:.2f}% gap)",
+        f"N=8,000:\nSSNAL-W: {r8['speedup_vs_cl1e7_warm']:.1f}x vs Clarabel\n({r8['ssnal_warm_gap_pct']:+.3f}% gap, KKT {r8['ssnal_warm_orig_kkt']:.1e})",
         xy=(8000, r8["ssnal_warm_sec"]),
-        xytext=(2500, 0.42),
-        fontsize=7.5,
+        xytext=(2400, 0.35),
+        fontsize=7.3,
         bbox=dict(boxstyle="round,pad=0.3", fc="#f0fdfa", ec="#0f766e", lw=0.9),
         arrowprops=dict(arrowstyle="->", color="#0f766e", lw=1.0),
     )

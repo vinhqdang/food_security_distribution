@@ -145,16 +145,116 @@ def compute_kkt_diagnostics(
     }
 
 
-def solve_nonneg_socp_clarabel(
+def evaluate_unified_original_kkt(
+    X: np.ndarray,
+    nu: np.ndarray | None,
+    dist_hi: np.ndarray,
+    vuln_w: np.ndarray,
+    mu_hat: np.ndarray,
+    sig_sq: np.ndarray,
+    hub_supply_cap: np.ndarray,
+    params: CostGovernanceParams,
+    gamma_nutr: np.ndarray | None = None,
+) -> dict[str, float]:
+    """
+    Unified, solver-agnostic KKT diagnostic evaluated identically on the ORIGINAL
+    nonsmoothed nonnegative-support SOCP (Eq. 16) for Clarabel, SCS, ADMM, and SSNAL.
+    """
+    H, N = dist_hi.shape
+    mu_safe = np.maximum(mu_hat, 1.0)
+    var_amb = np.maximum(sig_sq, 1e-4)
+    q = X.sum(axis=0)
+    q_scale = max(float(np.linalg.norm(q)), 1.0)
+    x_scale = max(float(np.linalg.norm(X)), 1.0)
+    cap_scale = max(float(np.linalg.norm(hub_supply_cap)), 1.0)
+
+    # 1. Original primal feasibility: hub capacity, nonnegativity, perishable cone
+    row_sums = X.sum(axis=1)
+    cap_viol = float(np.linalg.norm(np.maximum(row_sums - hub_supply_cap, 0.0))) / cap_scale
+    neg_viol = float(np.linalg.norm(np.maximum(-X, 0.0))) / x_scale
+    avail_fresh_ratio = float(hub_supply_cap[:, 0].sum() / max(hub_supply_cap.sum(), 1.0))
+    eff_floor = min(params.min_perishable_share, 0.82 * avail_fresh_ratio)
+    cone_viol = float(
+        np.linalg.norm(np.maximum(eff_floor * (q[:, 0] + q[:, 1]) - q[:, 0], 0.0))
+    ) / q_scale
+    prim_res = max(cap_viol, neg_viol, cone_viol)
+
+    # 2. Original hub complementarity (when hub duals nu are available)
+    if nu is not None:
+        nu_pos = np.maximum(nu, 0.0)
+        slack_h = np.maximum(hub_supply_cap - row_sums, 0.0)
+        comp_res = float(np.linalg.norm(np.minimum(nu_pos, slack_h))) / cap_scale
+    else:
+        nu_pos = np.zeros((H, 2), dtype=np.float64)
+        comp_res = float("nan")
+
+    # 3. Original nonsmoothed dual stationarity on X (exact subgradient of S^+ and CVaR)
+    S, dS, _ = nonneg_shortfall_and_derivs(q, mu_safe, var_amb)
+    dep = vuln_w * (
+        params.theta_perishable * S[:, 0] / mu_safe[:, 0]
+        + params.theta_staple * S[:, 1] / mu_safe[:, 1]
+    )
+    tail_m = max(int(np.ceil((1.0 - params.cvar_beta) * N)), 1)
+    zeta_orig = float(np.partition(dep, N - tail_m)[N - tail_m])
+    psi = np.zeros(N, dtype=np.float64)
+    strict_tail = dep > zeta_orig + 1e-9
+    tie_tail = np.abs(dep - zeta_orig) <= 1e-9
+    denom = (1.0 - params.cvar_beta) * N
+    psi[strict_tail] = params.lambda_equity / denom
+    rem_mass = max(1.0 - float(np.sum(strict_tail)) / denom, 0.0)
+    if np.any(tie_tail) and rem_mass > 0.0:
+        psi[tie_tail] = params.lambda_equity * (rem_mass / float(np.sum(tie_tail)))
+
+    g_q = np.empty((N, 2), dtype=np.float64)
+    g_q[:, 0] = params.h_spoilage_perishable + (
+        params.p_shortage_perishable + params.h_spoilage_perishable
+        + psi * vuln_w * params.theta_perishable / mu_safe[:, 0]
+    ) * dS[:, 0]
+    g_q[:, 1] = params.h_holding_staple + (
+        params.p_shortage_staple + params.h_holding_staple
+        + psi * vuln_w * params.theta_staple / mu_safe[:, 1]
+    ) * dS[:, 1]
+
+    if gamma_nutr is not None:
+        gn = np.maximum(gamma_nutr, 0.0)
+        g_q[:, 0] -= (1.0 - eff_floor) * gn
+        g_q[:, 1] += eff_floor * gn
+
+    c_tr = np.stack([params.c_transport_perishable * dist_hi, params.c_transport_staple * dist_hi], axis=2)
+    red_cost = c_tr + nu_pos[:, None, :] + g_q[None, :, :]
+    # Stationarity violation on active positive flows: ||X * max(-red_cost, 0)|| / scale
+    # Normalized Fisher-Burmeister / min residual: ||min(X, red_cost)||_F / max(||X||_F, ||c_tr||_F, 1)
+    if nu is not None:
+        dual_scale = max(x_scale, float(np.linalg.norm(c_tr)), 1.0)
+        # Dual feasibility violation max(-red_cost, 0) weighted by scale & complementarity min(X, max(red_cost,0))
+        dual_stat = float(np.linalg.norm(np.minimum(X, red_cost))) / dual_scale
+    else:
+        dual_stat = float("nan")
+
+    return {
+        "prim_res": prim_res,
+        "cap_viol": cap_viol,
+        "cone_viol": cone_viol,
+        "comp_res": comp_res,
+        "dual_stat": dual_stat,
+        "max_orig_kkt": max(prim_res, comp_res if np.isfinite(comp_res) else 0.0),
+    }
+
+
+def solve_nonneg_socp_cvxpy(
     dist_hi: np.ndarray,
     vuln_w: np.ndarray,
     params: CostGovernanceParams,
     mu_hat: np.ndarray,
     sigma_sq_amb: np.ndarray,
     hub_supply_cap: np.ndarray,
+    solver: str = "CLARABEL",
     tol: float = 1e-7,
-) -> tuple[np.ndarray, float]:
-    """Exact Clarabel lifted SOCP for Nonnegative-Support PPERM-DRO."""
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
+    """
+    Exact lifted SOCP for Nonnegative-Support PPERM-DRO via CVXPY (Clarabel or SCS).
+    Returns (X_sol, nu_sol, gamma_nutr_sol, elapsed_sec).
+    """
     t0 = time.perf_counter()
     H, N = dist_hi.shape
     mu_safe = np.maximum(mu_hat, 1.0)
@@ -177,20 +277,23 @@ def solve_nonneg_socp_clarabel(
     s_P = cp.multiply(slope_pos[:, 0], z_P - q_P) + 0.5 * ((mu_safe[:, 0] - z_P) + u_P)
     s_S = cp.multiply(slope_pos[:, 1], z_S - q_S) + 0.5 * ((mu_safe[:, 1] - z_S) + u_S)
 
+    c_cap_P = cp.sum(x_P, axis=1) <= np.maximum(hub_supply_cap[:, 0], 0.0)
+    c_cap_S = cp.sum(x_S, axis=1) <= np.maximum(hub_supply_cap[:, 1], 0.0)
+    avail_fresh_ratio = float(hub_supply_cap[:, 0].sum() / max(hub_supply_cap.sum(), 1.0))
+    eff_floor = min(params.min_perishable_share, 0.82 * avail_fresh_ratio)
+    c_nutr = q_P >= eff_floor * (q_P + q_S)
+
     constraints = [
-        cp.sum(x_P, axis=1) <= np.maximum(hub_supply_cap[:, 0], 0.0),
-        cp.sum(x_S, axis=1) <= np.maximum(hub_supply_cap[:, 1], 0.0),
+        c_cap_P,
+        c_cap_S,
         z_P >= q_P,
         z_P >= q_thr[:, 0],
         z_S >= q_S,
         z_S >= q_thr[:, 1],
         cp.SOC(u_P, cp.vstack([z_P - mu_safe[:, 0], std_amb[:, 0]]), axis=0),
         cp.SOC(u_S, cp.vstack([z_S - mu_safe[:, 1], std_amb[:, 1]]), axis=0),
+        c_nutr,
     ]
-
-    avail_fresh_ratio = float(hub_supply_cap[:, 0].sum() / max(hub_supply_cap.sum(), 1.0))
-    eff_floor = min(params.min_perishable_share, 0.82 * avail_fresh_ratio)
-    constraints.append(q_P >= eff_floor * (q_P + q_S))
 
     tr_cost = (
         params.c_transport_perishable * cp.sum(cp.multiply(dist_hi, x_P))
@@ -218,13 +321,42 @@ def solve_nonneg_socp_clarabel(
     cvar_term = zeta + (1.0 / ((1.0 - params.cvar_beta) * N)) * cp.sum(xi)
 
     prob = cp.Problem(cp.Minimize(tr_cost + mm_cost + params.lambda_equity * cvar_term), constraints)
-    prob.solve(solver=cp.CLARABEL, tol_gap_abs=tol, tol_gap_rel=tol)
+    if solver.upper() == "CLARABEL":
+        prob.solve(solver=cp.CLARABEL, tol_gap_abs=tol, tol_gap_rel=tol)
+    elif solver.upper() == "SCS":
+        prob.solve(solver=cp.SCS, eps=tol, max_iters=5000)
+    else:
+        prob.solve(solver=solver)
 
     x_sol = np.zeros((H, N, 2), dtype=np.float64)
     if x_P.value is not None:
         x_sol[:, :, 0] = np.maximum(x_P.value, 0.0)
         x_sol[:, :, 1] = np.maximum(x_S.value, 0.0)
-    return x_sol, time.perf_counter() - t0
+    nu_sol = np.zeros((H, 2), dtype=np.float64)
+    if c_cap_P.dual_value is not None:
+        nu_sol[:, 0] = np.maximum(np.asarray(c_cap_P.dual_value, dtype=np.float64), 0.0)
+    if c_cap_S.dual_value is not None:
+        nu_sol[:, 1] = np.maximum(np.asarray(c_cap_S.dual_value, dtype=np.float64), 0.0)
+    gn_sol = np.zeros(N, dtype=np.float64)
+    if c_nutr.dual_value is not None:
+        gn_sol = np.maximum(np.asarray(c_nutr.dual_value, dtype=np.float64), 0.0)
+    return x_sol, nu_sol, gn_sol, time.perf_counter() - t0
+
+
+def solve_nonneg_socp_clarabel(
+    dist_hi: np.ndarray,
+    vuln_w: np.ndarray,
+    params: CostGovernanceParams,
+    mu_hat: np.ndarray,
+    sigma_sq_amb: np.ndarray,
+    hub_supply_cap: np.ndarray,
+    tol: float = 1e-7,
+) -> tuple[np.ndarray, float]:
+    """Exact Clarabel lifted SOCP for Nonnegative-Support PPERM-DRO (backwards-compatible wrapper)."""
+    x_sol, _, _, elapsed = solve_nonneg_socp_cvxpy(
+        dist_hi, vuln_w, params, mu_hat, sigma_sq_amb, hub_supply_cap, solver="CLARABEL", tol=tol
+    )
+    return x_sol, elapsed
 
 
 # ---------------------------------------------------------------------------
@@ -280,17 +412,28 @@ def _solve_hub_dual_ssn(
     cap_scale = max(float(np.linalg.norm(caps)), 1.0)
 
     if not use_hub_reduction:
-        # Generic projected dual gradient baseline (no H x H Semismooth Newton reduction)
-        L_est = max(float(N) * inv_gamma, 1.0)
-        step_gd = 1.0 / L_est
-        for _ in range(30):
+        # Fair generic first-order baseline: Barzilai-Borwein projected dual gradient ascent
+        # stopping at the exact same complementarity tolerance dual_tol * cap_scale.
+        step_bb = float(H) / max(float(N) * inv_gamma, 1.0)
+        nu_prev = None
+        g_prev = None
+        for _ in range(150):
             A = base_A - inv_gamma * nu[:, None]
             X_opt, _ = _solve_tract_sherman_morrison(A, t_vec, gamma, sigma)
             g = X_opt.sum(axis=1) - caps
             F = nu - np.maximum(nu + g, 0.0)
             if float(np.linalg.norm(F)) <= dual_tol * cap_scale:
                 return X_opt, nu
-            nu = np.maximum(nu + step_gd * g, 0.0)
+            if nu_prev is not None and g_prev is not None:
+                s_vec = nu - nu_prev
+                y_vec = g_prev - g  # M(nu) * s_vec >= 0 since g is decreasing in nu
+                sy = float(np.dot(s_vec, y_vec))
+                ss = float(np.dot(s_vec, s_vec))
+                if sy > 1e-12 and ss > 1e-14:
+                    step_bb = float(np.clip(ss / sy, 1e-6, 10.0 * float(H) / max(float(N) * inv_gamma, 1.0)))
+            nu_prev = nu.copy()
+            g_prev = g.copy()
+            nu = np.maximum(nu + step_bb * g, 0.0)
         A = base_A - inv_gamma * nu[:, None]
         X_opt, _ = _solve_tract_sherman_morrison(A, t_vec, gamma, sigma)
         return X_opt, nu

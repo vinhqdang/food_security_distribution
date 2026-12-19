@@ -30,9 +30,9 @@ from src.models.pperm_dro import (
 )
 from src.models.pperm_ssnal import (
     exact_nonneg_dro_obj,
-    solve_nonneg_socp_clarabel,
+    solve_nonneg_socp_cvxpy,
     solve_pperm_ssnal,
-    compute_kkt_diagnostics,
+    evaluate_unified_original_kkt,
 )
 
 RESULTS_DIR = Path("results")
@@ -40,7 +40,7 @@ RESULTS_DIR.mkdir(exist_ok=True)
 
 
 def run_exp_a_kkt_benchmark() -> None:
-    print("\n=== Exp A: Apples-to-Apples KKT & Runtime Benchmark (N=500..8,000) ===", flush=True)
+    print("\n=== Exp A: Unified KKT & Runtime Benchmark (Clarabel, SCS, PPERM-SSNAL; N=500..8,000) ===", flush=True)
     params = CostGovernanceParams()
     scales = [(500, 4), (1000, 8), (2000, 10), (4000, 12), (8000, 16)]
     rows = []
@@ -56,48 +56,81 @@ def run_exp_a_kkt_benchmark() -> None:
             np.full(H, 0.80 * mu_hat[:, 1].sum() / H),
         ])
 
-        x_cl7, t_cl7 = solve_nonneg_socp_clarabel(dist_hi, vuln_w, params, mu_hat, sig_sq, cap, tol=1e-7)
+        x_cl7, nu_cl7, gn_cl7, t_cl7 = solve_nonneg_socp_cvxpy(
+            dist_hi, vuln_w, params, mu_hat, sig_sq, cap, solver="CLARABEL", tol=1e-7
+        )
         o_cl = exact_nonneg_dro_obj(x_cl7, dist_hi, vuln_w, mu_hat, sig_sq, params)
-        x_cl4, t_cl4 = solve_nonneg_socp_clarabel(dist_hi, vuln_w, params, mu_hat, sig_sq, cap, tol=1e-4)
+        kkt_cl7 = evaluate_unified_original_kkt(x_cl7, nu_cl7, dist_hi, vuln_w, mu_hat, sig_sq, cap, params, gn_cl7)
+
+        x_cl4, nu_cl4, gn_cl4, t_cl4 = solve_nonneg_socp_cvxpy(
+            dist_hi, vuln_w, params, mu_hat, sig_sq, cap, solver="CLARABEL", tol=1e-4
+        )
         o_cl4 = exact_nonneg_dro_obj(x_cl4, dist_hi, vuln_w, mu_hat, sig_sq, params)
+        kkt_cl4 = evaluate_unified_original_kkt(x_cl4, nu_cl4, dist_hi, vuln_w, mu_hat, sig_sq, cap, params, gn_cl4)
+
+        x_scs, nu_scs, gn_scs, t_scs = solve_nonneg_socp_cvxpy(
+            dist_hi, vuln_w, params, mu_hat, sig_sq, cap, solver="SCS", tol=1e-4
+        )
+        o_scs = exact_nonneg_dro_obj(x_scs, dist_hi, vuln_w, mu_hat, sig_sq, params)
+        kkt_scs = evaluate_unified_original_kkt(x_scs, nu_scs, dist_hi, vuln_w, mu_hat, sig_sq, cap, params, gn_scs)
 
         res_c = solve_pperm_ssnal(dist_hi, vuln_w, params, mu_hat, sig_sq, cap, max_outer=25, tol=5e-4)
         o_c = exact_nonneg_dro_obj(res_c["x"], dist_hi, vuln_w, mu_hat, sig_sq, params)
+        kkt_c = evaluate_unified_original_kkt(
+            res_c["x"], res_c["state"]["nu"], dist_hi, vuln_w, mu_hat, sig_sq, cap, params
+        )
 
         # Rolling week t+1
         mu_hat2 = mu_hat * rng.uniform(0.95, 1.05, size=mu_hat.shape)
         cap2 = cap * rng.uniform(0.96, 1.04, size=cap.shape)
-        x_cl2, t_cl2 = solve_nonneg_socp_clarabel(dist_hi, vuln_w, params, mu_hat2, sig_sq, cap2, tol=1e-7)
+        x_cl2, _, _, t_cl2 = solve_nonneg_socp_cvxpy(
+            dist_hi, vuln_w, params, mu_hat2, sig_sq, cap2, solver="CLARABEL", tol=1e-7
+        )
         o_cl2 = exact_nonneg_dro_obj(x_cl2, dist_hi, vuln_w, mu_hat2, sig_sq, params)
-        x_cl2_4, t_cl2_4 = solve_nonneg_socp_clarabel(dist_hi, vuln_w, params, mu_hat2, sig_sq, cap2, tol=1e-4)
+        _, _, _, t_cl2_4 = solve_nonneg_socp_cvxpy(
+            dist_hi, vuln_w, params, mu_hat2, sig_sq, cap2, solver="CLARABEL", tol=1e-4
+        )
 
-        res_w = solve_pperm_ssnal(dist_hi, vuln_w, params, mu_hat2, sig_sq, cap2, max_outer=25, tol=5e-4, warm_start=res_c["state"])
+        res_w = solve_pperm_ssnal(
+            dist_hi, vuln_w, params, mu_hat2, sig_sq, cap2, max_outer=25, tol=5e-4, warm_start=res_c["state"]
+        )
         o_w = exact_nonneg_dro_obj(res_w["x"], dist_hi, vuln_w, mu_hat2, sig_sq, params)
+        kkt_w = evaluate_unified_original_kkt(
+            res_w["x"], res_w["state"]["nu"], dist_hi, vuln_w, mu_hat2, sig_sq, cap2, params
+        )
 
         row = {
             "N_tracts": N, "H_hubs": H, "lifted_vars": 2 * H * N + 5 * N + 1,
             "clarabel_1e7_sec": 0.5 * (t_cl7 + t_cl2),
+            "clarabel_1e7_orig_kkt": kkt_cl7["max_orig_kkt"],
+            "clarabel_1e7_dual_stat": kkt_cl7["dual_stat"],
             "clarabel_1e4_sec": 0.5 * (t_cl4 + t_cl2_4),
             "clarabel_1e4_gap_pct": 100.0 * (o_cl4 - o_cl) / abs(o_cl),
+            "clarabel_1e4_orig_kkt": kkt_cl4["max_orig_kkt"],
+            "scs_1e4_sec": t_scs,
+            "scs_1e4_gap_pct": 100.0 * (o_scs - o_cl) / abs(o_cl),
+            "scs_1e4_orig_kkt": kkt_scs["max_orig_kkt"],
+            "scs_1e4_dual_stat": kkt_scs["dual_stat"],
             "ssnal_cold_sec": res_c["runtime_sec"],
             "ssnal_cold_gap_pct": 100.0 * (o_c - o_cl) / abs(o_cl),
+            "ssnal_cold_orig_kkt": kkt_c["max_orig_kkt"],
+            "ssnal_cold_dual_stat": kkt_c["dual_stat"],
             "ssnal_cold_cons_res": res_c["kkt"]["cons_res"],
-            "ssnal_cold_cap_viol": res_c["kkt"]["cap_viol"],
-            "ssnal_cold_comp_res": res_c["kkt"]["comp_res"],
             "ssnal_warm_sec": res_w["runtime_sec"],
             "ssnal_warm_gap_pct": 100.0 * (o_w - o_cl2) / abs(o_cl2),
+            "ssnal_warm_orig_kkt": kkt_w["max_orig_kkt"],
+            "ssnal_warm_dual_stat": kkt_w["dual_stat"],
             "ssnal_warm_cons_res": res_w["kkt"]["cons_res"],
-            "ssnal_warm_cap_viol": res_w["kkt"]["cap_viol"],
-            "ssnal_warm_comp_res": res_w["kkt"]["comp_res"],
             "speedup_vs_cl1e7_warm": (0.5 * (t_cl7 + t_cl2)) / max(res_w["runtime_sec"], 1e-6),
             "speedup_vs_cl1e4_warm": (0.5 * (t_cl4 + t_cl2_4)) / max(res_w["runtime_sec"], 1e-6),
+            "speedup_vs_scs_warm": t_scs / max(res_w["runtime_sec"], 1e-6),
         }
         rows.append(row)
         print(
-            f"  N={N:4d} H={H:2d} | Cl(1e-7)={row['clarabel_1e7_sec']:6.3f}s Cl(1e-4)={row['clarabel_1e4_sec']:6.3f}s | "
-            f"SSNAL-C={row['ssnal_cold_sec']:5.3f}s (gap={row['ssnal_cold_gap_pct']:+.3f}%, kkt={res_c['kkt']['max_kkt']:.2e}) | "
-            f"SSNAL-W={row['ssnal_warm_sec']:5.3f}s (gap={row['ssnal_warm_gap_pct']:+.3f}%, kkt={res_w['kkt']['max_kkt']:.2e}, "
-            f"{row['speedup_vs_cl1e7_warm']:.1f}x vs 1e-7, {row['speedup_vs_cl1e4_warm']:.1f}x vs 1e-4)",
+            f"  N={N:4d} H={H:2d} | Cl(1e-7)={row['clarabel_1e7_sec']:6.3f}s (kkt={kkt_cl7['max_orig_kkt']:.1e}) | "
+            f"SCS(1e-4)={t_scs:6.3f}s (gap={row['scs_1e4_gap_pct']:+.3f}%, kkt={kkt_scs['max_orig_kkt']:.1e}) | "
+            f"SSNAL-C={row['ssnal_cold_sec']:5.3f}s (gap={row['ssnal_cold_gap_pct']:+.3f}%, kkt={kkt_c['max_orig_kkt']:.1e}) | "
+            f"SSNAL-W={row['ssnal_warm_sec']:5.3f}s (gap={row['ssnal_warm_gap_pct']:+.3f}%, {row['speedup_vs_cl1e7_warm']:.1f}x vs Cl, {row['speedup_vs_scs_warm']:.1f}x vs SCS)",
             flush=True,
         )
 
@@ -106,11 +139,11 @@ def run_exp_a_kkt_benchmark() -> None:
 
 
 def run_exp_b_algorithmic_ablation() -> None:
-    print("\n=== Exp B: 4-Way Algorithmic Ablation (Isolating Hub SSN & Arrowhead SSN) ===", flush=True)
+    print("\n=== Exp B: Fair 4-Way Algorithmic Ablation (BB Dual Ascent vs. Hub SSN & Arrowhead SSN) ===", flush=True)
     params = CostGovernanceParams()
     scales = [(1000, 8), (2000, 10), (4000, 12)]
     variants = [
-        ("Generic_ALM_No_Reductions", False, False),
+        ("Generic_ALM_BB_PG", False, False),
         ("ALM_Hub_SSN_Only", True, False),
         ("ALM_Arrowhead_SSN_Only", False, True),
         ("Full_PPERM_SSNAL", True, True),
@@ -126,7 +159,9 @@ def run_exp_b_algorithmic_ablation() -> None:
             np.full(H, 0.78 * mu_hat[:, 0].sum() / H),
             np.full(H, 0.80 * mu_hat[:, 1].sum() / H),
         ])
-        x_cl, t_cl = solve_nonneg_socp_clarabel(dist_hi, vuln_w, params, mu_hat, sig_sq, cap, tol=1e-7)
+        x_cl, _, _, t_cl = solve_nonneg_socp_cvxpy(
+            dist_hi, vuln_w, params, mu_hat, sig_sq, cap, solver="CLARABEL", tol=1e-7
+        )
         o_cl = exact_nonneg_dro_obj(x_cl, dist_hi, vuln_w, mu_hat, sig_sq, params)
 
         for vname, use_hub, use_arr in variants:
@@ -137,21 +172,24 @@ def run_exp_b_algorithmic_ablation() -> None:
             )
             o_v = exact_nonneg_dro_obj(res["x"], dist_hi, vuln_w, mu_hat, sig_sq, params)
             gap = 100.0 * (o_v - o_cl) / abs(o_cl)
+            ukkt = evaluate_unified_original_kkt(
+                res["x"], res["state"]["nu"], dist_hi, vuln_w, mu_hat, sig_sq, cap, params
+            )
             row = {
                 "N_tracts": N, "H_hubs": H, "variant": vname,
                 "runtime_sec": res["runtime_sec"],
                 "outer_iters": res["iters"],
                 "gap_pct": gap,
                 "cons_res": res["kkt"]["cons_res"],
-                "cap_viol": res["kkt"]["cap_viol"],
-                "comp_res": res["kkt"]["comp_res"],
-                "max_kkt": res["kkt"]["max_kkt"],
+                "cap_viol": ukkt["cap_viol"],
+                "comp_res": ukkt["comp_res"],
+                "orig_kkt": ukkt["max_orig_kkt"],
                 "clarabel_sec": t_cl,
             }
             rows.append(row)
             print(
-                f"  N={N:4d} | {vname:26s} | t={res['runtime_sec']:5.3f}s | gap={gap:+.3f}% | "
-                f"cons={res['kkt']['cons_res']:.2e} | cap={res['kkt']['cap_viol']:.2e} | comp={res['kkt']['comp_res']:.2e}",
+                f"  N={N:4d} | {vname:24s} | t={res['runtime_sec']:6.3f}s | gap={gap:+.3f}% | "
+                f"cons={res['kkt']['cons_res']:.2e} | cap={ukkt['cap_viol']:.2e} | comp={ukkt['comp_res']:.2e}",
                 flush=True,
             )
 

@@ -202,7 +202,7 @@ def run_benchmark_a_and_b() -> None:
 
 
 def run_benchmark_c_deconvolved_wdro() -> None:
-    print("\n=== Benchmark C: DP-SAA vs Naive DP-WDRO vs Deconvolved DP-WDRO vs PPERM-DRO ===", flush=True)
+    print("\n=== Benchmark C: DP-SAA vs Naive DP-WDRO vs Deconvolved DP-WDRO vs PPERM-DRO (Theory-Aligned) ===", flush=True)
     params = CostGovernanceParams()
     regions = ["Baltimore_Urban_MD", "Mississippi_Delta_MS", "Appalachia_Coalfield_KY"]
     eps_list = [0.25, 0.50, 1.00]
@@ -215,38 +215,40 @@ def run_benchmark_c_deconvolved_wdro() -> None:
         traj = simulate_ecosystem_trajectories(eco, params, n_eval_periods=T_eval, shock_severity=1.0, seed=3030)
         D_sig = traj["D_signal"]
         D_real = traj["D_realized"]
-        A_don = traj["A_donor_true"]
+        A_don_clip = traj["A_donor_clipped"]
         A_tot = traj["A_total_true"]
         delta_vec = float(np.hypot(params.sensitivity_demand_P, params.sensitivity_demand_S))
+        delta_sup_l2 = 2.0 * float(params.donor_dev_clip_radius)
 
         for eps in eps_list:
             rng = np.random.default_rng(7000 + int(eps * 100) + len(rid))
             # Exact valid m-invariant (eps, delta)-DP variance (Proposition 1)
             sig_rdp_d = sigma_rdp_gaussian(delta_vec, eps, params.delta_dp, params.n_subweekly_queries)
             var_dp_d = sig_rdp_d ** 2
-            sig_rdp_s = sigma_rdp_gaussian(params.sensitivity_donor_store, eps, params.delta_dp, params.n_subweekly_queries)
+            # Store-week replacement DP on L2-clipped deviations (Delta_sup = 2 * C_dev)
+            sig_rdp_s = sigma_rdp_gaussian(delta_sup_l2, eps, params.delta_dp, params.n_subweekly_queries)
             var_dp_s = sig_rdp_s ** 2
 
             Y_rdp = D_sig + rng.normal(0.0, np.sqrt(var_dp_d), size=D_sig.shape)
-            G_rdp = A_don + rng.normal(0.0, np.sqrt(var_dp_s * eco.hub_donor_counts[None, :, None]), size=A_don.shape)
+            G_rdp = A_don_clip + rng.normal(0.0, np.sqrt(var_dp_s), size=A_don_clip.shape)
 
             for t in range(M, M + T_eval):
                 hist_Y = Y_rdp[t - M : t]
                 hist_G = G_rdp[t - M : t]
 
-                # Deconvolved EB + Cantelli hub supply
+                # Deconvolved EB + exact Cantelli hub supply (c_sup = 1.0, deterministic TEFAP floor)
                 s_var_G = np.var(hist_G, axis=0, ddof=1)
-                dp_var_G_mat = var_dp_s * eco.hub_donor_counts[:, None]
+                dp_var_G_mat = np.full_like(s_var_G, var_dp_s)
                 v_dec_G = np.maximum((0.10 * eco.hub_donor_mean) ** 2, s_var_G - dp_var_G_mat)
                 gam_G = v_dec_G / (v_dec_G + dp_var_G_mat + 1e-9)
                 G_eb = gam_G * G_rdp[t] + (1.0 - gam_G) * eco.hub_donor_mean
                 tau_G = (v_dec_G * dp_var_G_mat) / (v_dec_G + dp_var_G_mat + 1e-9)
                 cantelli_mult = np.sqrt((1.0 - params.supply_reliability_alpha) / params.supply_reliability_alpha)
-                cap_dec = np.maximum(
-                    eco.hub_tefap + G_eb - 0.55 * cantelli_mult * np.sqrt(tau_G + 0.25 * v_dec_G),
-                    0.35 * eco.hub_tefap,
+                cap_dec = eco.hub_tefap + np.maximum(
+                    G_eb - cantelli_mult * np.sqrt(tau_G + 0.25 * v_dec_G),
+                    0.0,
                 )
-                cap_naive = np.maximum(eco.hub_tefap + G_rdp[t], 0.35 * eco.hub_tefap)
+                cap_naive = eco.hub_tefap + np.maximum(G_rdp[t], 0.0)
 
                 # Deconvolved EB demand moments
                 s_var_Y = np.var(hist_Y, axis=0, ddof=1)
@@ -265,7 +267,7 @@ def run_benchmark_c_deconvolved_wdro() -> None:
                     ("DP_SAA", lambda: solve_saa_or_wdro_dispatch(eco, params, hist_Y, cap_naive, wasserstein_radius=0.0)),
                     ("Naive_DP_WDRO", lambda: solve_saa_or_wdro_dispatch(eco, params, hist_Y, cap_naive, wasserstein_radius=0.25)),
                     ("Deconvolved_DP_WDRO", lambda: solve_saa_or_wdro_dispatch(eco, params, hist_Y_dec, cap_dec, wasserstein_radius=0.25)),
-                    ("PPERM_DRO", lambda: solve_socp_dispatch(eco, params, mu_eb, sig_amb_dec, cap_dec, True, True, True)),
+                    ("PPERM_DRO", lambda: solve_socp_dispatch(eco, params, mu_eb, sig_amb_dec, cap_dec, True, True, True, nonneg_support=True)),
                 ]:
                     x_plan, dt = fn()
                     rationed_cases = float(np.sum(np.maximum(x_plan.sum(axis=1) - A_tot[t], 0.0)))
@@ -291,7 +293,7 @@ def run_benchmark_c_deconvolved_wdro() -> None:
 
 
 def run_benchmark_d_param_sensitivity() -> None:
-    print("\n=== Benchmark D: Operational Parameter Sensitivity Sweep (Baltimore, eps=0.5) ===", flush=True)
+    print("\n=== Benchmark D: Operational Parameter Sensitivity Sweep (Baltimore, eps=0.5, Exact D>=0) ===", flush=True)
     eco = load_regional_ecosystem("Baltimore_Urban_MD")
     base_params = CostGovernanceParams()
     traj = simulate_ecosystem_trajectories(eco, base_params, n_eval_periods=16, shock_severity=1.0, seed=2026)
@@ -316,6 +318,7 @@ def run_benchmark_d_param_sensitivity() -> None:
             eco, p, traj, epsilon_dp=0.5,
             policies=["No_Share_Siloed", "Naive_DP_DRO", "PPERM_DRO"],
             seed=42,
+            nonneg_support=True,
         )
         agg = res_df.groupby("policy", as_index=False)[
             ["total_social_cost", "perishable_waste_rate", "cvar90_weighted_deprivation", "small_tract_fill_rate"]

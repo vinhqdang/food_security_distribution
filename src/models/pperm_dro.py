@@ -805,6 +805,74 @@ def evaluate_dispatch_realization(
     }
 
 
+def compute_predictive_moments(
+    eco: RegionalEcosystem,
+    params: CostGovernanceParams,
+    hist_Y: np.ndarray,
+    Y_t: np.ndarray,
+    hist_G: np.ndarray,
+    G_t: np.ndarray,
+    sig_rdp_vec: np.ndarray,
+    hub_dp_std_rdp: np.ndarray,
+) -> dict[str, np.ndarray]:
+    """
+    Single-source-of-truth statistical filtering, known-noise variance deconvolution,
+    and one-sided Cantelli hub capacity calibration shared across all experimental suites.
+    """
+    M = hist_Y.shape[0]
+    cantelli_mult = np.sqrt((1.0 - params.supply_reliability_alpha) / params.supply_reliability_alpha) * params.cantelli_scale
+
+    # Rolling empirical noisy sample variance across past M cycles
+    s2_rdp_hist = np.var(hist_Y, axis=0, ddof=1)  # (N, 2)
+
+    # Known-noise variance deconvolution for demand
+    min_var_floor = (0.10 * eco.mu_prior) ** 2
+    raw_demand_diff = s2_rdp_hist - (sig_rdp_vec[None, :] ** 2)
+    deconv_sig_var = np.maximum(raw_demand_diff, min_var_floor)
+    demand_floor_hit = raw_demand_diff < min_var_floor
+
+    # Empirical-Bayes precision-weighted shrinkage with DP-preserving positivity clipping (mu_min = 1.0)
+    gamma_eb = deconv_sig_var / (deconv_sig_var + (sig_rdp_vec[None, :] ** 2) + 1e-8)
+    mu_eb = np.maximum(gamma_eb * Y_t + (1.0 - gamma_eb) * eco.mu_prior, 1.0)
+
+    # Posterior unresolved demand variance: filtered signal error + intra-period realization shock
+    post_sig_err = (deconv_sig_var * (sig_rdp_vec[None, :] ** 2)) / (deconv_sig_var + (sig_rdp_vec[None, :] ** 2) + 1e-8)
+    intra_shock_var = 0.47 * deconv_sig_var * (1.0 + 1.0 / M)
+    sigma_sq_pperm = post_sig_err + intra_shock_var
+
+    # Upstream Hub Supply Deconvolution & EB Shrinkage (Prop. 3 on nonnegative donor stream + deterministic TEFAP)
+    s2_hub_rdp = np.var(hist_G, axis=0, ddof=1)
+    deconv_hub_var = np.maximum(s2_hub_rdp - (hub_dp_std_rdp ** 2), (0.08 * eco.hub_donor_mean) ** 2)
+    gamma_hub = deconv_hub_var / (deconv_hub_var + (hub_dp_std_rdp ** 2) + 1e-8)
+    donor_eb = np.maximum(gamma_hub * G_t + (1.0 - gamma_hub) * eco.hub_donor_mean, 0.0)
+    post_hub_err = (deconv_hub_var * (hub_dp_std_rdp ** 2)) / (deconv_hub_var + (hub_dp_std_rdp ** 2) + 1e-8)
+    hub_cap_pperm = eco.hub_tefap + np.maximum(donor_eb - cantelli_mult * np.sqrt(post_hub_err), 0.0)
+
+    # Naive DP point estimates & un-deconvolved variances (exact Prop. 2 when naive_var_mult = 1.0)
+    mu_naive_dp = np.maximum(Y_t, 1.0)
+    sigma_sq_naive_dro = s2_rdp_hist * params.naive_var_mult
+    hub_cap_naive_lp = eco.hub_tefap + np.maximum(G_t, 0.0)
+    hub_cap_naive_dro = eco.hub_tefap + np.maximum(
+        np.maximum(G_t, 0.0) - cantelli_mult * np.sqrt(s2_hub_rdp),
+        0.0,
+    )
+
+    return {
+        "s2_rdp_hist": s2_rdp_hist,
+        "deconv_sig_var": deconv_sig_var,
+        "demand_floor_hit": demand_floor_hit,
+        "mu_eb": mu_eb,
+        "sigma_sq_pperm": sigma_sq_pperm,
+        "donor_eb": donor_eb,
+        "post_hub_err": post_hub_err,
+        "hub_cap_pperm": hub_cap_pperm,
+        "mu_naive_dp": mu_naive_dp,
+        "sigma_sq_naive_dro": sigma_sq_naive_dro,
+        "hub_cap_naive_lp": hub_cap_naive_lp,
+        "hub_cap_naive_dro": hub_cap_naive_dro,
+    }
+
+
 def run_policy_suite_on_trajectory(
     eco: RegionalEcosystem,
     params: CostGovernanceParams,
@@ -858,51 +926,25 @@ def run_policy_suite_on_trajectory(
     z_donor = rng.standard_normal(size=(total_T, H, 2))
     G_rdp = A_donor_clip + z_donor * hub_dp_std_rdp[None, :, :]
 
-    # All privacy-preserving baselines (Naive_DP_Equity_LP, Naive_DP_DRO, EB_DP_NoDeconv_DRO,
-    # Deconvolved_Utilitarian_DRO, PPERM_DRO) observe the exact same (eps, delta)-DP release (Y_rdp, G_rdp).
-    Y_cls = Y_rdp
-    G_cls = G_rdp
-
     records = []
-    cantelli_mult = np.sqrt((1.0 - params.supply_reliability_alpha) / params.supply_reliability_alpha) * params.cantelli_scale
 
     for t in range(M, total_T):
         hist_slice = slice(t - M, t)
-
-        # Rolling empirical noisy sample variance across past M cycles
-        s2_rdp_hist = np.var(Y_rdp[hist_slice], axis=0, ddof=1)      # (N, 2)
-        s2_cls_hist = np.var(Y_cls[hist_slice], axis=0, ddof=1)      # (N, 2)
         s2_true_hist = np.var(D_real[hist_slice] - D_sig[hist_slice], axis=0, ddof=1)
 
-        # Known-noise variance deconvolution
-        min_var_floor = (0.10 * eco.mu_prior) ** 2
-        deconv_sig_var = np.maximum(s2_rdp_hist - (sig_rdp_vec[None, :] ** 2), min_var_floor)
-
-        # Empirical-Bayes precision-weighted shrinkage with DP-preserving positivity clipping (mu_min = 1.0)
-        gamma_eb = deconv_sig_var / (deconv_sig_var + (sig_rdp_vec[None, :] ** 2) + 1e-8)
-        mu_eb = np.maximum(gamma_eb * Y_rdp[t] + (1.0 - gamma_eb) * eco.mu_prior, 1.0)
-
-        # Posterior unresolved demand variance: filtered signal error + intra-period realization shock (~0.47 * signal var)
-        post_sig_err = (deconv_sig_var * (sig_rdp_vec[None, :] ** 2)) / (deconv_sig_var + (sig_rdp_vec[None, :] ** 2) + 1e-8)
-        intra_shock_var = 0.47 * deconv_sig_var * (1.0 + 1.0 / M)
-        sigma_sq_pperm = post_sig_err + intra_shock_var
-
-        # Upstream Hub Supply Deconvolution & EB Shrinkage (exact Prop. 3 on nonnegative donor stream + deterministic TEFAP)
-        s2_hub_rdp = np.var(G_rdp[hist_slice], axis=0, ddof=1)
-        deconv_hub_var = np.maximum(s2_hub_rdp - (hub_dp_std_rdp ** 2), (0.08 * eco.hub_donor_mean) ** 2)
-        gamma_hub = deconv_hub_var / (deconv_hub_var + (hub_dp_std_rdp ** 2) + 1e-8)
-        donor_eb = np.maximum(gamma_hub * G_rdp[t] + (1.0 - gamma_hub) * eco.hub_donor_mean, 0.0)
-        post_hub_err = (deconv_hub_var * (hub_dp_std_rdp ** 2)) / (deconv_hub_var + (hub_dp_std_rdp ** 2) + 1e-8)
-        hub_cap_pperm = eco.hub_tefap + np.maximum(donor_eb - cantelli_mult * np.sqrt(post_hub_err), 0.0)
-
-        # Naive DP point estimates & un-deconvolved variances (exact Prop. 2 when naive_var_mult = 1.0)
-        mu_naive_dp = np.maximum(Y_cls[t], 1.0)
-        sigma_sq_naive_dro = s2_cls_hist * params.naive_var_mult
-        hub_cap_naive_lp = eco.hub_tefap + np.maximum(G_cls[t], 0.0)
-        hub_cap_naive_dro = eco.hub_tefap + np.maximum(
-            np.maximum(G_cls[t], 0.0) - cantelli_mult * np.sqrt(np.var(G_cls[hist_slice], axis=0, ddof=1)),
-            0.0,
+        mom = compute_predictive_moments(
+            eco, params,
+            Y_rdp[hist_slice], Y_rdp[t],
+            G_rdp[hist_slice], G_rdp[t],
+            sig_rdp_vec, hub_dp_std_rdp,
         )
+        mu_eb = mom["mu_eb"]
+        sigma_sq_pperm = mom["sigma_sq_pperm"]
+        hub_cap_pperm = mom["hub_cap_pperm"]
+        mu_naive_dp = mom["mu_naive_dp"]
+        sigma_sq_naive_dro = mom["sigma_sq_naive_dro"]
+        hub_cap_naive_lp = mom["hub_cap_naive_lp"]
+        hub_cap_naive_dro = mom["hub_cap_naive_dro"]
 
         for pol in policies:
             if pol == "No_Share_Siloed":

@@ -136,56 +136,48 @@ def run_clipping_calibration() -> None:
 
 
 def run_table11b_finite_sample_calibration() -> None:
-    print("\n=== [2] Table 11B: Finite-Sample (M=16) Calibration Diagnostics (Aligned Donor DP) ===", flush=True)
+    print("\n=== [2] Table 11B: Finite-Sample (M=16) Calibration Diagnostics (Single-Source compute_predictive_moments) ===", flush=True)
+    from src.models.pperm_dro import compute_predictive_moments
+
     params = CostGovernanceParams()
     M = params.history_window
     T_eval = 16
     delta_vec = float(np.hypot(params.sensitivity_demand_P, params.sensitivity_demand_S))
     delta_sup = 2.0 * float(params.donor_dev_clip_radius)
-    cantelli_mult = np.sqrt((1.0 - params.supply_reliability_alpha) / params.supply_reliability_alpha)
 
     rows = []
     for eps in [0.25, 0.50, 1.00]:
         sig_d = sigma_rdp_gaussian(delta_vec, eps, params.delta_dp, params.n_subweekly_queries)
-        var_d = sig_d ** 2
+        sig_rdp_vec = np.array([sig_d, sig_d])
         sig_s = sigma_rdp_gaussian(delta_sup, eps, params.delta_dp, params.n_subweekly_queries)
-        var_s = sig_s ** 2
 
         floor_hits, cov1_list, cov2_list = [], [], []
         feas_cant, feas_naive = [], []
 
         for r_idx, rid in enumerate(REGIONS):
             eco = load_regional_ecosystem(rid)
+            H = eco.dist_hi.shape[0]
+            hub_dp_std_rdp = np.full((H, 2), sig_s, dtype=float)
             traj = simulate_ecosystem_trajectories(eco, params, n_eval_periods=T_eval, shock_severity=1.0, seed=5000 + r_idx)
             rng = np.random.default_rng(6000 + int(eps * 100) + r_idx)
             Y_rdp = traj["D_signal"] + rng.normal(0.0, sig_d, size=traj["D_signal"].shape)
             G_rdp = traj["A_donor_clipped"] + rng.normal(0.0, sig_s, size=traj["A_donor_clipped"].shape)
 
             for t in range(M, M + T_eval):
-                hist_Y = Y_rdp[t - M : t]
-                s_var_Y = np.var(hist_Y, axis=0, ddof=1)
-                floor_Y = (0.12 * eco.mu_prior) ** 2
-                raw_diff = s_var_Y - var_d
-                floor_hits.append(float(np.mean(raw_diff < floor_Y)))
-                v_dec = np.maximum(floor_Y, raw_diff)
-                gam = v_dec / (v_dec + var_d + 1e-9)
-                mu_eb = np.maximum(gam * Y_rdp[t] + (1.0 - gam) * eco.mu_prior, 1.0)
-                tau_Y = (v_dec * var_d) / (v_dec + var_d + 1e-9)
-                sig_pred = np.sqrt(tau_Y + (0.35 + 1.0 / M) * v_dec)
-                err = np.abs(traj["D_realized"][t] - mu_eb)
+                mom = compute_predictive_moments(
+                    eco, params,
+                    Y_rdp[t - M : t], Y_rdp[t],
+                    G_rdp[t - M : t], G_rdp[t],
+                    sig_rdp_vec, hub_dp_std_rdp,
+                )
+                floor_hits.append(float(np.mean(mom["demand_floor_hit"])))
+                sig_pred = np.sqrt(mom["sigma_sq_pperm"])
+                err = np.abs(traj["D_realized"][t] - mom["mu_eb"])
                 cov1_list.append(float(np.mean(err <= 1.0 * sig_pred)))
                 cov2_list.append(float(np.mean(err <= 2.0 * sig_pred)))
 
-                hist_G = G_rdp[t - M : t]
-                s_var_G = np.var(hist_G, axis=0, ddof=1)
-                v_dec_G = np.maximum((0.10 * eco.hub_donor_mean) ** 2, s_var_G - var_s)
-                gam_G = v_dec_G / (v_dec_G + var_s + 1e-9)
-                G_eb = gam_G * G_rdp[t] + (1.0 - gam_G) * eco.hub_donor_mean
-                tau_G = (v_dec_G * var_s) / (v_dec_G + var_s + 1e-9)
-                cap_cant = eco.hub_tefap + np.maximum(G_eb - cantelli_mult * np.sqrt(tau_G + 0.25 * v_dec_G), 0.0)
-                cap_naive = eco.hub_tefap + np.maximum(G_rdp[t], 0.0)
-                feas_cant.append(float(np.mean(cap_cant <= traj["A_total_true"][t] + 1e-4)))
-                feas_naive.append(float(np.mean(cap_naive <= traj["A_total_true"][t] + 1e-4)))
+                feas_cant.append(float(np.mean(mom["hub_cap_pperm"] <= traj["A_total_true"][t] + 1e-4)))
+                feas_naive.append(float(np.mean(mom["hub_cap_naive_lp"] <= traj["A_total_true"][t] + 1e-4)))
 
         rows.append({
             "epsilon": eps,
@@ -283,10 +275,9 @@ def print_regional_privacy_crossover() -> None:
 
 if __name__ == "__main__":
     run_clipping_calibration()
-    run_benchmark_c_deconvolved_wdro()
     run_table11b_finite_sample_calibration()
     run_table11c_prior_bias()
     run_benchmark_d_param_sensitivity()
     run_table9a_shock_stress()
     print_regional_privacy_crossover()
-    print("\n[DONE] Round-8 computational sync complete!", flush=True)
+    print("\n[DONE] Round-8/9 unified computational sync complete!", flush=True)

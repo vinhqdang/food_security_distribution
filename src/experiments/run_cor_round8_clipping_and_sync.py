@@ -273,6 +273,62 @@ def print_regional_privacy_crossover() -> None:
     print(pd.DataFrame(rows).to_string(index=False), flush=True)
 
 
+def run_adaptive_floor_audit() -> None:
+    print("\n=== [6] Adaptive Effective Nutritional Floor Audit (640 Ecosystem-Weeks) ===", flush=True)
+    from src.models.pperm_dro import compute_predictive_moments
+
+    params = CostGovernanceParams()
+    M = params.history_window
+    delta_vec = float(np.hypot(params.sensitivity_demand_P, params.sensitivity_demand_S))
+    delta_sup = 2.0 * float(params.donor_dev_clip_radius)
+    sig_d = sigma_rdp_gaussian(delta_vec, 0.50, params.delta_dp, params.n_subweekly_queries)
+    sig_s = sigma_rdp_gaussian(delta_sup, 0.50, params.delta_dp, params.n_subweekly_queries)
+    sig_rdp_vec = np.array([sig_d, sig_d])
+
+    rows = []
+    for target_pi in [0.20, 0.32, 0.45]:
+        n_tot = 0
+        n_relaxed = 0
+        eff_vals = []
+        for r_idx, rid in enumerate(REGIONS):
+            eco = load_regional_ecosystem(rid)
+            H = eco.dist_hi.shape[0]
+            hub_dp_std = np.full((H, 2), sig_s, dtype=float)
+            for s_idx in range(10):
+                traj = simulate_ecosystem_trajectories(
+                    eco, params, n_eval_periods=16, shock_severity=1.0,
+                    seed=2026 + 1000 * r_idx + 17 * s_idx,
+                )
+                rng = np.random.default_rng(101 + 1000 * r_idx + 17 * s_idx)
+                Y_rdp = traj["D_signal"] + rng.standard_normal(traj["D_signal"].shape) * sig_rdp_vec[None, None, :]
+                G_rdp = traj["A_donor_clipped"] + rng.standard_normal(traj["A_donor_clipped"].shape) * hub_dp_std[None, :, :]
+                for t in range(M, M + 16):
+                    mom = compute_predictive_moments(
+                        eco, params, Y_rdp[t - M : t], Y_rdp[t],
+                        G_rdp[t - M : t], G_rdp[t], sig_rdp_vec, hub_dp_std,
+                    )
+                    cap = mom["hub_cap_pperm"]
+                    avail_ratio = float(cap[:, 0].sum() / max(cap.sum(), 1.0))
+                    eff = min(target_pi, 0.82 * avail_ratio)
+                    n_tot += 1
+                    if eff < target_pi - 1e-9:
+                        n_relaxed += 1
+                    eff_vals.append(eff)
+        rows.append({
+            "target_pi_P": target_pi,
+            "relaxed_weeks": n_relaxed,
+            "total_weeks": n_tot,
+            "relaxed_pct": 100.0 * n_relaxed / n_tot,
+            "mean_eff_floor": float(np.mean(eff_vals)),
+            "min_eff_floor": float(np.min(eff_vals)),
+            "max_eff_floor": float(np.max(eff_vals)),
+        })
+    df_fl = pd.DataFrame(rows)
+    df_fl.to_csv(RESULTS_DIR / "cor_round9_adaptive_floor_audit.csv", index=False)
+    print(df_fl.to_string(index=False), flush=True)
+    print("[OK] Saved cor_round9_adaptive_floor_audit.csv", flush=True)
+
+
 if __name__ == "__main__":
     run_clipping_calibration()
     run_table11b_finite_sample_calibration()
@@ -280,4 +336,5 @@ if __name__ == "__main__":
     run_benchmark_d_param_sensitivity()
     run_table9a_shock_stress()
     print_regional_privacy_crossover()
+    run_adaptive_floor_audit()
     print("\n[DONE] Round-8/9 unified computational sync complete!", flush=True)

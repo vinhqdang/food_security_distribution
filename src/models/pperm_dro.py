@@ -856,6 +856,10 @@ def compute_predictive_moments(
         np.maximum(G_t, 0.0) - cantelli_mult * np.sqrt(s2_hub_rdp),
         0.0,
     )
+    hub_cap_eb_nodeconv = eco.hub_tefap + np.maximum(
+        donor_eb - cantelli_mult * np.sqrt(s2_hub_rdp),
+        0.0,
+    )
 
     return {
         "s2_rdp_hist": s2_rdp_hist,
@@ -870,6 +874,7 @@ def compute_predictive_moments(
         "sigma_sq_naive_dro": sigma_sq_naive_dro,
         "hub_cap_naive_lp": hub_cap_naive_lp,
         "hub_cap_naive_dro": hub_cap_naive_dro,
+        "hub_cap_eb_nodeconv": hub_cap_eb_nodeconv,
     }
 
 
@@ -1010,8 +1015,8 @@ def run_policy_suite_on_trajectory(
                 x_sol, rt = solve_socp_dispatch(
                     eco, params,
                     mu_hat=mu_eb,
-                    sigma_sq_amb=s2_rdp_hist * params.naive_var_mult,
-                    hub_supply_cap=eco.hub_tefap + np.maximum(donor_eb - cantelli_mult * np.sqrt(s2_hub_rdp), 0.0),
+                    sigma_sq_amb=mom["sigma_sq_naive_dro"],
+                    hub_supply_cap=mom["hub_cap_eb_nodeconv"],
                     use_equity_cvar=True,
                     use_vuln_weights=True,
                     use_perishable_floor=True,

@@ -43,7 +43,7 @@ Limits on these findings:
 - Realized demand variance is 15-18% below the nominal value.
 - "Estimated" and "calibrated" differ in both the shrinkage weight (mean) and the ambiguity variance. The gap cannot be attributed to variance alone.
 - Public baselines equal the simulator's centres, up to about 1%, which favours every policy that relies on them.
-- Dockside rationing carries no cost in the simulator. This favours unbuffered supply, so finding 1 may weaken or reverse once rationing is priced.
+- Dockside rationing carries no cost in the simulator. This favours unbuffered supply, so finding 1 depends on the price of rationing (Section 4).
 
 ## 3. Proposed paper
 
@@ -53,7 +53,7 @@ Limits on these findings:
 
 **Candidate answer, to be proved and tested:** The noise itself is not the obstacle, since a correctly weighted signal can be discounted. The obstacle is learning the weight from few noisy periods. For a Gaussian signal with variance v, noise variance s and M periods, the relative standard error of the deconvolved variance is approximately sqrt(2/(M-1)) (1 + s/v), before truncation at the floor. It grows without bound as privacy tightens or tracts get smaller.
 
-**Theory to develop** (none of this is proved yet):
+**Theory to develop** (none of this is proved yet; numerical evidence is in Section 4):
 
 1. The cost of a plug-in policy relative to the correctly weighted policy, as a function of s/v and M.
 2. A threshold on s/v and M beyond which the plug-in policy does worse than public data alone.
@@ -67,9 +67,45 @@ Item 3 is the main methodological contribution. If it cannot be shown to beat bo
 
 **Target:** about 25-30 pages, two or three main results, five or six policies, three experiments.
 
-## 4. Order of work
+## 4. Results of the first two steps
 
-1. Price dockside rationing and rerun the factorial.
-2. Build and test the pooled-variance rule, varying M, epsilon and the bias of the public baseline.
-3. Prove items 1-2 for the single-tract problem, then item 3.
-4. Write the new manuscript from a blank outline, not by trimming the COR version.
+**Target journal:** *International Transactions in Operational Research* (Wiley / IFORS).
+
+### Price of dockside rationing
+
+At epsilon = 0.5 the Cantelli buffer pays for itself only if each rationed case costs more than $38.8 on top of the shortage already charged (20,018 / 515.5 cases). The perishable shortage penalty in the model is $28.
+
+### Variance rule
+
+`src/experiments/run_pooled_variance_rule.py` compares three deployable estimators of the signal variance, with formulas fixed before the runs: the submitted plug-in estimator, a regional pooled estimator, and an adaptive estimator that shrinks each tract toward the pooled value. Eight configurations cover history length (M = 8, 16, 52), biased or randomly wrong public baselines, and strongly unequal volatility across tracts. Results are in `results/pooled_variance_rule.csv` and `results/pooled_variance_contrasts.csv`.
+
+Adaptive rule, difference in mean weekly cost ($, negative is cheaper):
+
+| eps | vs plug-in, base | vs plug-in, range over 8 configurations | vs public data, base | vs public data, range |
+| :--- | ---: | ---: | ---: | ---: |
+| 0.1 | -29,316 | -45,990 to -21,491 | +967 | -2,412 to +2,752 |
+| 0.25 | -9,760 | -23,008 to -5,915 | -1,278 | -6,644 to -1,095 |
+| 0.5 | -3,289 | -8,691 to -857 | -4,173 | -13,590 to -4,087 |
+| 1.0 | -1,217 | -3,289 to +61 | -8,614 | -22,748 to -8,528 |
+| 2.0 | -460 | -1,330 to +109 | -12,882 | -30,092 to -12,438 |
+
+- For epsilon of 0.25 and above, the adaptive rule beats public data in all eight configurations, and every 95% interval excludes zero.
+- At epsilon = 0.1 it usually costs slightly more than public data. The paper must not claim that it always helps.
+- It is never more than $109 worse than the plug-in rule. The simpler pooled rule is slightly better when tracts have similar volatility, but up to $2,473 worse than plug-in when volatility differs strongly. The adaptive rule is therefore the one to propose.
+
+Limits to state in the paper:
+
+- "Public data" here means a public demand baseline with the nominal variance. All policies share the same privately filtered supply estimate.
+- In the unequal-volatility configurations that nominal variance is out of date. Against a public policy given the true variance, the adaptive rule loses at epsilon = 0.1, ties or loses at 0.25, and wins from 0.5.
+- All rules still use the simulator's intra-week variance ratio (0.47). Sensitivity to it is untested.
+- Runs with different M use different demand draws, so they are not paired with each other.
+- Intervals are not adjusted for multiple comparisons.
+- Shrinking variances is a standard statistical idea. The contribution has to be the decision-level result: when a private signal is worth using, and what guarantee the rule gives.
+
+## 5. Order of work
+
+1. Done: price of dockside rationing, and the variance rule.
+2. Prove, for the single-tract problem, the cost of estimating the variance and the threshold beyond which public data is better. Then seek a guarantee for the adaptive rule.
+3. Test sensitivity to the 0.47 ratio, and a fallback to public data at very low epsilon.
+4. Check novelty against small-area variance estimation as well as DRO with noisy data.
+5. Write the new manuscript from a blank outline, not by trimming the COR version.

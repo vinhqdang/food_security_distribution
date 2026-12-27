@@ -1,0 +1,224 @@
+\section{When a private demand signal is worth using}
+\label{sec:theory}
+
+This section studies one location and one product. It answers two questions. Does privacy noise make a demand signal useless? If not, how much history does a plug-in rule need before using the signal is better than ignoring it?
+
+\subsection{Setting}
+
+Demand is $D=S+\xi$, where $S$ is known locally before dispatch and $\xi$ occurs after dispatch. The planner knows the public mean $m=\mathbb{E}[S]$ but observes $S$ only through the private report $Y=S+\eta$, where $\eta$ is the privacy noise. We write
+\[
+\operatorname{Var}(S)=v>0,\qquad \operatorname{Var}(\eta)=n>0,\qquad \operatorname{Var}(\xi)=\kappa v,\quad \kappa>0,
+\]
+with $\mathbb{E}[\xi]=\mathbb{E}[\eta]=0$ and $S,\xi,\eta$ mutually uncorrelated. The noise variance $n$ is known because the privacy mechanism is public, and $\kappa$ is treated as known. The signal variance $v$ is not known. Realized demand is never released without noise, because it is the protected quantity, so the planner has only past private reports from which to estimate $v$. A quantity $q$ costs $p(D-q)^++h(q-D)^+$ with $p>h>0$. Let
+\[
+c=\frac{p-h}{2\sqrt{ph}},\qquad k=\frac{p+h}{2\sqrt{ph}}=\sqrt{1+c^2},\qquad \rho=\frac{p-h}{p+h}=\frac{c}{k}.
+\]
+
+A planner who believes that the signal variance equals $x>0$ uses the weight and predictive variance
+\[
+g(x)=\frac{x}{x+n},\qquad \Sigma(x)=\frac{xn}{x+n}+\kappa x,
+\]
+and orders
+\begin{equation}
+q_x(Y)=m+g(x)(Y-m)+c\sqrt{\Sigma(x)}.
+\label{eq:rule}
+\end{equation}
+The last term is the buffer of \citet{scarf1958minmax}. Let $\mathcal{P}$ be the set of joint laws of $(S,\xi,\eta)$ with the moments above. Uncorrelated variables may still be dependent, so $\mathcal{P}$ includes laws in which the noise depends on the signal. It is larger than the set of laws that an actual privacy mechanism can produce, and the resulting cost guarantee is conservative. The guaranteed cost of believing $x$ when the truth is $v$ is
+\[
+C(x)=\sup_{\mathbb{P}\in\mathcal{P}}\mathbb{E}_{\mathbb{P}}\bigl[p(D-q_x(Y))^++h(q_x(Y)-D)^+\bigr].
+\]
+The benchmark is the best policy that ignores $Y$. It orders $m+c\sqrt{(1+\kappa)v}$ and has guaranteed cost $C_0=\sqrt{ph(1+\kappa)v}$ \citep{scarf1958minmax}. This benchmark is favourable to public data, since it is given the true $v$. Theorem~\ref{thm:fair} below uses a benchmark that must estimate $v$ as well. Throughout, ``better'' refers to guaranteed cost.
+
+\subsection{The cost of a wrong variance}
+
+\begin{theorem}
+\label{thm:cost}
+Let $R(x)$ be the variance of $D-m-g(x)(Y-m)$. For every $x>0$:
+\begin{enumerate}
+\item[(a)] $C(x)=\frac{p+h}{2}\sqrt{R(x)+c^2\Sigma(x)}-\frac{p-h}{2}\,c\sqrt{\Sigma(x)}$;
+\item[(b)] $R(x)-R(v)=\dfrac{n^2(x-v)^2}{(x+n)^2(v+n)}$ and $\Sigma(x)-R(x)=(x-v)\left[\dfrac{n^2}{(x+n)^2}+\kappa\right]$;
+\item[(c)] $C$ is strictly decreasing on $(0,v)$ and strictly increasing on $(v,\infty)$, with $C(v)=\sqrt{ph\,R(v)}$ and $R(v)=\frac{vn}{v+n}+\kappa v$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Let $e=D-m-g(x)(Y-m)$, so $\mathbb{E}[e]=0$, $\operatorname{Var}(e)=R:=R(x)$ and $D-q_x(Y)=e-b$ with $b=c\sqrt{\Sigma(x)}$. The cost equals $\frac{p-h}{2}(e-b)+\frac{p+h}{2}|e-b|$. By the Cauchy--Schwarz inequality $\mathbb{E}|e-b|\le\sqrt{R+b^2}$, which gives the stated value as an upper bound. It is attained. Let $e^*$ have the two-point law with mean $0$ and variance $R$ for which $|e^*-b|$ is constant. Write $e=a^\top U$ with $U=(S-m,\xi,\eta)^\top$ and $a=(1-g,1,-g)^\top$, let $\Lambda=\operatorname{Cov}(U)$ and $\beta=\Lambda a/R$, and set $U^*=\beta e^*+Z$, where $Z$ is independent of $e^*$ with mean zero and covariance $\Lambda-R\beta\beta^\top\succeq0$. Then $\operatorname{Cov}(U^*)=\Lambda$, so the law of $U^*$ defines an element of $\mathcal{P}$. Since $a^\top\beta=1$ and $a^\top(\Lambda-R\beta\beta^\top)a=0$, we have $a^\top U^*=e^*$ almost surely.
+
+(b) For a weight $g$ the residual variance is $(1-g)^2v+g^2n+\kappa v$. This is quadratic in $g$, with second-order coefficient $v+n$ and minimizer $g(v)$. Hence $R(x)-R(v)=(v+n)(g(x)-g(v))^2$, and $g(x)-g(v)=\frac{n(x-v)}{(x+n)(v+n)}$. For the second identity, $(1-g(x))^2x+g(x)^2n=\frac{xn}{x+n}$, so that
+$\Sigma(x)-R(x)=(1-g(x))^2(x-v)+\kappa(x-v)$, and $1-g(x)=\frac{n}{x+n}$.
+
+(c) View the expression in (a) as a function $W(R,b)$ with $b=c\sqrt{\Sigma}$. Then $W_R>0$, and
+$W_b=\frac{p+h}{2}\frac{b}{\sqrt{R+b^2}}-\frac{p-h}{2}$ has the sign of $b^2-c^2R=c^2(\Sigma-R)$. By (b), $\Sigma(x)-R(x)$ has the sign of $x-v$. Also by (b), $R'(x)$ has the sign of $x-v$, because $(x-v)/(x+n)$ is increasing in $x$. Finally $b$ is strictly increasing in $x$. So for $x>v$ both $W_RR'$ and $W_bb'$ are positive, and for $x<v$ both are negative. At $x=v$ we have $\Sigma=R$, and $W=\sqrt{R}\left(\frac{p+h}{2}k-\frac{p-h}{2}c\right)=\sqrt{ph\,R}$.
+\end{proof}
+
+\begin{corollary}
+\label{cor:interval}
+\begin{enumerate}
+\item[(a)] With the correct variance, the private signal lowers the guaranteed cost at every noise level: $C(v)<C_0$ for all $n<\infty$.
+\item[(b)] There are finite thresholds $0<x_-<v<x_+<\infty$ such that $C(x)<C_0$ if and only if $x_-<x<x_+$.
+\item[(c)] With $r=n/v$, as $r\to\infty$,
+\[
+\frac{x_\pm}{v}=1\pm\frac{2}{\rho\sqrt{(1+\kappa)r}}\,(1+o(1)).
+\]
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) $R(v)=\frac{vn}{v+n}+\kappa v<(1+\kappa)v$. (b) As $x\to0^+$, $\Sigma\to0$ and $R\to(1+\kappa)v$, so $C(x)\to kC_0>C_0$. As $x\to\infty$, $R(x)\to n+\kappa v$ and $b\to\infty$, so $C(x)\ge\left(\frac{p+h}{2}-\frac{p-h}{2}\right)b=hb\to\infty$. The claim follows from (a), continuity, and Theorem~\ref{thm:cost}(c).
+
+(c) Put $\theta=x/v$, $\tau=1/r$ and $F(\theta,\tau)=C(\theta v)/\sqrt{phv}$. By Theorem~\ref{thm:cost}, $F$ depends on $(\theta,\tau)$ through
+\[
+\frac{R}{v}=\frac{1}{1+\tau}+\kappa+\frac{\tau(\theta-1)^2}{(1+\theta\tau)^2(1+\tau)},\qquad \frac{\Sigma}{v}=\frac{\theta}{1+\theta\tau}+\kappa\theta,
+\]
+and is smooth near $(1,0)$. It satisfies $\partial_\theta F(1,\tau)=0$ for all $\tau$. Let $\psi(z)=k\sqrt{1+c^2z^2}-c^2z$, so that
+\begin{equation}
+C(x)=\sqrt{ph\,R(x)}\;\psi\!\left(\sqrt{\Sigma(x)/R(x)}\right),\qquad \psi(1)=1,\quad \psi'(1)=0,\quad \psi''(z)=\frac{kc^2}{(1+c^2z^2)^{3/2}}.
+\label{eq:psi}
+\end{equation}
+Then $F(\theta,0)=\sqrt{1+\kappa}\,\psi(\sqrt\theta)$ and $\partial_{\theta\theta}F(1,0)=\sqrt{1+\kappa}\,\psi''(1)/4=\sqrt{1+\kappa}\,\rho^2/4$. The gain from the signal is
+\begin{equation}
+\frac{C_0-C(v)}{\sqrt{phv}}=\sqrt{1+\kappa}-\sqrt{\tfrac{1}{1+\tau}+\kappa}=\frac{\tau}{2\sqrt{1+\kappa}}+O(\tau^2).
+\label{eq:gain}
+\end{equation}
+Fix $\delta_0\in(0,1)$. Since $F(1\pm\delta_0,\tau)-F(1,\tau)$ stays bounded away from zero and the gain vanishes, part (c) of Theorem~\ref{thm:cost} gives $x_\pm/v\to1$. Equating $\frac18\sqrt{1+\kappa}\,\rho^2(\theta-1)^2(1+o(1))$ with \eqref{eq:gain} gives the result.
+\end{proof}
+
+Part (a) says that noise alone is never a reason to discard a private signal. Part (c) gives the difficulty: as privacy tightens, the range of variance estimates for which the signal helps shrinks to a point.
+
+\subsection{How much history is needed}
+
+Suppose that $v$ is estimated from $M\ge2$ past reports with sample variance $s^2$, by
+\begin{equation}
+\hat v=\max\{\varphi v,\;s^2-n\},\qquad 0<\varphi<1 .
+\label{eq:plugin}
+\end{equation}
+The floor represents a known lower bound $v_{\min}<v$, and we write $\varphi=v_{\min}/v$, held fixed. The past reports are independent of the current $(S,\xi,\eta)$, so the expected guaranteed cost of the estimated rule is $\mathbb{E}[C(\hat v)]$. We first need a bound that holds for every $x$.
+
+\begin{proposition}
+\label{prop:bound}
+For every $x>0$, $0\le C(x)-C(v)\le K(v)(x-v)^2$, where
+\[
+K(v)=\sqrt{ph}\left[\frac{1}{2(v+n)\sqrt{R(v)}}+\frac{kc^2(1+\kappa)^2}{2R(v)^{3/2}}\right].
+\]
+Hence any estimator $\hat v>0$ that is independent of the current period and satisfies $K(v)\,\mathbb{E}[(\hat v-v)^2]<C_0-C(v)$ gives $\mathbb{E}[C(\hat v)]<C_0$.
+\end{proposition}
+
+\begin{proof}
+The lower bound is Theorem~\ref{thm:cost}(c). Write $R=R(x)$, $\Sigma=\Sigma(x)$ and $z=\sqrt{\Sigma/R}$. By \eqref{eq:psi}, $\psi''\le kc^2$, so $\psi(z)\le1+\frac12kc^2(z-1)^2$. Moreover $|z-1|=\frac{|\Sigma/R-1|}{z+1}\le\frac{|\Sigma-R|}{R}\le\frac{(1+\kappa)|x-v|}{R}$ by Theorem~\ref{thm:cost}(b). Therefore
+\[
+\frac{C(x)-C(v)}{\sqrt{ph}}\le\sqrt{R}-\sqrt{R(v)}+\frac{kc^2(1+\kappa)^2(x-v)^2}{2R^{3/2}} .
+\]
+Finally $R\ge R(v)$, and $\sqrt R-\sqrt{R(v)}\le\frac{R-R(v)}{2\sqrt{R(v)}}\le\frac{(x-v)^2}{2(v+n)\sqrt{R(v)}}$.
+\end{proof}
+
+\begin{theorem}
+\label{thm:history}
+Let the past reports be independent $N(m,v+n)$ variables, let $\hat v$ be given by \eqref{eq:plugin}, and let $r=n/v$. Define
+\[
+\lambda^*=\frac{(1+\kappa)\rho^2}{2}.
+\]
+Consider $r\to\infty$ with $M=M_r$ and $M_r/r^3\to\lambda\in[0,\infty]$. If $\lambda>\lambda^*$, then $\mathbb{E}[C(\hat v)]<C_0$ for all large $r$. If $\lambda<\lambda^*$, then $\mathbb{E}[C(\hat v)]>C_0$ for all large $r$.
+\end{theorem}
+
+\begin{proof}
+Use the notation of Corollary~\ref{cor:interval}(c), let $\Delta=(s^2-n)/v-1$ and let $\hat\theta=\hat v/v=\max\{\varphi,1+\Delta\}$. Here $\Delta=(1+r)(\chi^2_{M-1}/(M-1)-1)$, so $\mathbb{E}[\Delta^2]=\frac{2(1+r)^2}{M-1}$. Along any subsequence we may pass to a further subsequence on which $M/r^2$ either tends to infinity or stays bounded.
+
+\emph{Case 1: $M/r^2\to\infty$.} Then $M\to\infty$ and $\mathbb{E}|\Delta|^3=O((r^2/M)^{3/2})=o(r^2/M)$. Choose $\delta_0<1-\varphi$ small enough for a Taylor expansion. Since $\partial_\theta F(1,\tau)=0$, uniformly for $|\delta|\le\delta_0$ and small $\tau$,
+\[
+F(1+\delta,\tau)-F(1,\tau)=\tfrac12\partial_{\theta\theta}F(1,\tau)\,\delta^2+O(|\delta|^3).
+\]
+On $|\Delta|\le\delta_0$ we have $\hat\theta-1=\Delta$. On $|\Delta|>\delta_0$ we have $|\hat\theta-1|\le|\Delta|$. By Proposition~\ref{prop:bound}, whose constant remains bounded in these units as $\tau\to0$, the contribution of the second event is at most a constant times $\mathbb{E}[\Delta^2\mathbf{1}\{|\Delta|>\delta_0\}]\le\mathbb{E}|\Delta|^3/\delta_0=o(r^2/M)$. Hence
+\begin{equation}
+\frac{\mathbb{E}[C(\hat v)]-C(v)}{\sqrt{phv}}=\frac{\sqrt{1+\kappa}\,\rho^2}{4}\,\frac{r^2}{M}\,(1+o(1)).
+\label{eq:loss}
+\end{equation}
+Dividing by the gain \eqref{eq:gain} gives the ratio $\lambda^*r^3/M\,(1+o(1))$, which tends to $\lambda^*/\lambda$. It is eventually below one if $\lambda>\lambda^*$ and above one if $\lambda<\lambda^*$.
+
+\emph{Case 2: $M/r^2\le A$ for some constant $A$.} This is possible only if $\lambda=0$. Fix $\delta_0>0$. Since $\frac{1}{1+r}\le\sqrt{A/M}$,
+\[
+\mathbb{P}(\Delta\ge\delta_0)\ge\mathbb{P}\left(\frac{\chi^2_{M-1}}{M-1}-1\ge\delta_0\sqrt{\frac{A}{M}}\right).
+\]
+The right side is positive for each $M\ge2$ and has a positive limit as $M\to\infty$ by the central limit theorem, so it is at least some $\pi_0>0$. By Theorem~\ref{thm:cost}(c), $F(\hat\theta,\tau)-F(1,\tau)\ge F(1+\delta_0,\tau)-F(1,\tau)$ on this event, and the right side converges to $F(1+\delta_0,0)-F(1,0)>0$. The expected loss therefore stays bounded away from zero, while the gain \eqref{eq:gain} vanishes.
+\end{proof}
+
+The cubic rate has a simple source. Estimation error in $\hat v/v$ costs about $r^2/M$, and the signal is worth only about $1/r$. For the Gaussian mechanism, $n$ grows like $\varepsilon^{-2}$ as $\varepsilon\to0$, so the history this rule needs grows like $\varepsilon^{-6}$. By Theorem~\ref{thm:cost}(b), the signal reduces the residual variance if and only if $g(x)<2g(v)$, which tolerates relative errors in $x$ of order one. Setting the buffer tolerates errors of order $r^{-1/2}$ only. The cubic rate therefore comes from the buffer. The constant $\lambda^*$ is zero at $p=h$, where there is no buffer.
+
+This also means that the rate depends on the benchmark. A planner who does not know $v$ cannot run the benchmark $C_0$ either. The natural comparison is then with a policy that ignores $Y$ but sets its buffer with the same estimate, $q=m+c\sqrt{(1+\kappa)\hat v}$. Let $C_0(x)$ be the guaranteed cost of this policy when it believes $x$, so that $C_0(v)=C_0$.
+
+\begin{theorem}
+\label{thm:fair}
+Under the assumptions of Theorem~\ref{thm:history}, if $M_r/r^2\to\infty$, then
+\[
+\frac{r\,\mathbb{E}[C(\hat v)-C_0(\hat v)]}{\sqrt{phv}}\longrightarrow-\frac{1}{2\sqrt{1+\kappa}}<0 .
+\]
+\end{theorem}
+
+\begin{proof}
+The residual variance of the policy that ignores $Y$ is $(1+\kappa)v$ and its squared buffer is $c^2(1+\kappa)x$, so $C_0(\theta v)/\sqrt{phv}=F(\theta,0)$. Let $D(\theta,\tau)=F(\theta,\tau)-F(\theta,0)$. For $\theta\ge\varphi$ and $\tau\in(0,1]$ the ratios $R/v$ and $\Sigma/v$ are at least $\kappa$ and $\kappa\varphi$, so the partial derivatives of $W$ with respect to $R/v$ and $\Sigma/v$ are bounded after scaling by $\sqrt{phv}$. Because $\theta\tau/(1+\theta\tau)\le1$, the derivatives of $R/v$ and $\Sigma/v$ in $\tau$ are at most a constant times $1+\theta^2$. Hence $|D(\theta,\tau)|\le A\,\tau(1+\theta^2)$ for a constant $A$. Since $\mathbb{E}[\Delta^2]\to0$, we have $\hat\theta\to1$ in mean square, so $1+\hat\theta^2$ is uniformly integrable and $D(\hat\theta,\tau)/\tau\to\partial_\tau F(1,0)$ in probability. The expectations therefore converge to $\partial_\tau F(1,0)$, which equals $-\frac{1}{2\sqrt{1+\kappa}}$ by \eqref{eq:gain}.
+\end{proof}
+
+Against this benchmark, a history that grows faster than $r^2$, or $\varepsilon^{-4}$, is sufficient. The buffer error is common to both policies and cancels to first order. The two results separate two decisions. If a reliable public value of $v$ exists, the planner should use it, and estimating $v$ from private reports is costly. If it does not, the private signal is worth using much earlier.
+
+\subsection{Borrowing history across locations}
+
+The planner cannot wait for $r^3$ periods, but can combine locations.
+
+\begin{corollary}
+\label{cor:pool}
+Let $N$ locations have independent reports and the same $v$ and $n$, and replace $s^2$ in \eqref{eq:plugin} by the average of the $N$ sample variances. Then Theorem~\ref{thm:history} holds with $M$ replaced by $N(M-1)$. The history needed per location falls by a factor of about $N$.
+\end{corollary}
+
+\begin{proof}
+The average is distributed as $(v+n)\chi^2_{N(M-1)}/(N(M-1))$. The proof of Theorem~\ref{thm:history} uses only this distribution, with $M-1$ replaced by $N(M-1)$.
+\end{proof}
+
+Locations differ in practice. Let $v_i=\theta_im_i^2$, where the $\theta_i\ge\theta_{\min}>0$ are independent draws with mean $\bar\theta$ and variance $\omega^2$. Let $\hat\theta_i$ be the direct estimate $(s_i^2-n)/m_i^2$. Given $\theta_i$, past reports are independent of the current period and have finite fourth moments, so the direct estimate is unbiased with finite variance, and $\bar s_i$ denotes its mean conditional variance. For $a\in[0,1]$ and a floor $0<\varphi\le\theta_{\min}$ consider
+\begin{equation}
+\hat v_i(a)=m_i^2\max\{\varphi,\;a\hat\theta_i+(1-a)\bar\theta\}.
+\label{eq:shrink}
+\end{equation}
+
+\begin{theorem}
+\label{thm:adaptive}
+Let $K_i$ and $G_i$ be the values of $K(v)$ and $C_0-C(v)$ for location $i$ at $v=\theta_{\min}m_i^2$. With $a_i^*=\omega^2/(\omega^2+\bar s_i)$, and with expectations taken over both $\theta_i$ and the history, the loss of location $i$ from not knowing $v_i$ satisfies
+\[
+\mathbb{E}\bigl[C_i(\hat v_i(a_i^*))-C_i(v_i)\bigr]\le K_im_i^4\,\frac{\omega^2\bar s_i}{\omega^2+\bar s_i}\le K_im_i^4\min\{\omega^2,\bar s_i\}.
+\]
+If the middle term is below $G_i$, the private signal is better than the public benchmark $C_0$ on average over $\theta_i$. This is not a guarantee for each realized value of $\theta_i$.
+\end{theorem}
+
+\begin{proof}
+The error before flooring is $a(\hat\theta_i-\theta_i)+(1-a)(\bar\theta-\theta_i)$. Its two parts are uncorrelated because $\mathbb{E}[\hat\theta_i\mid\theta_i]=\theta_i$, so its mean square is $a^2\bar s_i+(1-a)^2\omega^2$, minimized at $a_i^*$ with value $\frac{\omega^2\bar s_i}{\omega^2+\bar s_i}$. Flooring at $\varphi\le\theta_i$ cannot increase the error. Now apply Proposition~\ref{prop:bound} conditionally on $\theta_i$. $R(v)$ is increasing in $v$, so $K(v)$ is decreasing and $K(v_i)\le K_i$. Also
+$C_0-C(v)=\sqrt{phv}\,\bigl(\sqrt{1+\kappa}-\sqrt{(1+v/n)^{-1}+\kappa}\bigr)$ is a product of two increasing functions of $v$, so it is at least $G_i$.
+\end{proof}
+
+The terms $\bar s_i$ and $\omega^2$ are the errors of using only local history ($a=1$) and only the pooled value ($a=0$). The adaptive weight has a bound no larger than either. The theorem takes $\bar\theta$, $\omega^2$ and $\bar s_i$ as known. The rule used in the experiments estimates them, and a guarantee for that version is not proved here.
+
+\subsection{Numerical check}
+
+Table~\ref{tab:threshold} compares the constant in Theorem~\ref{thm:history} with the smallest history from which $\mathbb{E}[C(\hat v)]<C_0$, computed by numerical integration with $\kappa=0.47$ and $\varphi=0.1$. The exact values depend on the floor $\varphi$, although the limit does not. The ratio approaches one, but slowly. For $r$ between 3 and 30, the exact requirement is about 1.5 to 3.3 times the asymptotic value, so the formula should be read as a rate and not as a planning number.
+
+\begin{table}[htbp]
+\centering
+\caption{History needed before the private signal beats the public benchmark}
+\label{tab:threshold}
+\begin{tabular}{rrrrrrr}
+\hline
+ & \multicolumn{3}{c}{Perishable ($p=28$, $h=14$)} & \multicolumn{3}{c}{Staple ($p=20$, $h=2$)}\\
+$r=n/v$ & Exact & $\lambda^*r^3$ & Ratio & Exact & $\lambda^*r^3$ & Ratio\\
+\hline
+3 & 7 & 2.2 & 3.17 & 44 & 13.3 & 3.31\\
+5 & 28 & 10.2 & 2.74 & 167 & 61.5 & 2.72\\
+10 & 185 & 81.7 & 2.27 & 1,045 & 492 & 2.12\\
+30 & 3,852 & 2,205 & 1.75 & 19,520 & 13,285 & 1.47\\
+100 & $1.17\times10^5$ & $8.17\times10^4$ & 1.44 & $5.59\times10^5$ & $4.92\times10^5$ & 1.14\\
+1,000 & $8.59\times10^7$ & $8.17\times10^7$ & 1.05 & $4.99\times10^8$ & $4.92\times10^8$ & 1.01\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{What the results do not cover}
+
+The analysis is for one location without capacity limits, transport cost or equity terms. Orders are not restricted to be nonnegative, and the worst case is taken over demand on the whole real line. Theorems~\ref{thm:history} and~\ref{thm:fair} assume Gaussian and independent past reports and concern the plug-in rule. They are not lower bounds for every possible rule.
+
+The class $\mathcal{P}$ allows dependence between signal and noise. Numerical results for Gaussian noise that is independent of demand indicate the same cubic rate with a limit constant of about $\lambda^*/2$, so $\lambda^*$ is conservative. Finally, a location could spend part of its privacy budget on releasing its own variance directly. That design may need less history, and it is not studied here. The network model is studied numerically.

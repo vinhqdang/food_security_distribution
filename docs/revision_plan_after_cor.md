@@ -53,19 +53,19 @@ Limits on these findings:
 
 **Candidate answer, to be proved and tested:** The noise itself is not the obstacle, since a correctly weighted signal can be discounted. The obstacle is learning the weight from few noisy periods. For a Gaussian signal with variance v, noise variance s and M periods, the relative standard error of the deconvolved variance is approximately sqrt(2/(M-1)) (1 + s/v), before truncation at the floor. It grows without bound as privacy tightens or tracts get smaller.
 
-**Theory to develop** (none of this is proved yet; numerical evidence is in Section 4):
+**Theory to develop** (status in Section 5; numerical evidence is in Section 4):
 
 1. The cost of a plug-in policy relative to the correctly weighted policy, as a function of s/v and M.
 2. A threshold on s/v and M beyond which the plug-in policy does worse than public data alone.
 3. A deployable rule that shrinks the variance estimate toward a public or pooled value, with a guarantee relative to the public-data policy.
 
-Item 3 is the main methodological contribution. If it cannot be shown to beat both the plug-in policy and the public-data policy, the paper should be positioned as an empirical and managerial study instead. Novelty must be checked against Hsieh and Gan (arXiv:2509.01076), who treat DRO with a known noise model.
+Item 3 is the main methodological contribution. If the deployable rule cannot be shown to beat both the plug-in policy and the public-data policy, the paper should be positioned as an empirical and managerial study instead. Novelty must be checked against Hsieh and Gan (arXiv:2509.01076), who treat DRO with a known noise model.
 
 **Keep:** the allocation model, the four regions, the privacy accounting (as a cited building block) and the equity results, as an application outcome.
 
-**Move to an appendix or cut:** the national audit, the semismooth Newton solver and its scalability tests, the dual subsidy corollary, the Scarf relaxation and the clipping calibration.
+**Cut** (ITOR does not accept supplements): the national audit, the semismooth Newton solver and its scalability tests, the dual subsidy corollary, the Scarf relaxation and the clipping calibration.
 
-**Target:** about 25-30 pages, two or three main results, five or six policies, three experiments.
+**Target:** at most 30 pages, proofs included, two or three main results, five or six policies, three experiments.
 
 ## 4. Results of the first two steps
 
@@ -102,10 +102,35 @@ Limits to state in the paper:
 - Intervals are not adjusted for multiple comparisons.
 - Shrinking variances is a standard statistical idea. The contribution has to be the decision-level result: when a private signal is worth using, and what guarantee the rule gives.
 
-## 5. Order of work
+## 5. Theory: what is proved
 
-1. Done: price of dockside rationing, and the variance rule.
-2. Prove, for the single-tract problem, the cost of estimating the variance and the threshold beyond which public data is better. Then seek a guarantee for the adaptive rule.
+Draft: `manuscript_itor/theory_body.tex` (compile `theory_note.tex`). Numerical checks: `src/experiments/check_theory_section.py`. One location, no capacity limits. Let r be the ratio of noise variance to signal variance and M the number of past private reports.
+
+1. An exact formula for the guaranteed cost of using a wrong variance. With the right variance, the private signal always helps, however strong the noise.
+2. Against a public benchmark that knows the true variance, the plug-in rule needs history of order r^3, that is epsilon^-6. The limit constant is explicit.
+3. Against a public benchmark that must use the same estimate, a history growing faster than r^2 (epsilon^-4) is sufficient.
+4. Pooling N similar locations divides the history needed per location by about N. An adaptive rule has an error bound no larger than local-only or pooled-only estimation. This assumes that the shrinkage weight is known and holds on average over locations.
+
+An independent check of items 1, 2 and 4 found no error in the theorems. It led to a corrected table, clearer assumptions, and item 3, which was added afterwards and has only been checked numerically by us.
+
+Open points:
+
+- No guarantee yet for the rule used in the experiments, which estimates its weight.
+- The class of distributions allows noise that depends on demand. With independent noise the cubic rate appears to hold with about half the constant (numerical evidence only).
+- The results assume that realized demand is never released without noise. If it were, far less history would be needed.
+- A location could release its own variance privately. A referee is likely to ask for this comparison.
+
+## 6. ITOR requirements
+
+- At most 30 pages, proofs included. Supplemental files for review are not accepted. ITOR LaTeX class.
+- Abstract of at most 150 words, at most 10 keywords, ORCID, full author details on the title page.
+- Single-blind review. Harvard references. No footnotes. Preprints allowed.
+- The page has no AI-use rule of its own. Wiley's general policy still has to be checked.
+
+## 7. Order of work
+
+1. Done: price of dockside rationing, the variance rule, and the first theory draft.
+2. Compare with a direct private release of the variance, in theory and in the simulation.
 3. Test sensitivity to the 0.47 ratio, and a fallback to public data at very low epsilon.
-4. Check novelty against small-area variance estimation as well as DRO with noisy data.
+4. Complete the novelty check. A first search found no matching result. Read and cite arXiv:2609.09516 (privacy in small-area estimation) and arXiv:2606.21107 (empirical Bayes for private mechanisms).
 5. Write the new manuscript from a blank outline, not by trimming the COR version.

@@ -11,14 +11,16 @@
 | :-: | :--- | :--- | :---: | :--- | :--- |
 | 1 | *International Journal of Physical Distribution & Logistics Management* (IJPDLM, Emerald) | `IJPDLM-11-2026-0892` | 2026-11-30 | Desk Rejected (scope/fit: primary contribution in mathematical optimization & computational simulations rather than empirical SCM theory) | `manuscript_ijpdlm/` |
 | 2 | *INFORMS Journal on Computing* (IJOC) | `JOC-2026-12-OA-2947` | 2026-12-10 | Desk Rejected (Area Editor: Prof. Jim Luedtke; contributions/exposition not competitive for IJOC prior to algorithmic & nonnegative-support upgrade) | `manuscript_ijoc/` |
-| 3 | ***Computers & Operations Research*** **(COR, Elsevier)** | *Submitted (Editorial Manager)* | **2026-12-20** | **Submitted — Under Editorial Check** | Tag [`COR-submission-v1.0`](https://github.com/vinhqdang/food_security_distribution/tree/COR-submission-v1.0) (`9317e33`) |
+| 3 | *Computers & Operations Research* (COR, Elsevier) | `CAOR-D-26-04333` | 2026-12-20 | Rejected after initial editorial evaluation (Editor-in-Chief: Francisco Saldanha da Gama; unclear focus, limited methodological novelty, convergence analysis only for an idealized algorithm) | Tag [`COR-submission-v1.0`](https://github.com/vinhqdang/food_security_distribution/tree/COR-submission-v1.0) (`9317e33`) |
 
 ---
 
 ## Submission Details
 
-### 3. *Computers & Operations Research* (COR) — Current Submission (2026-12-20)
+### 3. *Computers & Operations Research* (COR) — 2026-12-20
 - **Title:** *Nonnegative-Support Deconvolved DRO and a Constrained Semismooth Newton Augmented Lagrangian Algorithm for Privacy-Aware Food-Bank Allocation*
+- **Manuscript ID:** `CAOR-D-26-04333`
+- **Outcome:** Rejected without external review. Assessment and next steps: [`docs/revision_plan_after_cor.md`](docs/revision_plan_after_cor.md).
 - **Package:** `manuscript_cor/COR_Manuscript.pdf` (50 pp., `elsarticle`, PDF-1.4 linearized), `manuscript_cor/COR_Cover_Letter.pdf`, `manuscript_cor/COR_Highlights.txt`, `manuscript_cor/COR_EditorialManager_Submission_Package.zip`
 - **Release Tag / Commit:** `COR-submission-v1.0` (`9317e33`)
 - **MSC Classifications Selected:**

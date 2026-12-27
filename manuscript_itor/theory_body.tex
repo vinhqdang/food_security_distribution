@@ -159,9 +159,101 @@ The residual variance of the policy that ignores $Y$ is $(1+\kappa)v$ and its sq
 
 Against this benchmark, a history that grows faster than $r^2$, or $\varepsilon^{-4}$, is sufficient. The buffer error is common to both policies and cancels to first order. The two results separate two decisions. If a reliable public value of $v$ exists, the planner should use it, and estimating $v$ from private reports is costly. If it does not, the private signal is worth using much earlier.
 
+\subsection{Releasing the variance directly}
+\label{sec:direct}
+
+So far the variance is inferred from noisy weekly reports. A location that keeps its own records can instead compute a measure of variability before adding noise, and release it once. This uses part of the privacy budget, so the weekly reports become noisier. In return, the signal pays off after a much shorter history.
+
+Privacy is defined per weekly record. Changing one record changes $S_t$ in one week by at most $\Delta_D$, the sensitivity. The weekly report under the full budget has Gaussian noise with variance $n$. Choose a share $\beta\in(0,1)$ of the budget for variability. Weekly reports then have noise variance $n/(1-\beta)$. After each block of $M\ge2$ weeks the location releases
+\begin{equation}
+\hat A=A+\sigma_A Z,\qquad A=\frac1M\sum_{t=1}^M|S_t-\bar S|,\qquad \sigma_A^2=\left(\frac{2(1-1/M)}{M}\right)^2\frac{n}{\beta},
+\label{eq:release}
+\end{equation}
+where $\bar S$ is the block mean of the $S_t$ and $Z$ is an independent standard normal variable.
+
+\begin{proposition}
+\label{prop:privacy}
+If each week belongs to one block, the weekly reports with noise variance $n/(1-\beta)$ and the releases \eqref{eq:release} together satisfy the same R\'enyi privacy guarantee per record as weekly reports with noise variance $n$ alone.
+\end{proposition}
+
+\begin{proof}
+Let one $S_t$ change by $\delta$ with $|\delta|\le\Delta_D$. The deviation of week $t$ changes by at most $(1-1/M)|\delta|$ and each of the other $M-1$ deviations by at most $|\delta|/M$. So $A$ changes by at most $\frac{2(1-1/M)}{M}\Delta_D$. A Gaussian release with sensitivity $s$ and variance $\sigma^2$ has R\'enyi divergence of order $\alpha$ at most $\alpha s^2/(2\sigma^2)$, and these bounds add under composition \citep{mironov2017renyi}. A record enters one weekly report and one block release, so its total is at most $\frac{\alpha\Delta_D^2}{2n}[(1-\beta)+\beta]=\frac{\alpha\Delta_D^2}{2n}$.
+\end{proof}
+
+The mean absolute deviation is used because one record has a bounded effect on it. The effect on a sample variance is unbounded unless the data are clipped. The release \eqref{eq:release} has noise of order $\sqrt n/M$, since one record is one of $M$ terms. The mean of $M$ noisy reports would have noise of order $\sqrt{n/M}$. If a record contains two products and $\Delta_D$ bounds their joint Euclidean change, the same argument applies to the vector of the two deviations.
+
+Let $K_M=\mathbb{E}[A^2]/v$, a known number when $S_t$ is normal, with $K_M\to2/\pi$. The estimator is
+\begin{equation}
+\hat v_\beta=\max\{\varphi v,\;(\hat A^2-\sigma_A^2)/K_M\}.
+\label{eq:direct}
+\end{equation}
+The release recurs in every block, and the planner uses the latest one. Let $C_\beta(x)$ be the guaranteed cost when the weekly noise variance is $n/(1-\beta)$ and the planner believes $x$.
+
+\begin{theorem}
+\label{thm:direct}
+Let the $S_t$ of the block be independent $N(m,v)$ variables, independent of the current period. Let $\lambda_\beta$ be the positive root of
+\[
+(1-\beta)\lambda^2-(\pi-2)\lambda^*\lambda-\frac{4\pi\lambda^*}{\beta}=0 .
+\]
+Consider $r\to\infty$ with $M=M_r$ and $M_r/r\to\lambda\in[0,\infty]$. If $\lambda>\lambda_\beta$, then $\mathbb{E}[C_\beta(\hat v_\beta)]<C_0$ for all large $r$. If $\lambda<\lambda_\beta$, then $\mathbb{E}[C_\beta(\hat v_\beta)]>C_0$ for all large $r$.
+\end{theorem}
+
+\begin{proof}
+With weekly noise $n/(1-\beta)$, the gain \eqref{eq:gain} becomes $\frac{(1-\beta)}{2r\sqrt{1+\kappa}}(1+o(1))$. As in Theorem~\ref{thm:history}, we may assume that $M^2/r$ tends to infinity or is bounded.
+
+\emph{Case 1: $M^2/r\to\infty$.} Then $M\to\infty$. Write $\hat A=\sqrt{2v/\pi}\,(1+\zeta)$. The variable $\zeta$ has mean $O(1/M)$. Its variance is $e^2(1+o(1))$ with
+\[
+e^2=\frac{\pi-2}{2M}+\frac{2\pi r}{\beta M^2}\longrightarrow0,
+\]
+because $\operatorname{Var}(A)=(1-\frac2\pi)\frac vM(1+o(1))$ and $\sigma_A^2=\frac{4n}{\beta M^2}(1+o(1))$. Its $j$th absolute moment is $O(e^j)$ for each fixed $j$. Before flooring, $\hat v_\beta/v-1=2\zeta+O(\zeta^2+e^2)$, which has mean square $4e^2(1+o(1))$ and third absolute moment $O(e^3)$. The expansion in Case~1 of Theorem~\ref{thm:history} then gives a scaled loss of $\frac{\sqrt{1+\kappa}\,\rho^2}{8}\,4e^2(1+o(1))$. The ratio of loss to gain is
+\[
+\frac{2\lambda^*re^2}{1-\beta}(1+o(1))=\frac{\lambda^*}{1-\beta}\left[(\pi-2)\frac rM+\frac{4\pi}{\beta}\frac{r^2}{M^2}\right](1+o(1)).
+\]
+It is decreasing in $M/r$, and it tends to one exactly when $\lambda=\lambda_\beta$.
+
+\emph{Case 2: $M^2/r\le B$ for some constant $B$.} Then $\lambda=0$. Since $1-1/M\ge\frac12$, we have $\sigma_A^2\ge\frac{n}{\beta M^2}\ge\frac{v}{\beta B}$. Since $A\ge0$, on $Z\ge1$ we have $\hat A^2-\sigma_A^2\ge\sigma_A^2(Z^2-1)$. So for any $\delta_0>0$ the event $\hat v_\beta\ge(1+\delta_0)v$ has probability bounded away from zero. By Theorem~\ref{thm:cost}(c) the expected loss is bounded away from zero, while the gain vanishes.
+\end{proof}
+
+The history needed is now proportional to $r$, or $\varepsilon^{-2}$, instead of $\varepsilon^{-6}$. This is the same order as without any privacy noise on the history. By the argument of Theorem~\ref{thm:history}, a planner who sees the past $S_t$ without any noise and uses their sample variance still needs about $\lambda^*r$ periods. Table~\ref{tab:direct} gives numerical values. The share $\beta$ has a price. With a very long history the rule keeps only the share $1-\beta$ of the gain, so reports alone eventually do better, at histories of order $r^3$.
+
+The released variance can also serve a policy that ignores $Y$. In that case no weekly reports are needed, and the whole budget can go to the release. Let $\hat v_1$ be the estimator \eqref{eq:direct} with $\beta=1$ and recall the cost $C_0(x)$ of the public rule that believes $x$.
+
+\begin{theorem}
+\label{thm:reports}
+Under the assumptions of Theorem~\ref{thm:direct}, let $M_r/r\to\lambda\in(0,\infty]$. If $\lambda>\sqrt{4\pi\lambda^*/\beta}$, then $\mathbb{E}[C_\beta(\hat v_\beta)]<\mathbb{E}[C_0(\hat v_1)]$ for all large $r$. If $\lambda<\sqrt{4\pi\lambda^*/\beta}$, the inequality is reversed.
+\end{theorem}
+
+\begin{proof}
+Let $e_\beta^2$ denote $e^2$ in the proof of Theorem~\ref{thm:direct}, and $e_1^2$ its value at $\beta=1$. Both are $O(1/r)$. The expansion used there also holds at $\tau=0$ with the same second derivative, so the scaled losses of the two rules are $\frac{\sqrt{1+\kappa}\rho^2}{2}e_\beta^2$ and $\frac{\sqrt{1+\kappa}\rho^2}{2}e_1^2$, each up to $o(1/r)$. The sampling terms cancel in the difference, and $e_\beta^2-e_1^2=\frac{2\pi r}{M^2}\left(\frac1\beta-1\right)$. The gain from the weekly report is $\frac{1-\beta}{2r\sqrt{1+\kappa}}+o(1/r)$. The ratio of the loss difference to the gain tends to $\frac{4\pi\lambda^*}{\beta\lambda^2}$, which is below one if and only if $\lambda>\sqrt{4\pi\lambda^*/\beta}$.
+\end{proof}
+
+Weekly reports are therefore worth their share of the budget only when the history is long enough. With a shorter history, the location should release its variability and nothing else.
+
+\begin{table}[htbp]
+\centering
+\caption{History needed to beat $C_0$ with noisy reports only and with a direct release ($\kappa=0.47$, $\varphi=0.1$; direct-release values are simulated, accurate to about 1\%)}
+\label{tab:direct}
+\begin{tabular}{rrrrrrrrr}
+\hline
+ & \multicolumn{4}{c}{Perishable} & \multicolumn{4}{c}{Staple}\\
+ & Reports & \multicolumn{3}{c}{Direct release, $\beta=$} & Reports & \multicolumn{3}{c}{Direct release, $\beta=$}\\
+$r$ & only & 0.1 & 0.25 & 0.5 & only & 0.1 & 0.25 & 0.5\\
+\hline
+3 & 7 & 16 & 11 & 10 & 44 & 37 & 26 & 23\\
+5 & 28 & 28 & 20 & 17 & 167 & 58 & 41 & 35\\
+10 & 185 & 54 & 37 & 31 & 1,045 & 106 & 74 & 64\\
+30 & 3,852 & 137 & 93 & 78 & 19,520 & 284 & 199 & 176\\
+100 & $1.17\times10^5$ & 389 & 268 & 229 & $5.59\times10^5$ & 887 & 631 & 568\\
+1,000 & $8.59\times10^7$ & 3,483 & 2,434 & 2,147 & $4.99\times10^8$ & 8,659 & 6,152 & 5,604\\
+\hline
+\end{tabular}
+\end{table}
+
+For small $r$ the direct release may have no advantage. At $r=3$ the perishable product needs a longer history than with reports alone. The advantage appears as privacy tightens. The release has three requirements. The location must keep its records and compute $A$ itself. The variability must be stable between the block and the period in which it is used. The conversion from $A$ to a variance assumes normal demand, and this matters. For another distribution, $\hat v_\beta/v$ converges to a constant different from one, about 1.18 for uniform and 0.79 for Laplace demand. The gain vanishes as $r$ grows but this bias does not, so the rule eventually loses to $C_0$. The estimator \eqref{eq:plugin} has no such bias. A sample variance of clipped records would avoid the normality assumption if a defensible clipping range exists.
+
 \subsection{Borrowing history across locations}
 
-The planner cannot wait for $r^3$ periods, but can combine locations.
+Locations can also be combined. We state the result for noisy reports and then allow either estimator.
 
 \begin{corollary}
 \label{cor:pool}
@@ -172,7 +264,7 @@ Let $N$ locations have independent reports and the same $v$ and $n$, and replace
 The average is distributed as $(v+n)\chi^2_{N(M-1)}/(N(M-1))$. The proof of Theorem~\ref{thm:history} uses only this distribution, with $M-1$ replaced by $N(M-1)$.
 \end{proof}
 
-Locations differ in practice. Let $v_i=\theta_im_i^2$, where the $\theta_i\ge\theta_{\min}>0$ are independent draws with mean $\bar\theta$ and variance $\omega^2$. Let $\hat\theta_i$ be the direct estimate $(s_i^2-n)/m_i^2$. Given $\theta_i$, past reports are independent of the current period and have finite fourth moments, so the direct estimate is unbiased with finite variance, and $\bar s_i$ denotes its mean conditional variance. For $a\in[0,1]$ and a floor $0<\varphi\le\theta_{\min}$ consider
+Locations differ in practice. Let $v_i=\theta_im_i^2$, where the $\theta_i\ge\theta_{\min}>0$ are independent draws with mean $\bar\theta$ and variance $\omega^2$. Let $\hat\theta_i$ be the local estimate $(s_i^2-n)/m_i^2$. The same analysis applies to the released estimate $(\hat A_i^2-\sigma_A^2)/(K_Mm_i^2)$ of Section~\ref{sec:direct}, with its own $\bar s_i$ and with weekly noise $n/(1-\beta)$ in $K_i$ and $G_i$. Given $\theta_i$, past reports are independent of the current period and have finite fourth moments, so the report-based estimate is unbiased with finite variance. For the released estimate we also assume normal signals, which makes it unbiased. In both cases $\bar s_i$ denotes the mean conditional variance. For $a\in[0,1]$ and a floor $0<\varphi\le\theta_{\min}$ consider
 \begin{equation}
 \hat v_i(a)=m_i^2\max\{\varphi,\;a\hat\theta_i+(1-a)\bar\theta\}.
 \label{eq:shrink}
@@ -219,6 +311,6 @@ $r=n/v$ & Exact & $\lambda^*r^3$ & Ratio & Exact & $\lambda^*r^3$ & Ratio\\
 
 \subsection{What the results do not cover}
 
-The analysis is for one location without capacity limits, transport cost or equity terms. Orders are not restricted to be nonnegative, and the worst case is taken over demand on the whole real line. Theorems~\ref{thm:history} and~\ref{thm:fair} assume Gaussian and independent past reports and concern the plug-in rule. They are not lower bounds for every possible rule.
+The analysis is for one location without capacity limits, transport cost or equity terms. Orders are not restricted to be nonnegative, and the worst case is taken over demand on the whole real line. Theorems~\ref{thm:history} and~\ref{thm:fair} assume Gaussian and independent past reports and concern the plug-in rule. Theorems~\ref{thm:direct} and~\ref{thm:reports} assume normal demand signals. None of them is a lower bound for every possible rule.
 
-The class $\mathcal{P}$ allows dependence between signal and noise. Numerical results for Gaussian noise that is independent of demand indicate the same cubic rate with a limit constant of about $\lambda^*/2$, so $\lambda^*$ is conservative. Finally, a location could spend part of its privacy budget on releasing its own variance directly. That design may need less history, and it is not studied here. The network model is studied numerically.
+The class $\mathcal{P}$ allows dependence between signal and noise. Numerical results for Gaussian noise that is independent of demand indicate the same cubic rate with a limit constant of about $\lambda^*/2$, so $\lambda^*$ is conservative. The network model is studied numerically.

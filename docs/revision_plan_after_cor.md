@@ -77,6 +77,8 @@ At epsilon = 0.5 the Cantelli buffer pays for itself only if each rationed case 
 
 ### Variance rule
 
+The numbers below come from the original synthetic demand model. They will be replaced by a run with data-based demand (Section 5).
+
 `src/experiments/run_pooled_variance_rule.py` compares three deployable estimators of the signal variance, with formulas fixed before the runs: the submitted plug-in estimator, a regional pooled estimator, and an adaptive estimator that shrinks each tract toward the pooled value. Eight configurations cover history length (M = 8, 16, 52), biased or randomly wrong public baselines, and strongly unequal volatility across tracts. Results are in `results/pooled_variance_rule.csv` and `results/pooled_variance_contrasts.csv`.
 
 Adaptive rule, difference in mean weekly cost ($, negative is cheaper):
@@ -109,16 +111,21 @@ Draft: `manuscript_itor/theory_body.tex` (compile `theory_note.tex`). Numerical 
 1. An exact formula for the guaranteed cost of using a wrong variance. With the right variance, the private signal always helps, however strong the noise.
 2. Against a public benchmark that knows the true variance, the plug-in rule needs history of order r^3, that is epsilon^-6. The limit constant is explicit.
 3. Against a public benchmark that must use the same estimate, a history growing faster than r^2 (epsilon^-4) is sufficient.
-4. Pooling N similar locations divides the history needed per location by about N. An adaptive rule has an error bound no larger than local-only or pooled-only estimation. This assumes that the shrinkage weight is known and holds on average over locations.
+4. If each location releases one private measure of its weekly changes, the history needed falls to order r (epsilon^-2). Weekly reports are worth their share of the budget only when the history is long enough; otherwise the location should release its variability alone.
+5. Pooling N similar locations divides the history needed per location by about N. An adaptive rule has an error bound no larger than local-only or pooled-only estimation. This assumes that the shrinkage weight is known and holds on average over locations.
 
-An independent check of items 1, 2 and 4 found no error in the theorems. It led to a corrected table, clearer assumptions, and item 3, which was added afterwards and has only been checked numerically by us.
+None of these results assumes normal demand. Items 2 and 3 need independent weeks and finite sixth moments. Item 4 also needs one constant that describes the shape of demand. Independent checks found no error in the theorems.
+
+**Demand data.** Three weekly pantry series and 67 monthly Virginia series were collected (`data/processed/pantry_demand/`, analysis in `src/data/fit_pantry_demand.py`). Gamma demand fits better than normal demand at all three weekly sites, but no single family fits best everywhere, and the tests against normality depend on how the level is modelled. Weekly variability is 28-43% at the two pantries and 14% at the large site. All series record people served, not need.
+
+**Weak point of the direct release.** It is biased if the assumed shape is wrong or if consecutive weeks are correlated. For staples the signal then stops helping at r of about 18 at AUMC and 8 at Mesa (37 without two holiday weeks). The limits for perishables are about 120, 57 and 240.
 
 Open points:
 
 - No guarantee yet for the rule used in the experiments, which estimates its weight.
 - The class of distributions allows noise that depends on demand. With independent noise the cubic rate appears to hold with about half the constant (numerical evidence only).
 - The results assume that realized demand is never released without noise. If it were, far less history would be needed.
-- A location could release its own variance privately. A referee is likely to ask for this comparison.
+- The split between demand known before dispatch and demand after dispatch (0.68/0.32) cannot be identified from the data found.
 
 ## 6. ITOR requirements
 
@@ -130,7 +137,7 @@ Open points:
 ## 7. Order of work
 
 1. Done: price of dockside rationing, the variance rule, and the first theory draft.
-2. Compare with a direct private release of the variance, in theory and in the simulation.
+2. Direct private release and data-based demand: theory done, simulation in progress (`run_empirical_demand.py`).
 3. Test sensitivity to the 0.47 ratio, and a fallback to public data at very low epsilon.
 4. Complete the novelty check. A first search found no matching result. Read and cite arXiv:2609.09516 (privacy in small-area estimation) and arXiv:2606.21107 (empirical Bayes for private mechanisms).
 5. Write the new manuscript from a blank outline, not by trimming the COR version.

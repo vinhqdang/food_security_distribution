@@ -40,15 +40,25 @@ static_oracle (het configs only).
 Configs: gamma_{base, M52, random_misspec, bias_minus25, het100, drift};
          empirical_{base, M52, het100}.
 
+Sensitivity suite (--suite sensitivity), M = 16, true observable share frac and AR(1) coefficient phi
+of the spatial normals per commodity (z_t = phi z_{t-1} + sqrt(1 - phi^2) e_t, z_0 = e_0):
+  gamma_f40 (frac .40), gamma_f55 (.55), gamma_f85 (.85), gamma_ar30 (phi .3), gamma_ar60 (phi .6),
+  gamma_f40ar60 (both), empirical_ar30, gamma_het100ar30 (het100 with phi .3).
+Total variance is fixed; the policies keep 0.47. shrunk_k and dshrunk_b25_k (frac != .68 only) use
+the same signal variance as shrunk and dshrunk_b25 with the true ratio (1 - frac)/frac in the ambiguity.
+
 Outputs (results/):
   empirical_demand_rule.csv        one row per (config, region, seed, eps, policy), period-averaged;
                                    each config is appended as soon as all of its clusters finish
   empirical_demand_contrasts.csv   paired cluster-level contrasts (n=40) with 95% cluster bootstrap CIs
                                    (diff = minuend - subtrahend in total_social_cost)
+  demand_sensitivity_rule.csv, demand_sensitivity_contrasts.csv   the same for --suite sensitivity
 
 --checks prints the demand-model diagnostics over a long sample and the direct-release
 variance estimates with and without DP noise; no outputs are written.
 --resume keeps configs already present in the rule CSV and runs only the missing ones.
+--policies P1,P2 reruns only those policies for the suite's configs and replaces their rows in the
+existing rule CSV (all other rows stay byte-identical); the contrasts are then rebuilt.
 """
 
 from __future__ import annotations
@@ -59,6 +69,7 @@ os.environ["OPENBLAS_NUM_THREADS"] = "1"
 os.environ["MKL_NUM_THREADS"] = "1"
 
 import argparse
+import csv
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
@@ -101,7 +112,9 @@ from src.experiments.run_pooled_variance_rule import (
 )
 
 FRAC_OBS = 0.68                       # share of total variance observable before dispatch
-KAPPA = 0.32 / 0.68                   # realised-demand Gamma dispersion factor
+FRAC_UNOBS = 0.32                     # unobservable share, written as a literal so that 0.68 reproduces the stored runs bitwise
+KAPPA = FRAC_UNOBS / FRAC_OBS         # realised-demand Gamma dispersion factor (true ratio (1 - frac)/frac)
+POLICY_KAPPA = 0.47                   # ambiguity dispersion used by every deployable policy (fixed)
 DEMAND_SEED_BASE = 660000             # dedicated rng stream for the demand model
 DRIFT_SEED_BASE = 550000              # dedicated rng stream for the drifting mean
 DRIFT_STEP_SD = 0.03                  # sd of the weekly log-mean random-walk step
@@ -128,18 +141,72 @@ CONTRAST_REFS = ["shrunk", "static_nominal", "plugin", "calibrated"]
 CONTRAST_DIRECT = ["dshrunk_b10", "dshrunk_b25", "dshrunk_b50", "direct_b25", "static_direct"]
 RULE_COLS = ["region", "seed", "config", "eps", "policy"] + METRIC_COLS + ["n_periods", "v_ratio_mean", "n_solve_fail"]
 
+# Sensitivity suite. name: (M, het scale, frac, unobs, phi, public baseline config).
+# Demand setting per run is given by the config name: gamma_<name> or empirical_<name>.
+SENS_SPECS = {
+    "f40": (16, None, 0.40, 0.60, 0.0, "base"),
+    "f55": (16, None, 0.55, 0.45, 0.0, "base"),
+    "f85": (16, None, 0.85, 0.15, 0.0, "base"),
+    "ar30": (16, None, FRAC_OBS, FRAC_UNOBS, 0.3, "base"),
+    "ar60": (16, None, FRAC_OBS, FRAC_UNOBS, 0.6, "base"),
+    "f40ar60": (16, None, 0.40, 0.60, 0.6, "base"),
+    "het100ar30": (16, 1.0, FRAC_OBS, FRAC_UNOBS, 0.3, "het100"),
+}
+SENS_RUNS = [
+    "gamma_f40", "gamma_f55", "gamma_f85", "gamma_ar30", "gamma_ar60", "gamma_f40ar60",
+    "empirical_ar30", "gamma_het100ar30",
+]
+SENS_POLICIES = ["static_nominal", "plugin", "shrunk", "calibrated", "dshrunk_b10", "dshrunk_b25", "static_direct"]
+SENS_KAPPA_POLICIES = ["shrunk_k", "dshrunk_b25_k"]   # same v as shrunk / dshrunk_b25, true ratio in the ambiguity
+SENS_EXTRA_CONTRASTS = [
+    ("shrunk-calibrated", "shrunk", "calibrated"),
+    ("shrunk-shrunk_k", "shrunk", "shrunk_k"),
+    ("dshrunk_b25-dshrunk_b25_k", "dshrunk_b25", "dshrunk_b25_k"),
+    ("shrunk_k-static_nominal", "shrunk_k", "static_nominal"),
+    ("dshrunk_b25_k-static_nominal", "dshrunk_b25_k", "static_nominal"),
+]
+RULE_SENS = "demand_sensitivity_rule.csv"
+CONTRASTS_SENS = "demand_sensitivity_contrasts.csv"
+
 
 def _cfg(cfg_name: str):
     return CONFIGS[cfg_name] if cfg_name in CONFIGS else EXTRA_CONFIGS[cfg_name]
 
 
-# Approximate sampling variance under normal weeks. It omits a factor 1 + (pi/2 - 1)/J in the
-# cross term and a term of order 1/J^2, so for J = 8 it is 4-12% below the simulated variance.
-# Using the full formula changed costs by at most 0.052% in one test cluster.
+def _settings(cfg_name: str):
+    """(M, het scale, frac, unobs, phi, public baseline config) for a config name."""
+    if cfg_name in SENS_SPECS:
+        return SENS_SPECS[cfg_name]
+    M, _, _, het_s = _cfg(cfg_name)
+    pub = "base" if cfg_name == "drift" else cfg_name  # drift keeps the initial public baseline
+    return (M, het_s, FRAC_OBS, FRAC_UNOBS, 0.0, pub)
+
+
+def _policies_for(cfg_name: str) -> list[str]:
+    """Policies run for a config (order fixed; the sensitivity suite has its own list)."""
+    M, het_s, frac, _, _, _ = _settings(cfg_name)
+    if cfg_name in SENS_SPECS:
+        pols = list(SENS_POLICIES)
+        if frac != FRAC_OBS:
+            pols += SENS_KAPPA_POLICIES
+    else:
+        pols = list(POLICIES)
+    if het_s is not None:
+        pols = pols + ["static_oracle"]
+    return pols
+
+
 def _release_samp(c2, m, w2, K, J):
-    """Sampling variance of r at a given pooled c2 (paired-difference release)."""
+    """Sampling variance of r at a given pooled c2 (paired-difference release), under normal weeks
+    with the mean and variance of A matched. The skewness of A is ignored: at J = 8 this gives 4-8%
+    error when the release noise w2 is negligible, and at most 0.3% at the noise levels used here
+    (w2 / (c2 m^2) above 7)."""
     c2m = c2[None, :] * m ** 2
-    return (4.0 * (4.0 / np.pi) * c2m * (w2 + (2.0 - 4.0 / np.pi) * c2m / J) + 2.0 * w2 ** 2) / (K ** 2 * m ** 4)
+    return (
+        4.0 * w2 * K * c2m
+        + (4.0 * (4.0 / np.pi) * (2.0 - 4.0 / np.pi) / J + 2.0 * (2.0 - 4.0 / np.pi) ** 2 / J ** 2) * c2m ** 2
+        + 2.0 * w2 ** 2
+    ) / (K ** 2 * m ** 4)
 
 
 def _release_v(A, m, w2, z2, J):
@@ -165,6 +232,14 @@ def _pair_abs_dev(S_hist: np.ndarray) -> np.ndarray:
     M = S_hist.shape[0]
     assert M % 2 == 0, "paired release needs an even history window"
     return np.mean(np.abs(S_hist[1::2] - S_hist[0::2]), axis=0)
+
+
+def _signal_policy_k(Y_t, m, n2, v, M, kappa):
+    """_signal_policy of run_pooled_variance_rule with the ambiguity dispersion kappa in place of 0.47."""
+    gamma = v / (v + n2[None, :])
+    mu_hat = np.maximum(gamma * Y_t + (1.0 - gamma) * m, 1.0)
+    amb = v * n2[None, :] / (v + n2[None, :]) + kappa * v * (1.0 + 1.0 / M)
+    return mu_hat, amb
 
 
 def _spatial_factor(eco):
@@ -204,24 +279,38 @@ def _mean_path(eco, total_T: int, drift: bool, reg_idx: int, seed: int) -> np.nd
     return mu[None, :, :] * mult[:, :, None]
 
 
-def _generate_demand(eco, demand: str, total_T: int, rng, L, unit_sd, sorted_resid, m_path):
-    """Signal S and realised demand D, both (total_T, N, 2), and the count of empirical-floor hits."""
+def _generate_demand(eco, demand: str, total_T: int, rng, L, unit_sd, sorted_resid, m_path,
+                     frac=FRAC_OBS, unobs=FRAC_UNOBS, phi=0.0):
+    """Signal S and realised demand D, both (total_T, N, 2), and the count of empirical-floor hits.
+
+    frac: observable share of Var(D); unobs = 1 - frac (literal); the total variance is unchanged.
+    phi: AR(1) coefficient of the spatial normals per commodity, z_t = phi z_{t-1} + sqrt(1-phi^2) e_t,
+         z_0 = e_0; phi = 0 gives the independent weekly normals.
+    """
     cv = eco.true_sigma_d / eco.mu_prior
-    cv_s = cv * np.sqrt(FRAC_OBS)
+    cv_s = cv * np.sqrt(frac)
+    kappa_true = unobs / frac             # D given S: var = ((1 - frac)/frac) (cv_s m)^2 S / m
     N = eco.mu_prior.shape[0]
     if demand == "empirical":
         n_q = len(sorted_resid)
         probs = (np.arange(n_q) + 0.5) / n_q
     elif demand != "gamma":
         raise ValueError(demand)
+    sd_innov = np.sqrt(1.0 - phi ** 2)
+    z_prev = [None, None]
     S = np.empty((total_T, N, 2))
     D = np.empty((total_T, N, 2))
     floor_hits = 0
     for t in range(total_T):
         for k in range(2):
             m_t = m_path[t, :, k]
-            scale_d = KAPPA * cv_s[:, k] ** 2 * m_t   # Gamma scale of D given S: var = shape * scale^2 = S * scale
-            z = (L @ rng.standard_normal(N)) / unit_sd
+            scale_d = kappa_true * cv_s[:, k] ** 2 * m_t   # Gamma scale of D given S: var = shape * scale^2 = S * scale
+            e = (L @ rng.standard_normal(N)) / unit_sd
+            if t == 0 or phi == 0.0:
+                z = e
+            else:
+                z = phi * z_prev[k] + sd_innov * e
+            z_prev[k] = z
             U = ndtr(z)
             if demand == "gamma":
                 s = m_t * stats.gamma.ppf(U, a=1.0 / cv_s[:, k] ** 2, scale=cv_s[:, k] ** 2)
@@ -257,9 +346,10 @@ def _dp_streams(eco, params, traj, eps_list, dp_seed):
 
 
 def _cluster(args):
-    reg_idx, reg_id, seed, cfg_run, eps_list = args
+    reg_idx, reg_id, seed, cfg_run, eps_list, pol_filter = args
     demand, cfg_name = cfg_run.split("_", 1)
-    M, _, _, het_s = _cfg(cfg_name)
+    M, het_s, frac, unobs, phi, pub_cfg = _settings(cfg_name)
+    kappa_true = unobs / frac
     traj_seed = 10000 * (reg_idx + 1) + seed
     dem_seed = DEMAND_SEED_BASE + 10000 * (reg_idx + 1) + seed
     dp_seed = 50000 + 10000 * (reg_idx + 1) + seed
@@ -279,6 +369,7 @@ def _cluster(args):
     m_path = _mean_path(eco, total_T, cfg_name == "drift", reg_idx, seed)
     S, D_real, _ = _generate_demand(
         eco, demand, total_T, np.random.default_rng(dem_seed), L, unit_sd, sorted_resid, m_path,
+        frac=frac, unobs=unobs, phi=phi,
     )
     traj = {
         "D_signal": S,
@@ -293,11 +384,15 @@ def _cluster(args):
 
     streams = _dp_streams(eco, params, traj, eps_list, dp_seed)
 
-    pub_cfg = "base" if cfg_name == "drift" else cfg_name  # drift keeps the initial public baseline
     m = _public_baseline(eco, pub_cfg, reg_idx, seed)
     true_var = eco.true_sigma_d ** 2  # current true ecosystem (equals orig_var outside het configs)
-    pols = POLICIES_HET if het_s is not None else POLICIES
-    v_oracle_ref = 0.68 * true_var
+    pols = _policies_for(cfg_name)
+    if pol_filter is not None:
+        missing = [p for p in pol_filter if p not in pols]
+        if missing:
+            raise ValueError(f"{cfg_run} does not run {missing}")
+        pols = [p for p in pols if p in pol_filter]
+    v_oracle_ref = frac * true_var  # true observable variance (frac = 0.68 in the original configs)
 
     # direct releases: one per (eps, b), from the true signal over the first M weeks only
     J = M // 2
@@ -341,12 +436,14 @@ def _cluster(args):
 
             gamma_c = v_oracle_ref / (v_oracle_ref + n2[None, :])
             mu_cal = np.maximum(gamma_c * Yt + (1.0 - gamma_c) * m, 1.0)
-            amb_cal = v_oracle_ref * n2[None, :] / (v_oracle_ref + n2[None, :]) + 0.32 * true_var
+            amb_cal = v_oracle_ref * n2[None, :] / (v_oracle_ref + n2[None, :]) + unobs * true_var
+            mu_shk, amb_shk = _signal_policy_k(Yt, m, n2, v_shr, M, kappa_true)
 
             spec = {
                 "static_nominal": (m, orig_var, orig_var),
                 "plugin": (mu_plug, amb_plug, v_plug),
                 "shrunk": (mu_shr, amb_shr, v_shr),
+                "shrunk_k": (mu_shk, amb_shk, v_shr),          # sensitivity suite: true ratio in the ambiguity
                 "calibrated": (mu_cal, amb_cal, v_oracle_ref),
                 "static_oracle": (m, true_var, true_var),  # het configs only: current (true) volatility
             }
@@ -360,6 +457,8 @@ def _cluster(args):
                 mu_s, amb_s = _signal_policy(Yt_b, m, n2_b, v_rel_shr, M)
                 if pct == 25:
                     spec["direct_b25"] = (mu_r, amb_r, v_raw)
+                    mu_sk, amb_sk = _signal_policy_k(Yt_b, m, n2_b, v_rel_shr, M, kappa_true)
+                    spec["dshrunk_b25_k"] = (mu_sk, amb_sk, v_rel_shr)
                 spec[f"dshrunk_b{pct}"] = (mu_s, amb_s, v_rel_shr)
             _, v_sd = releases[(eps, 1.0)]
             spec["static_direct"] = (m, v_sd * (1.0 + 0.47 * (1.0 + 1.0 / M)), v_sd)
@@ -384,7 +483,8 @@ def _cluster(args):
     return rows
 
 
-def _contrast_specs(het: bool) -> list[tuple[str, str, str]]:
+def _contrast_specs(cols, extra: bool = False) -> list[tuple[str, str, str]]:
+    """Contrasts whose two policies are both among cols (the policies this config runs)."""
     specs = [
         ("shrunk-plugin", "shrunk", "plugin"),
         ("shrunk-static_nominal", "shrunk", "static_nominal"),
@@ -395,19 +495,24 @@ def _contrast_specs(het: bool) -> list[tuple[str, str, str]]:
             specs.append((f"{p}-{ref}", p, ref))
     for pct in DIRECT_B_SHARES:
         specs.append((f"dshrunk_b{pct}-static_direct", f"dshrunk_b{pct}", "static_direct"))
-    if het:
+    if "static_oracle" in cols:
         for p in ["shrunk"] + [f"dshrunk_b{pct}" for pct in DIRECT_B_SHARES] + ["static_direct"]:
             specs.append((f"{p}-static_oracle", p, "static_oracle"))
+    if extra:
+        specs += SENS_EXTRA_CONTRASTS
+    specs = [s for s in specs if s[1] in cols and s[2] in cols]
+    labels = [s[0] for s in specs]
+    assert len(labels) == len(set(labels)), "duplicate contrast rows"
     return specs
 
 
-def _build_contrasts(df: pd.DataFrame) -> pd.DataFrame:
+def _build_contrasts(df: pd.DataFrame, extra: bool = False) -> pd.DataFrame:
     out = []
     for (cfg, eps), sub in df.groupby(["config", "eps"]):
         piv = sub.pivot(index=["region", "seed"], columns="policy", values="total_social_cost").sort_index()
         n = len(piv)
         regions = piv.index.get_level_values("region")
-        for label, a, b in _contrast_specs("static_oracle" in piv.columns):
+        for label, a, b in _contrast_specs(set(piv.columns), extra):
             diff = (piv[a] - piv[b]).to_numpy()
             # fixed bootstrap seed per contrast (same resampling indices for every contrast, i.e. paired)
             rng = np.random.default_rng(BOOT_SEED)
@@ -519,12 +624,67 @@ def _write_config_chunk(rows: list[dict], path: Path) -> int:
     return len(chunk)
 
 
+def _replace_policy_rows(path: Path, rows: list[dict], policies: set[str], configs: set[str]) -> int:
+    """Replace the rule-CSV rows of (config in configs, policy in policies) by rows.
+
+    Every other line is kept as the same bytes. Each rerun config keeps its block position and its rows
+    are sorted by (region, seed, eps, policy), the order the writer already uses.
+    """
+    new = pd.DataFrame(rows)[RULE_COLS].sort_values(["config", "region", "seed", "eps", "policy"]).reset_index(drop=True)
+    new_text = new.to_csv(index=False, header=False).splitlines()
+    assert len(new_text) == len(new)
+    with path.open("r", newline="") as fh:
+        lines = fh.read().splitlines(keepends=True)
+    if lines[0].rstrip("\r\n") != ",".join(RULE_COLS):
+        raise ValueError(f"header mismatch in {path}")
+    if not lines[-1].endswith("\n"):
+        raise ValueError(f"{path} does not end with a newline")
+    blocks: dict[str, list[tuple[tuple, str]]] = {}
+    for line in lines[1:]:
+        f = next(csv.reader([line]))
+        blocks.setdefault(f[2], []).append(((f[0], int(f[1]), float(f[3]), f[4]), line))
+    for cfg in configs:
+        blocks.setdefault(cfg, [])
+    n_added = 0
+    for cfg in list(blocks):
+        if cfg not in configs:
+            continue
+        kept = [(k, ln) for k, ln in blocks[cfg] if k[3] not in policies]
+        added = [
+            ((row.region, int(row.seed), float(row.eps), row.policy), new_text[i])
+            for i, row in new[new["config"] == cfg].iterrows()
+        ]
+        dropped = {k for k, _ in blocks[cfg] if k[3] in policies}
+        if dropped - {k for k, _ in added}:
+            raise ValueError(f"partial rerun would delete existing rows of {cfg}")
+        items = sorted(kept + added, key=lambda kl: kl[0])
+        keys = [k for k, _ in items]
+        if len(keys) != len(set(keys)):
+            raise ValueError(f"duplicate rule rows for {cfg}")
+        blocks[cfg] = items
+        n_added += len(added)
+    out = [lines[0]]
+    for items in blocks.values():
+        for _, ln in items:
+            out.append(ln if ln.endswith("\n") else ln + "\n")
+    with path.open("w", newline="") as fh:
+        fh.write("".join(out))
+    return n_added
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--regions", default=",".join(REGIONS))
     ap.add_argument("--seeds", default=",".join(str(s) for s in SEEDS_DEFAULT))
     ap.add_argument("--eps", default=",".join(str(e) for e in EPS_DEFAULT))
-    ap.add_argument("--configs", default=",".join(CONFIG_RUNS))
+    ap.add_argument("--suite", choices=["original", "sensitivity"], default="original",
+                    help="original: nine configs -> empirical_demand_*.csv; sensitivity: demand-sensitivity configs "
+                         "-> demand_sensitivity_*.csv")
+    ap.add_argument("--configs", default=None,
+                    help="comma-separated config runs (default: the suite's configs)")
+    ap.add_argument("--policies", default=None,
+                    help="run only these policies and replace their rows in the existing rule CSV (other rows kept "
+                         "byte-identical), then rebuild the contrasts")
     ap.add_argument("--out-dir", default=str(ROOT / "results"))
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--checks", action="store_true",
@@ -532,37 +692,60 @@ def main() -> None:
     ap.add_argument("--resume", action="store_true",
                     help="keep configs already complete in the rule CSV and run only the missing ones")
     ap.add_argument("--contrasts-only", action="store_true",
-                    help="rebuild empirical_demand_contrasts.csv from the existing rule CSV; no simulation")
+                    help="rebuild the suite's contrasts CSV from its rule CSV; no simulation")
     args = ap.parse_args()
 
     if args.checks:
         _run_checks()
         return
 
+    sensitivity = args.suite == "sensitivity"
+    out_dir = Path(args.out_dir)
+    rule_path = out_dir / (RULE_SENS if sensitivity else "empirical_demand_rule.csv")
+    con_path = out_dir / (CONTRASTS_SENS if sensitivity else "empirical_demand_contrasts.csv")
+    if sensitivity:
+        # the kappa policies must reduce to the deployable ones at 0.47 (bitwise)
+        _probe = np.array([[0.3, 0.7]])
+        _n2 = np.array([0.2, 0.4])
+        _a = _signal_policy_k(_probe, 1.0, _n2, np.array([[0.05, 0.09]]), 16, POLICY_KAPPA)
+        _b = _signal_policy(_probe, 1.0, _n2, np.array([[0.05, 0.09]]), 16)
+        assert all(np.array_equal(x, y) for x, y in zip(_a, _b)), "_signal_policy_k(0.47) != _signal_policy"
+
     if args.contrasts_only:
-        out_dir = Path(args.out_dir)
-        df = pd.read_csv(out_dir / "empirical_demand_rule.csv").sort_values(
+        df = pd.read_csv(rule_path).sort_values(
             ["config", "region", "seed", "eps", "policy"]).reset_index(drop=True)
-        con = _build_contrasts(df)
-        con.to_csv(out_dir / "empirical_demand_contrasts.csv", index=False)
-        print(f"Wrote {out_dir / 'empirical_demand_contrasts.csv'}  rows={len(con)}")
+        con = _build_contrasts(df, extra=sensitivity)
+        con.to_csv(con_path, index=False)
+        print(f"Wrote {con_path}  rows={len(con)}")
         return
 
     regions = [r.strip() for r in args.regions.split(",") if r.strip()]
     seeds = [int(s) for s in args.seeds.split(",")]
     eps_list = [float(e) for e in args.eps.split(",")]
-    cfgs = [c.strip() for c in args.configs.split(",") if c.strip()]
+    default_cfgs = SENS_RUNS if sensitivity else CONFIG_RUNS
+    cfgs = [c.strip() for c in (args.configs or ",".join(default_cfgs)).split(",") if c.strip()]
+    pol_filter = None if args.policies is None else tuple(p.strip() for p in args.policies.split(",") if p.strip())
     for c in cfgs:
         demand, cfg_name = c.split("_", 1)
-        if demand not in DEMAND_MODELS or (cfg_name not in CONFIGS and cfg_name not in EXTRA_CONFIGS):
+        if demand not in DEMAND_MODELS or (cfg_name not in CONFIGS and cfg_name not in EXTRA_CONFIGS
+                                           and cfg_name not in SENS_SPECS):
             raise ValueError(c)
-    out_dir = Path(args.out_dir)
+        if sensitivity != (cfg_name in SENS_SPECS):
+            raise ValueError(f"{c} is not in the {args.suite} suite")
+        if pol_filter is not None:
+            missing = [p for p in pol_filter if p not in _policies_for(cfg_name)]
+            if missing:
+                raise ValueError(f"{c} does not run {missing}")
     out_dir.mkdir(parents=True, exist_ok=True)
-    rule_path = out_dir / "empirical_demand_rule.csv"
-    con_path = out_dir / "empirical_demand_contrasts.csv"
 
     done_cfgs: set[str] = set()
-    if args.resume and rule_path.exists():
+    if pol_filter is not None:
+        if not rule_path.exists():
+            raise FileNotFoundError(f"--policies replaces rows in an existing file: {rule_path}")
+        if args.resume:
+            raise ValueError("--policies and --resume are not combined")
+        print(f"Policy rerun: {list(pol_filter)} for {cfgs}", flush=True)
+    elif args.resume and rule_path.exists():
         existing = pd.read_csv(rule_path)
         clusters = existing[["config", "region", "seed"]].drop_duplicates().groupby("config").size()
         done_cfgs = {c for c, n in clusters.items() if n >= len(regions) * len(seeds)}
@@ -571,7 +754,7 @@ def main() -> None:
         rule_path.unlink()
 
     run_cfgs = [c for c in cfgs if c not in done_cfgs]
-    tasks = [(REGIONS.index(r), r, s, c, eps_list) for c in run_cfgs for r in regions for s in seeds]
+    tasks = [(REGIONS.index(r), r, s, c, eps_list, pol_filter) for c in run_cfgs for r in regions for s in seeds]
     per_cfg = len(regions) * len(seeds)
     print(f"Clusters: {len(tasks)}  configs: {run_cfgs}  eps: {eps_list}  workers: {args.workers}", flush=True)
 
@@ -585,13 +768,19 @@ def main() -> None:
             rows_by[cfg].extend(fut.result())
             seen[cfg] += 1
             print(f"  completed {i}/{len(tasks)} clusters ({time.perf_counter() - t0:.1f}s)", flush=True)
-            if seen[cfg] == per_cfg:
+            if seen[cfg] == per_cfg and pol_filter is None:
                 n_written = _write_config_chunk(rows_by[cfg], rule_path)
                 print(f"  wrote config {cfg}: {n_written} rule rows to {rule_path}", flush=True)
     runtime = time.perf_counter() - t0
 
+    if pol_filter is not None:
+        new_rows = [r for c in run_cfgs for r in rows_by[c]]
+        n_new = _replace_policy_rows(rule_path, new_rows, set(pol_filter), set(run_cfgs))
+        print(f"  replaced rows for {list(pol_filter)} in {len(run_cfgs)} configs: {n_new} new rule rows",
+              flush=True)
+
     df = pd.read_csv(rule_path).sort_values(["config", "region", "seed", "eps", "policy"]).reset_index(drop=True)
-    con = _build_contrasts(df)
+    con = _build_contrasts(df, extra=sensitivity)
     con.to_csv(con_path, index=False)
 
     print(f"\nRuntime: {runtime:.1f}s  rows: rule={len(df)} contrasts={len(con)}")

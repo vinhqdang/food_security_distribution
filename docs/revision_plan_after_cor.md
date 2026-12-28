@@ -83,11 +83,11 @@ Difference in mean weekly cost ($, negative is cheaper). Ranges cover the nine c
 
 | eps | Adaptive rule vs public data, pantry data | Range | Adaptive vs plug-in, range | Direct release (25% of budget) vs adaptive, range |
 | :--- | ---: | ---: | ---: | ---: |
-| 0.1 | +894 | -2,654 to +1,617 | -39,317 to -24,206 | -2,724 to -283 |
-| 0.25 | -1,992 | -7,866 to -1,992 | -13,174 to -5,160 | -2,235 to +757 |
-| 0.5 | -6,009 | -16,301 to -6,009 | -5,199 to -394 | -1,010 to +1,732 |
-| 1.0 | -11,826 | -26,875 to -11,826 | -2,762 to +179 | +178 to +1,916 |
-| 2.0 | -17,052 | -34,993 to -17,052 | -1,251 to +108 | +558 to +1,252 |
+| 0.1 | +894 | -2,654 to +1,617 | -39,317 to -24,206 | -2,700 to -285 |
+| 0.25 | -1,992 | -7,866 to -1,992 | -13,174 to -5,160 | -2,185 to +614 |
+| 0.5 | -6,009 | -16,301 to -6,009 | -5,199 to -394 | -973 to +1,627 |
+| 1.0 | -11,826 | -26,875 to -11,826 | -2,762 to +179 | +198 to +1,859 |
+| 2.0 | -17,052 | -34,993 to -17,052 | -1,251 to +108 | +569 to +1,229 |
 
 - For epsilon of 0.25 and above, the adaptive rule beats public data in all nine configurations, and every 95% interval excludes zero. At 0.1 it loses in six, ties in two and wins in one.
 - The direct release beats the adaptive rule at epsilon = 0.1 in all nine configurations. With unequal volatility it also does so at 0.25 and 0.5. Elsewhere it costs more, because it uses part of the weekly budget.
@@ -99,12 +99,36 @@ Limits to state in the paper:
 - With unequal volatility, a public policy that knows each true variance beats both private rules at epsilon = 0.1 and 0.25 and loses from 0.5.
 - In the drift configuration no policy updates the public mean. Part of the gain there comes from the signal tracking the level.
 - Only the demand known before dispatch is resampled from data. With unequal volatility a floor on that demand binds in about 1% of draws and lowers its variance by about 9%.
-- Weeks are independent in the simulation, while the AUMC series shows correlation.
-- All rules use the variance ratio 0.47. Sensitivity to it is untested.
+- Weeks are independent in these nine configurations. Correlated weeks are tested below.
 - The privacy guarantee is per weekly record, not per household over time.
-- The shrinkage weight of the direct release uses an approximate sampling variance (4-12% too low for M = 16). A test on one cluster changed costs by at most 0.052%.
+- The shrinkage weight of the direct release uses a sampling variance for normal weeks that ignores the skewness of A. The error is at most 0.3% at the noise levels used here.
 - Intervals are conditional on the four regions and are not adjusted for multiple comparisons.
 - Shrinking variances is a standard statistical idea. The contribution has to be the decision-level result: when a private signal is worth using, and what guarantee the rule gives.
+
+### Sensitivity to the variance split and to correlated weeks
+
+Same script with `--suite sensitivity`; results in `results/demand_sensitivity_rule.csv` and `results/demand_sensitivity_contrasts.csv`. Eight further configurations with M = 16. The rules always assume that 68% of demand variance is known before dispatch (ratio 0.47).
+
+Adaptive rule minus public data, mean weekly cost ($):
+
+| Configuration | eps 0.1 | 0.25 | 0.5 | 1.0 | 2.0 |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Base (true share 68%, independent weeks) | +804 | -2,226 | -6,467 | -12,491 | -17,837 |
+| True share 40% | +937 | -847 | -2,827 | -6,142 | -9,573 |
+| True share 55% | +884 | -1,540 | -4,702 | -9,467 | -13,959 |
+| True share 85% | +802 | -3,273 | -9,172 | -16,967 | -23,416 |
+| Weekly correlation 0.3 | +738 | -2,315 | -6,596 | -12,669 | -18,068 |
+| Weekly correlation 0.6 | +617 | -2,354 | -6,564 | -12,591 | -17,971 |
+| True share 40%, correlation 0.6 | +731 | -968 | -2,973 | -6,208 | -9,557 |
+| Pantry data, correlation 0.3 | +847 | -2,014 | -6,071 | -11,958 | -17,205 |
+| Unequal volatility, correlation 0.3 | +1,352 | -4,097 | -10,059 | -15,825 | -19,961 |
+
+- The main conclusion holds in all eight new configurations: the adaptive rule loses at epsilon = 0.1 and beats public data from 0.25, and every 95% interval excludes zero.
+- The true share matters mainly because it sets how much there is to learn before dispatch. At 40% the gain is about half of the base gain.
+- Assuming the wrong share costs little by itself. Compared with the same rule using the true share, it adds $63-245 per week at a true share of 85%. At 40% and 55% the wrong value is even slightly cheaper, because it gives a smaller buffer. Realized average cost is not the guaranteed cost of the theory, so this does not contradict Corollary `cor:split`, which gives limits for staples at a share of 40%.
+- The direct release (25% of budget) beats the adaptive rule at epsilon = 0.1 in all eight configurations. Against public data at 0.1 it wins in six and ties at true shares of 40% and 55%.
+- Correlated weeks bias the direct release downward: the estimated variance is about 0.69 of the true value at a correlation of 0.3 and 0.40 at 0.6. At correlation 0.6 its extra cost over the adaptive rule at epsilon of 0.25 and above rises from $329-1,262 to $633-2,147. The adaptive rule is almost unaffected.
+- No rule forecasts from past weeks, so with correlated weeks the comparison is only among rules that do not forecast.
 
 ## 5. Theory: what is proved
 
@@ -114,7 +138,8 @@ Draft: `manuscript_itor/theory_body.tex` (compile `theory_note.tex`). Numerical 
 2. Against a public benchmark that knows the true variance, the plug-in rule needs history of order r^3, that is epsilon^-6. The limit constant is explicit.
 3. Against a public benchmark that must use the same estimate, a history growing faster than r^2 (epsilon^-4) is sufficient.
 4. If each location releases one private measure of its weekly changes, the history needed falls to order r (epsilon^-2). Weekly reports are worth their share of the budget only when the history is long enough; otherwise the location should release its variability alone.
-5. Pooling N similar locations divides the history needed per location by about N. An adaptive rule has an error bound no larger than local-only or pooled-only estimation. This assumes that the shrinkage weight is known and holds on average over locations.
+5. A wrong assumed split of the variance matters through the implied total variance. The signal helps up to a noise ratio with an explicit approximation (`src/experiments/check_theory_split.py`).
+6. Pooling N similar locations divides the history needed per location by about N. An adaptive rule has an error bound no larger than local-only or pooled-only estimation. This assumes that the shrinkage weight is known and holds on average over locations.
 
 None of these results assumes normal demand. Items 2 and 3 need independent weeks and finite sixth moments. Item 4 also needs one constant that describes the shape of demand. Independent checks found no error in the theorems.
 
@@ -140,6 +165,6 @@ Open points:
 
 1. Done: price of dockside rationing, the variance rule, and the first theory draft.
 2. Done: direct private release and data-based demand, in theory and in the simulation.
-3. Test sensitivity to the 0.47 ratio, and a fallback to public data at very low epsilon.
+3. Done: sensitivity to the 0.47 ratio and to correlated weeks. Still open: a fallback to public data at very low epsilon.
 4. Complete the novelty check. A first search found no matching result. Read and cite arXiv:2609.09516 (privacy in small-area estimation) and arXiv:2606.21107 (empirical Bayes for private mechanisms).
 5. Write the new manuscript from a blank outline, not by trimming the COR version.

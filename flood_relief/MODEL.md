@@ -218,8 +218,26 @@ re-priced policy differ from its ideal version, not invalidate its cost. Two com
 a longer optimisation: n = 20 with twice the food and wrong road beliefs (120.3 becomes 120.5, 18 decisions still above
 tolerance), and n = 10 with strong water and no vehicle-loss prices (still running; `large_retry.txt`). A re-pricing decision takes 2 to 5 seconds. All parameters are invented.
 
-Open: real flood data; why the gain is largest when trucks are plentiful; a simple rule that also charges for vehicle
-risk, which is the next comparison the policy has to survive.
+Open: real flood data; why the gain is largest when trucks are plentiful.
+
+### Next comparison: simple rules that charge for risk (written before running it)
+
+The simple rules so far ignore that a trip can cost a vehicle. Two stronger families, for every village and action, add
+constant charges to the expected hunger of this period and the next h periods without later deliveries (h = 1, 2 or 5,
+ties to the larger load), and then allocate jointly and exactly within the true limits:
+
+* **Rule A, vehicle risk:** c_T times the probability that the truck is cut off at the start of the next period, plus c_D times the
+  probability that the drone is lost.
+* **Rule B, vehicle risk and food:** rule A plus c_F per unit of food sent.
+
+The charges are constants: they do not depend on the period, the water or what is left. In each of the eight cases h and
+the charges are tuned by simulation on 500 tuning paths with their own seed, then the tuned rule is run once on the 500
+paths used above. Tuning is a coordinate search from zero charges over the grids c_T, c_D in {0, 0.25, 0.5, 1, 2, 4, 8, 16}
+and c_F in {0, 0.05, 0.1, 0.2, 0.4, 0.8, 1.6}, for each h.
+
+Main result: re-priced and fixed-price policy minus tuned rule A, and minus tuned rule B, in all eight cases, whatever the sign.
+If rule B matches the price policies, the contribution cannot be the policy's performance. It would then be the model, the bound,
+and prices that need no tuning by simulation.
 
 ## 7. Closest work found so far
 

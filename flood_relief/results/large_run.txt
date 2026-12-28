@@ -1,0 +1,138 @@
+Large experiment (MODEL.md section 6, next experiment). Cost = expected total hunger cost.
+Paired differences are per path, common random numbers within a case; SE = sd / sqrt(paths).
+reprice: Markov prices re-optimised at every period from the actual state (bound of the remaining problem),
+current-period charges removed. fixed_price: Markov prices from t = 0. reprice_no_loss: without later charges
+for cut-off trucks and lost drones. reprice_static: re-priced on the static-road belief graph.
+bound: Markov (prices on current water) and tree (prices on the water history) bounds at t = 0, with the
+LP upper value of the cutting-plane model; gap = (reprice - tree bound) / tree bound.
+The LP upper value limits the best tree bound, not the optimal cost: the optimal cost lies anywhere between the
+tree lower value and the cost of the best policy. The myopic policy here is weak; stronger simple rules are in
+large_lookahead.txt. Two comparison cells recomputed with a longer price optimisation are in large_retry.txt.
+
+== n10_base (n=10, base): paths 500, M=3 K=7 F0=40 F=20, types {'safe': 4, 'exposed': 3, 'refuge': 3}
+   Markov bound 36.449 (LP upper 36.536, gap 2.37e-03, hit cap False); tree bound 40.102 (LP upper 45.468, gap 1.34e-01, hit cap False, started from Markov 36.449)
+   tree bound: 3000 cutting-plane iterations (limit 3000); first pass (800 iterations, no fallback step): lower 39.955, LP upper 52.848
+   gap of reprice to the tree bound (reprice mean - tree lower) / tree lower: 29.40%
+   policy                 mean       SE    minus reprice sec/decision  decisions         viol
+   reprice              51.892    2.901    0.000 (0.000)        2.571       2070            0
+   fixed_price          52.562    2.899    0.670 (0.537)            -          -            0
+   reprice_no_loss      63.404    3.373   11.512 (1.194)        2.596       2248            0
+   reprice_static       66.744    3.446   14.852 (1.157)        0.985       1959            0
+   myopic               60.884    3.229    8.992 (1.029)            -          -            0
+   static_myopic        63.680    3.339   11.788 (1.158)            -          -            0
+   no_delivery         278.400    6.532  226.508 (4.585)            -          -            0
+   reprice re-pricing: 2070 uncached decisions, cache hits 930, relative gap bound-to-LP-upper mean 6.20e-04 max 2.77e-02, not converged 47, decisions at price cap 21
+   reprice_static re-pricing: 1959 uncached decisions, gap mean 4.32e-04 max 2.16e-02, not converged 7, at cap 63
+   reprice_no_loss re-pricing: 2248 uncached decisions, gap mean 7.97e-04 max 4.58e-02, not converged 42, at cap 11
+
+== n10_trucks2 (n=10, trucks2): paths 500, M=6 K=7 F0=40 F=20, types {'safe': 4, 'exposed': 3, 'refuge': 3}
+   Markov bound 25.915 (LP upper 25.935, gap 7.40e-04, hit cap False); tree bound 27.409 (LP upper 27.808, gap 1.46e-02, hit cap False, started from Markov 25.915)
+   tree bound: 3000 cutting-plane iterations (limit 3000); first pass (800 iterations, no fallback step): lower 27.382, LP upper 33.714
+   gap of reprice to the tree bound (reprice mean - tree lower) / tree lower: 26.92%
+   policy                 mean       SE    minus reprice sec/decision  decisions         viol
+   reprice              34.786    2.089    0.000 (0.000)        2.331       2264            0
+   fixed_price          34.756    2.125   -0.030 (0.389)            -          -            0
+   reprice_no_loss      35.506    2.146    0.720 (0.368)        1.047       2264            0
+   reprice_static       77.340    3.749   42.554 (2.089)        0.158       1977            0
+   myopic               41.324    2.339    6.538 (0.938)            -          -            0
+   static_myopic        44.478    2.482    9.692 (1.091)            -          -            0
+   no_delivery         278.400    6.532  243.614 (5.051)            -          -            0
+   reprice re-pricing: 2264 uncached decisions, cache hits 736, relative gap bound-to-LP-upper mean 6.14e-04 max 1.72e-02, not converged 38, decisions at price cap 4
+   reprice_static re-pricing: 1977 uncached decisions, gap mean 2.76e-04 max 1.00e-03, not converged 0, at cap 0
+   reprice_no_loss re-pricing: 2264 uncached decisions, gap mean 5.39e-04 max 1.89e-03, not converged 1, at cap 1
+
+== n10_food2 (n=10, food2): paths 500, M=3 K=7 F0=40 F=40, types {'safe': 4, 'exposed': 3, 'refuge': 3}
+   Markov bound 34.856 (LP upper 34.890, gap 9.60e-04, hit cap False); tree bound 38.353 (LP upper 41.150, gap 7.29e-02, hit cap False, started from Markov 34.856)
+   tree bound: 3000 cutting-plane iterations (limit 3000); first pass (800 iterations, no fallback step): lower 38.240, LP upper 46.442
+   gap of reprice to the tree bound (reprice mean - tree lower) / tree lower: 25.95%
+   policy                 mean       SE    minus reprice sec/decision  decisions         viol
+   reprice              48.306    2.789    0.000 (0.000)        1.622       2073            0
+   fixed_price          49.186    2.847    0.880 (0.511)            -          -            0
+   reprice_no_loss      55.042    3.081    6.736 (1.284)        1.309       2255            0
+   reprice_static       55.348    2.982    7.042 (0.845)        0.607       1959            0
+   myopic               60.356    3.235   12.050 (0.994)            -          -            0
+   static_myopic        63.106    3.340   14.800 (1.190)            -          -            0
+   no_delivery         278.400    6.532  230.094 (4.722)            -          -            0
+   reprice re-pricing: 2073 uncached decisions, cache hits 927, relative gap bound-to-LP-upper mean 4.85e-04 max 9.89e-03, not converged 13, decisions at price cap 19
+   reprice_static re-pricing: 1959 uncached decisions, gap mean 3.87e-04 max 3.88e-02, not converged 4, at cap 51
+   reprice_no_loss re-pricing: 2255 uncached decisions, gap mean 4.96e-04 max 1.99e-03, not converged 2, at cap 12
+
+== n10_strong (n=10, strong): paths 500, M=3 K=7 F0=40 F=20, types {'safe': 4, 'exposed': 3, 'refuge': 3}
+   Markov bound 97.053 (LP upper 97.139, gap 8.83e-04, hit cap False); tree bound 111.315 (LP upper 117.103, gap 5.20e-02, hit cap False, started from Markov 97.053)
+   tree bound: 3000 cutting-plane iterations (limit 3000); first pass (800 iterations, no fallback step): lower 110.325, LP upper 125.269
+   gap of reprice to the tree bound (reprice mean - tree lower) / tree lower: 17.95%
+   policy                 mean       SE    minus reprice sec/decision  decisions         viol
+   reprice             131.296    5.469    0.000 (0.000)        2.325       2065            0
+   fixed_price         131.436    5.503    0.140 (0.854)            -          -            0
+   reprice_no_loss     137.124    5.726    5.828 (1.299)        3.951       2265            0
+   reprice_static      192.658    7.207   61.362 (2.571)        0.594       1956            0
+   myopic              149.404    6.117   18.108 (1.537)            -          -            0
+   static_myopic       156.328    6.271   25.032 (1.763)            -          -            0
+   no_delivery         420.368    9.128  289.072 (5.006)            -          -            0
+   reprice re-pricing: 2065 uncached decisions, cache hits 935, relative gap bound-to-LP-upper mean 6.21e-04 max 8.91e-03, not converged 46, decisions at price cap 37
+   reprice_static re-pricing: 1956 uncached decisions, gap mean 4.28e-04 max 4.38e-03, not converged 2, at cap 70
+   reprice_no_loss re-pricing: 2265 uncached decisions, gap mean 1.18e-03 max 6.81e-02, not converged 166, at cap 13
+
+== n20_base (n=20, base): paths 500, M=7 K=13 F0=80 F=40, types {'safe': 7, 'exposed': 7, 'refuge': 6}
+   Markov bound 72.282 (LP upper 72.353, gap 9.91e-04, hit cap False); tree bound 78.826 (LP upper 94.727, gap 2.02e-01, hit cap False, started from Markov 72.282)
+   tree bound: 3000 cutting-plane iterations (limit 3000); first pass (800 iterations, no fallback step): lower 78.442, LP upper 117.453
+   gap of reprice to the tree bound (reprice mean - tree lower) / tree lower: 20.71%
+   policy                 mean       SE    minus reprice sec/decision  decisions         viol
+   reprice              95.148    4.610    0.000 (0.000)        4.936       2442            0
+   fixed_price          98.358    4.730    3.210 (0.916)            -          -            0
+   reprice_no_loss     102.048    4.865    6.900 (1.058)        2.676       2494            0
+   reprice_static      121.876    5.361   26.728 (1.652)        1.206       2118            0
+   myopic              108.610    5.119   13.462 (1.436)            -          -            0
+   static_myopic       116.110    5.296   20.962 (1.625)            -          -            0
+   no_delivery         568.018   12.038  472.870 (8.668)            -          -            0
+   reprice re-pricing: 2442 uncached decisions, cache hits 558, relative gap bound-to-LP-upper mean 1.21e-03 max 4.78e-02, not converged 168, decisions at price cap 0
+   reprice_static re-pricing: 2118 uncached decisions, gap mean 4.64e-04 max 2.94e-03, not converged 3, at cap 7
+   reprice_no_loss re-pricing: 2494 uncached decisions, gap mean 5.95e-04 max 5.35e-03, not converged 8, at cap 2
+
+== n20_trucks2 (n=20, trucks2): paths 500, M=14 K=13 F0=80 F=40, types {'safe': 7, 'exposed': 7, 'refuge': 6}
+   Markov bound 53.178 (LP upper 53.223, gap 8.35e-04, hit cap False); tree bound 55.730 (LP upper 56.320, gap 1.06e-02, hit cap False, started from Markov 53.178)
+   tree bound: 3000 cutting-plane iterations (limit 3000); first pass (800 iterations, no fallback step): lower 55.671, LP upper 73.538
+   gap of reprice to the tree bound (reprice mean - tree lower) / tree lower: 16.40%
+   policy                 mean       SE    minus reprice sec/decision  decisions         viol
+   reprice              64.872    3.242    0.000 (0.000)        2.692       2417            0
+   fixed_price          65.010    3.211    0.138 (0.479)            -          -            0
+   reprice_no_loss      65.174    3.212    0.302 (0.390)        1.245       2416            0
+   reprice_static      157.518    6.616   92.646 (3.885)        0.378       2389            0
+   myopic               80.254    3.837   15.382 (1.470)            -          -            0
+   static_myopic        88.922    4.154   24.050 (1.850)            -          -            0
+   no_delivery         568.018   12.038  503.146 (9.637)            -          -            0
+   reprice re-pricing: 2417 uncached decisions, cache hits 583, relative gap bound-to-LP-upper mean 6.14e-04 max 2.97e-03, not converged 5, decisions at price cap 0
+   reprice_static re-pricing: 2389 uncached decisions, gap mean 4.07e-04 max 1.00e-03, not converged 0, at cap 0
+   reprice_no_loss re-pricing: 2416 uncached decisions, gap mean 5.82e-04 max 1.00e-03, not converged 0, at cap 0
+
+== n20_food2 (n=20, food2): paths 500, M=7 K=13 F0=80 F=80, types {'safe': 7, 'exposed': 7, 'refuge': 6}
+   Markov bound 68.781 (LP upper 68.819, gap 5.48e-04, hit cap False); tree bound 74.621 (LP upper 78.821, gap 5.63e-02, hit cap False, started from Markov 68.781)
+   tree bound: 3000 cutting-plane iterations (limit 3000); first pass (800 iterations, no fallback step): lower 74.498, LP upper 87.299
+   gap of reprice to the tree bound (reprice mean - tree lower) / tree lower: 19.25%
+   policy                 mean       SE    minus reprice sec/decision  decisions         viol
+   reprice              88.984    4.476    0.000 (0.000)        2.762       2443            0
+   fixed_price          90.318    4.525    1.334 (0.680)            -          -            0
+   reprice_no_loss      99.010    4.882   10.026 (1.436)        1.965       2495            0
+   reprice_static      120.336    5.298   31.352 (2.354)        1.106       2465            0
+   myopic              107.606    5.120   18.622 (1.565)            -          -            0
+   static_myopic       114.588    5.282   25.604 (1.812)            -          -            0
+   no_delivery         568.018   12.038  479.034 (8.909)            -          -            0
+   reprice re-pricing: 2443 uncached decisions, cache hits 557, relative gap bound-to-LP-upper mean 5.61e-04 max 8.70e-03, not converged 12, decisions at price cap 0
+   reprice_static re-pricing: 2465 uncached decisions, gap mean 2.40e-02 max 6.80e+00, not converged 57, at cap 2
+   reprice_no_loss re-pricing: 2495 uncached decisions, gap mean 5.66e-04 max 1.00e-03, not converged 0, at cap 2
+
+== n20_strong (n=20, strong): paths 500, M=7 K=13 F0=80 F=40, types {'safe': 7, 'exposed': 7, 'refuge': 6}
+   Markov bound 189.370 (LP upper 189.680, gap 1.64e-03, hit cap False); tree bound 214.765 (LP upper 225.804, gap 5.14e-02, hit cap False, started from Markov 189.370)
+   tree bound: 3000 cutting-plane iterations (limit 3000); first pass (800 iterations, no fallback step): lower 212.789, LP upper 251.706
+   gap of reprice to the tree bound (reprice mean - tree lower) / tree lower: 12.03%
+   policy                 mean       SE    minus reprice sec/decision  decisions         viol
+   reprice             240.594    9.759    0.000 (0.000)        4.990       2442            0
+   fixed_price         241.388    9.822    0.794 (1.141)            -          -            0
+   reprice_no_loss     281.990   11.276   41.396 (2.475)        3.191       2494            0
+   reprice_static      308.804   11.718   68.210 (3.121)        1.027       2071            0
+   myopic              269.498   10.761   28.904 (2.224)            -          -            0
+   static_myopic       288.484   11.328   47.890 (2.767)            -          -            0
+   no_delivery         844.898   17.616  604.304 (9.991)            -          -            0
+   reprice re-pricing: 2442 uncached decisions, cache hits 558, relative gap bound-to-LP-upper mean 1.27e-03 max 2.91e-02, not converged 246, decisions at price cap 3
+   reprice_static re-pricing: 2071 uncached decisions, gap mean 4.83e-04 max 1.00e-03, not converged 0, at cap 47
+   reprice_no_loss re-pricing: 2494 uncached decisions, gap mean 8.55e-04 max 2.34e-02, not converged 122, at cap 0

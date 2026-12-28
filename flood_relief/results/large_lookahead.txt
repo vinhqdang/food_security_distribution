@@ -1,0 +1,111 @@
+Stronger simple rules, added after an independent check of run_large.py found that its myopic policy is weak: it sees
+one period ahead and, when two loads cost the same over that horizon, takes the smaller one.
+Rule (h, tie): expected hunger of this period and the next h periods with no later deliveries, allocated jointly and
+exactly; ties go to the smaller load ('small', as in run_large.py) or to the larger load ('large').
+Same paths as run_large.py. (1, small) must reproduce its myopic (true belief) and static_myopic costs exactly.
+Writes ../results/large_lookahead.txt and .csv. All rules are listed; none is selected.
+
+== n10_base: reprice 51.892, fixed_price 52.562
+   true   h=1 ties small mean   60.884  minus reprice   8.992 (1.029)  minus fixed   8.322 (1.032)  reprice lower by  14.8%
+   true   h=1 ties large mean   56.174  minus reprice   4.282 (0.900)  minus fixed   3.612 (0.881)  reprice lower by   7.6%
+   true   h=2 ties small mean   55.754  minus reprice   3.862 (0.905)  minus fixed   3.192 (0.948)  reprice lower by   6.9%
+   true   h=2 ties large mean   55.962  minus reprice   4.070 (0.864)  minus fixed   3.400 (0.886)  reprice lower by   7.3%
+   true   h=5 ties small mean   55.874  minus reprice   3.982 (0.927)  minus fixed   3.312 (0.955)  reprice lower by   7.1%
+   true   h=5 ties large mean   56.006  minus reprice   4.114 (0.883)  minus fixed   3.444 (0.902)  reprice lower by   7.3%
+   static h=1 ties small mean   63.680  minus reprice  11.788 (1.158)  minus fixed  11.118 (1.153)  reprice lower by  18.5%
+   static h=1 ties large mean   59.040  minus reprice   7.148 (1.009)  minus fixed   6.478 (1.016)  reprice lower by  12.1%
+   static h=2 ties small mean   58.792  minus reprice   6.900 (1.033)  minus fixed   6.230 (1.046)  reprice lower by  11.7%
+   static h=2 ties large mean   58.706  minus reprice   6.814 (0.986)  minus fixed   6.144 (1.014)  reprice lower by  11.6%
+   static h=5 ties small mean   58.976  minus reprice   7.084 (1.002)  minus fixed   6.414 (0.998)  reprice lower by  12.0%
+   static h=5 ties large mean   58.692  minus reprice   6.800 (0.930)  minus fixed   6.130 (0.956)  reprice lower by  11.6%
+== n10_trucks2: reprice 34.786, fixed_price 34.756
+   true   h=1 ties small mean   41.324  minus reprice   6.538 (0.938)  minus fixed   6.568 (0.936)  reprice lower by  15.8%
+   true   h=1 ties large mean   41.378  minus reprice   6.592 (0.958)  minus fixed   6.622 (0.955)  reprice lower by  15.9%
+   true   h=2 ties small mean   41.538  minus reprice   6.752 (0.959)  minus fixed   6.782 (0.959)  reprice lower by  16.3%
+   true   h=2 ties large mean   41.988  minus reprice   7.202 (0.976)  minus fixed   7.232 (0.970)  reprice lower by  17.2%
+   true   h=5 ties small mean   42.594  minus reprice   7.808 (0.974)  minus fixed   7.838 (0.967)  reprice lower by  18.3%
+   true   h=5 ties large mean   42.774  minus reprice   7.988 (1.004)  minus fixed   8.018 (1.002)  reprice lower by  18.7%
+   static h=1 ties small mean   44.478  minus reprice   9.692 (1.091)  minus fixed   9.722 (1.093)  reprice lower by  21.8%
+   static h=1 ties large mean   44.152  minus reprice   9.366 (1.027)  minus fixed   9.396 (1.046)  reprice lower by  21.2%
+   static h=2 ties small mean   43.728  minus reprice   8.942 (1.060)  minus fixed   8.972 (1.067)  reprice lower by  20.4%
+   static h=2 ties large mean   44.258  minus reprice   9.472 (1.033)  minus fixed   9.502 (1.039)  reprice lower by  21.4%
+   static h=5 ties small mean   44.004  minus reprice   9.218 (1.064)  minus fixed   9.248 (1.059)  reprice lower by  20.9%
+   static h=5 ties large mean   44.168  minus reprice   9.382 (0.996)  minus fixed   9.412 (1.002)  reprice lower by  21.2%
+== n10_food2: reprice 48.306, fixed_price 49.186
+   true   h=1 ties small mean   60.356  minus reprice  12.050 (0.994)  minus fixed  11.170 (0.992)  reprice lower by  20.0%
+   true   h=1 ties large mean   53.766  minus reprice   5.460 (0.842)  minus fixed   4.580 (0.812)  reprice lower by  10.2%
+   true   h=2 ties small mean   52.142  minus reprice   3.836 (0.870)  minus fixed   2.956 (0.858)  reprice lower by   7.4%
+   true   h=2 ties large mean   53.168  minus reprice   4.862 (0.816)  minus fixed   3.982 (0.830)  reprice lower by   9.1%
+   true   h=5 ties small mean   52.656  minus reprice   4.350 (0.863)  minus fixed   3.470 (0.841)  reprice lower by   8.3%
+   true   h=5 ties large mean   52.810  minus reprice   4.504 (0.815)  minus fixed   3.624 (0.829)  reprice lower by   8.5%
+   static h=1 ties small mean   63.106  minus reprice  14.800 (1.190)  minus fixed  13.920 (1.177)  reprice lower by  23.5%
+   static h=1 ties large mean   56.180  minus reprice   7.874 (0.963)  minus fixed   6.994 (0.955)  reprice lower by  14.0%
+   static h=2 ties small mean   56.224  minus reprice   7.918 (1.037)  minus fixed   7.038 (1.026)  reprice lower by  14.1%
+   static h=2 ties large mean   55.950  minus reprice   7.644 (0.955)  minus fixed   6.764 (0.970)  reprice lower by  13.7%
+   static h=5 ties small mean   56.466  minus reprice   8.160 (1.049)  minus fixed   7.280 (1.032)  reprice lower by  14.5%
+   static h=5 ties large mean   56.018  minus reprice   7.712 (0.951)  minus fixed   6.832 (0.968)  reprice lower by  13.8%
+== n10_strong: reprice 131.296, fixed_price 131.436
+   true   h=1 ties small mean  149.404  minus reprice  18.108 (1.537)  minus fixed  17.968 (1.587)  reprice lower by  12.1%
+   true   h=1 ties large mean  138.038  minus reprice   6.742 (1.204)  minus fixed   6.602 (1.250)  reprice lower by   4.9%
+   true   h=2 ties small mean  137.518  minus reprice   6.222 (1.247)  minus fixed   6.082 (1.265)  reprice lower by   4.5%
+   true   h=2 ties large mean  136.748  minus reprice   5.452 (1.213)  minus fixed   5.312 (1.235)  reprice lower by   4.0%
+   true   h=5 ties small mean  137.406  minus reprice   6.110 (1.322)  minus fixed   5.970 (1.296)  reprice lower by   4.4%
+   true   h=5 ties large mean  136.602  minus reprice   5.306 (1.219)  minus fixed   5.166 (1.224)  reprice lower by   3.9%
+   static h=1 ties small mean  156.328  minus reprice  25.032 (1.763)  minus fixed  24.892 (1.802)  reprice lower by  16.0%
+   static h=1 ties large mean  143.804  minus reprice  12.508 (1.499)  minus fixed  12.368 (1.500)  reprice lower by   8.7%
+   static h=2 ties small mean  144.528  minus reprice  13.232 (1.529)  minus fixed  13.092 (1.548)  reprice lower by   9.2%
+   static h=2 ties large mean  144.294  minus reprice  12.998 (1.509)  minus fixed  12.858 (1.549)  reprice lower by   9.0%
+   static h=5 ties small mean  143.356  minus reprice  12.060 (1.470)  minus fixed  11.920 (1.502)  reprice lower by   8.4%
+   static h=5 ties large mean  143.376  minus reprice  12.080 (1.457)  minus fixed  11.940 (1.444)  reprice lower by   8.4%
+== n20_base: reprice 95.148, fixed_price 98.358
+   true   h=1 ties small mean  108.610  minus reprice  13.462 (1.436)  minus fixed  10.252 (1.568)  reprice lower by  12.4%
+   true   h=1 ties large mean  103.752  minus reprice   8.604 (1.373)  minus fixed   5.394 (1.578)  reprice lower by   8.3%
+   true   h=2 ties small mean  103.436  minus reprice   8.288 (1.233)  minus fixed   5.078 (1.358)  reprice lower by   8.0%
+   true   h=2 ties large mean  103.698  minus reprice   8.550 (1.326)  minus fixed   5.340 (1.468)  reprice lower by   8.2%
+   true   h=5 ties small mean  105.170  minus reprice  10.022 (1.208)  minus fixed   6.812 (1.388)  reprice lower by   9.5%
+   true   h=5 ties large mean  106.028  minus reprice  10.880 (1.290)  minus fixed   7.670 (1.465)  reprice lower by  10.3%
+   static h=1 ties small mean  116.110  minus reprice  20.962 (1.625)  minus fixed  17.752 (1.732)  reprice lower by  18.1%
+   static h=1 ties large mean  109.058  minus reprice  13.910 (1.468)  minus fixed  10.700 (1.643)  reprice lower by  12.8%
+   static h=2 ties small mean  108.554  minus reprice  13.406 (1.415)  minus fixed  10.196 (1.526)  reprice lower by  12.3%
+   static h=2 ties large mean  109.628  minus reprice  14.480 (1.423)  minus fixed  11.270 (1.589)  reprice lower by  13.2%
+   static h=5 ties small mean  111.070  minus reprice  15.922 (1.424)  minus fixed  12.712 (1.486)  reprice lower by  14.3%
+   static h=5 ties large mean  111.248  minus reprice  16.100 (1.411)  minus fixed  12.890 (1.573)  reprice lower by  14.5%
+== n20_trucks2: reprice 64.872, fixed_price 65.010
+   true   h=1 ties small mean   80.254  minus reprice  15.382 (1.470)  minus fixed  15.244 (1.495)  reprice lower by  19.2%
+   true   h=1 ties large mean   80.176  minus reprice  15.304 (1.475)  minus fixed  15.166 (1.499)  reprice lower by  19.1%
+   true   h=2 ties small mean   86.176  minus reprice  21.304 (1.559)  minus fixed  21.166 (1.612)  reprice lower by  24.7%
+   true   h=2 ties large mean   85.822  minus reprice  20.950 (1.555)  minus fixed  20.812 (1.608)  reprice lower by  24.4%
+   true   h=5 ties small mean   87.718  minus reprice  22.846 (1.632)  minus fixed  22.708 (1.662)  reprice lower by  26.0%
+   true   h=5 ties large mean   87.616  minus reprice  22.744 (1.670)  minus fixed  22.606 (1.718)  reprice lower by  26.0%
+   static h=1 ties small mean   88.922  minus reprice  24.050 (1.850)  minus fixed  23.912 (1.842)  reprice lower by  27.0%
+   static h=1 ties large mean   88.378  minus reprice  23.506 (1.883)  minus fixed  23.368 (1.878)  reprice lower by  26.6%
+   static h=2 ties small mean   90.928  minus reprice  26.056 (1.929)  minus fixed  25.918 (1.944)  reprice lower by  28.7%
+   static h=2 ties large mean   90.946  minus reprice  26.074 (1.886)  minus fixed  25.936 (1.909)  reprice lower by  28.7%
+   static h=5 ties small mean   92.042  minus reprice  27.170 (1.934)  minus fixed  27.032 (1.953)  reprice lower by  29.5%
+   static h=5 ties large mean   92.176  minus reprice  27.304 (1.901)  minus fixed  27.166 (1.929)  reprice lower by  29.6%
+== n20_food2: reprice 88.984, fixed_price 90.318
+   true   h=1 ties small mean  107.606  minus reprice  18.622 (1.565)  minus fixed  17.288 (1.475)  reprice lower by  17.3%
+   true   h=1 ties large mean   97.294  minus reprice   8.310 (1.390)  minus fixed   6.976 (1.337)  reprice lower by   8.5%
+   true   h=2 ties small mean   95.556  minus reprice   6.572 (1.360)  minus fixed   5.238 (1.307)  reprice lower by   6.9%
+   true   h=2 ties large mean   96.322  minus reprice   7.338 (1.379)  minus fixed   6.004 (1.306)  reprice lower by   7.6%
+   true   h=5 ties small mean   95.966  minus reprice   6.982 (1.343)  minus fixed   5.648 (1.296)  reprice lower by   7.3%
+   true   h=5 ties large mean   96.426  minus reprice   7.442 (1.330)  minus fixed   6.108 (1.270)  reprice lower by   7.7%
+   static h=1 ties small mean  114.588  minus reprice  25.604 (1.812)  minus fixed  24.270 (1.734)  reprice lower by  22.3%
+   static h=1 ties large mean  103.028  minus reprice  14.044 (1.613)  minus fixed  12.710 (1.542)  reprice lower by  13.6%
+   static h=2 ties small mean  101.318  minus reprice  12.334 (1.658)  minus fixed  11.000 (1.598)  reprice lower by  12.2%
+   static h=2 ties large mean  101.980  minus reprice  12.996 (1.585)  minus fixed  11.662 (1.530)  reprice lower by  12.7%
+   static h=5 ties small mean  101.390  minus reprice  12.406 (1.629)  minus fixed  11.072 (1.579)  reprice lower by  12.2%
+   static h=5 ties large mean  101.566  minus reprice  12.582 (1.572)  minus fixed  11.248 (1.518)  reprice lower by  12.4%
+== n20_strong: reprice 240.594, fixed_price 241.388
+   true   h=1 ties small mean  269.498  minus reprice  28.904 (2.224)  minus fixed  28.110 (2.225)  reprice lower by  10.7%
+   true   h=1 ties large mean  251.902  minus reprice  11.308 (2.056)  minus fixed  10.514 (2.074)  reprice lower by   4.5%
+   true   h=2 ties small mean  252.040  minus reprice  11.446 (1.767)  minus fixed  10.652 (1.852)  reprice lower by   4.5%
+   true   h=2 ties large mean  252.780  minus reprice  12.186 (1.963)  minus fixed  11.392 (2.048)  reprice lower by   4.8%
+   true   h=5 ties small mean  253.090  minus reprice  12.496 (1.797)  minus fixed  11.702 (1.880)  reprice lower by   4.9%
+   true   h=5 ties large mean  253.582  minus reprice  12.988 (1.946)  minus fixed  12.194 (2.010)  reprice lower by   5.1%
+   static h=1 ties small mean  288.484  minus reprice  47.890 (2.767)  minus fixed  47.096 (2.755)  reprice lower by  16.6%
+   static h=1 ties large mean  266.242  minus reprice  25.648 (2.362)  minus fixed  24.854 (2.381)  reprice lower by   9.6%
+   static h=2 ties small mean  266.780  minus reprice  26.186 (2.282)  minus fixed  25.392 (2.346)  reprice lower by   9.8%
+   static h=2 ties large mean  264.388  minus reprice  23.794 (2.320)  minus fixed  23.000 (2.329)  reprice lower by   9.0%
+   static h=5 ties small mean  267.730  minus reprice  27.136 (2.304)  minus fixed  26.342 (2.421)  reprice lower by  10.1%
+   static h=5 ties large mean  265.112  minus reprice  24.518 (2.340)  minus fixed  23.724 (2.356)  reprice lower by   9.2%

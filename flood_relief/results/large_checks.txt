@@ -1,0 +1,72 @@
+Checks of large.py (MODEL.md section 5 and 6 extension). Failures are shown as they are.
+1. choose_joint against enumeration: {'cases': 3000, 'cost_mismatch': 0, 'action_mismatch': 0, 'ties_seen': 623, 'passed': True}
+2. tiny instances (n = 2, exact)
+   T1 T3 scarce(base-g,a=.2/.6)
+      optimum=5.0424 markov_bound=3.3260 markov_upper=3.3269 tree_bound=3.3949 tree_upper=3.3958 reprice=5.0424 fixed_price=5.0424 myopic=5.0424 reprice_no_loss=5.0424 reprice_static=5.0424 static_myopic=5.0424
+      flags: bound_le_opt=True tree_ge_markov=True tree_le_opt=True policies_ge_opt=True states_ok=True passed=True
+      state t=1: bound 4.04071 <= exact cost-to-go 4.97970 : True
+      state t=2: bound 3.05960 <= exact cost-to-go 3.53000 : True
+      state t=1: bound 9.04600 <= exact cost-to-go 10.99200 : True
+      state t=1: bound 4.04071 <= exact cost-to-go 4.97970 : True
+      state t=2: bound 0.24208 <= exact cost-to-go 0.37000 : True
+      state t=2: bound 0.24208 <= exact cost-to-go 0.37000 : True
+   T2 T4 scarce(g,a=.2/.6)
+      optimum=16.7943 markov_bound=11.5592 markov_upper=11.5688 tree_bound=11.9050 tree_upper=11.9165 reprice=17.1498 fixed_price=17.1585 myopic=17.1300 reprice_no_loss=17.1300 reprice_static=17.1540 static_myopic=17.1300
+      flags: bound_le_opt=True tree_ge_markov=True tree_le_opt=True policies_ge_opt=True states_ok=True passed=True
+      state t=3: bound 13.01067 <= exact cost-to-go 14.97600 : True
+      state t=1: bound 3.05777 <= exact cost-to-go 5.04102 : True
+      state t=1: bound 3.05777 <= exact cost-to-go 5.04102 : True
+      state t=2: bound 24.47538 <= exact cost-to-go 26.05277 : True
+      state t=1: bound 13.88904 <= exact cost-to-go 17.09995 : True
+      state t=3: bound 4.90280 <= exact cost-to-go 5.29000 : True
+   T3 T4 F3 base
+      optimum=5.2087 markov_bound=2.6199 markov_upper=2.6224 tree_bound=2.7582 tree_upper=2.7585 reprice=5.2134 fixed_price=5.2134 myopic=5.2088 reprice_no_loss=5.2134 reprice_static=6.0447 static_myopic=5.2765
+      flags: bound_le_opt=True tree_ge_markov=True tree_le_opt=True policies_ge_opt=True states_ok=True passed=True
+      state t=3: bound 1.91150 <= exact cost-to-go 2.26150 : True
+      state t=1: bound 0.26619 <= exact cost-to-go 0.53455 : True
+      state t=1: bound 0.26619 <= exact cost-to-go 0.53455 : True
+      state t=2: bound 8.82535 <= exact cost-to-go 9.57811 : True
+      state t=1: bound 3.63179 <= exact cost-to-go 5.23484 : True
+      state t=3: bound 4.43607 <= exact cost-to-go 4.43607 : True
+   T4 T3 init N=1 a.3/.8 g.3/.6
+      optimum=43.2305 markov_bound=35.2949 markov_upper=35.3107 tree_bound=35.3538 tree_upper=35.3846 reprice=43.2305 fixed_price=43.2305 myopic=43.2305 reprice_no_loss=43.2305 reprice_static=43.5927 static_myopic=43.2305
+      flags: bound_le_opt=True tree_ge_markov=True tree_le_opt=True policies_ge_opt=True states_ok=True passed=True
+      state t=1: bound 36.82455 <= exact cost-to-go 40.56600 : True
+      state t=2: bound 26.11000 <= exact cost-to-go 29.96000 : True
+      state t=1: bound 53.43748 <= exact cost-to-go 59.32800 : True
+      state t=1: bound 36.82455 <= exact cost-to-go 40.56600 : True
+      state t=2: bound 13.55000 <= exact cost-to-go 17.08000 : True
+      state t=2: bound 13.55000 <= exact cost-to-go 17.08000 : True
+   T5 T4 a.3/.8 g.3/.6
+      optimum=18.8469 markov_bound=13.8556 markov_upper=13.8681 tree_bound=14.0356 tree_upper=14.0480 reprice=19.0683 fixed_price=19.1070 myopic=19.0683 reprice_no_loss=19.0842 reprice_static=19.1082 static_myopic=19.0683
+      flags: bound_le_opt=True tree_ge_markov=True tree_le_opt=True policies_ge_opt=True states_ok=True passed=True
+      state t=3: bound 14.71200 <= exact cost-to-go 15.78400 : True
+      state t=1: bound 5.44201 <= exact cost-to-go 7.94568 : True
+      state t=1: bound 5.44201 <= exact cost-to-go 7.94568 : True
+      state t=2: bound 25.95378 <= exact cost-to-go 27.00724 : True
+      state t=1: bound 15.69652 <= exact cost-to-go 18.22567 : True
+      state t=3: bound 5.09640 <= exact cost-to-go 5.29000 : True
+   T6 T4 F1 base
+      optimum=7.5070 markov_bound=4.3041 markov_upper=4.3082 tree_bound=4.7012 tree_upper=4.7037 reprice=7.5070 fixed_price=7.5070 myopic=7.5070 reprice_no_loss=7.5070 reprice_static=8.6720 static_myopic=7.5070
+      flags: bound_le_opt=True tree_ge_markov=True tree_le_opt=True policies_ge_opt=True states_ok=True passed=True
+      state t=3: bound 7.55240 <= exact cost-to-go 10.18150 : True
+      state t=1: bound 0.54030 <= exact cost-to-go 1.25566 : True
+      state t=1: bound 0.54030 <= exact cost-to-go 1.25566 : True
+      state t=2: bound 10.71220 <= exact cost-to-go 14.54175 : True
+      state t=1: bound 5.21554 <= exact cost-to-go 8.39222 : True
+      state t=3: bound 2.56779 <= exact cost-to-go 2.84000 : True
+3. base case n = 3
+   old_bound_bound_py: 11.349793386264125
+   old_bound_upper: 11.361103498889321
+   new_value_at_old_prices: 11.349793386264123
+   new_markov_optimiser: 11.353373468381221
+   new_markov_upper: 11.36457756306857
+   reoptimised_t0: 11.355682116701503
+   reoptimised_t0_minus_markov: 0.002308648320282103
+   fixed_price_old_prices_mean: 20.3013
+   fixed_price_old_prices_se: 0.30191234976014775
+   fixed_price_old_prices_violations: {'trucks': 0, 'drones': 0, 'food': 0, 'truck_to_stuck': 0}
+   fixed_price_own_prices_mean: 19.4836
+   identical_types_bound: 11.353373468381148
+   homogeneous_bound: 11.353373468381221
+   identical_types_max_path_diff_2000: 0.0

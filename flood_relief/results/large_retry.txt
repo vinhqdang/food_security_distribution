@@ -1,0 +1,2 @@
+n20_food2 reprice_static: first pass 120.336; continued 120.470; minus reprice 31.486 (SE 2.341); paths changed 11; max gap 1.15e+01; decisions above tolerance 18; violations 0
+n10_strong reprice_no_loss: still being recomputed; first pass value in large_run.txt

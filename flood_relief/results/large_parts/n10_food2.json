@@ -1,0 +1,196 @@
+{
+ "case": "n10_food2",
+ "n": 10,
+ "variant": "food2",
+ "paths": 500,
+ "M": 3,
+ "K": 7,
+ "F0": 40,
+ "F": 40,
+ "types": [
+  "safe",
+  "safe",
+  "safe",
+  "safe",
+  "exposed",
+  "exposed",
+  "exposed",
+  "refuge",
+  "refuge",
+  "refuge"
+ ],
+ "bounds": {
+  "markov": {
+   "lower": 34.8563312279319,
+   "upper": 34.88979660764859,
+   "gap": 0.0009600947241937693,
+   "iters": 240,
+   "hit_cap": false,
+   "seconds": 11.7562096118927
+  },
+  "tree": {
+   "lower": 38.3530648347932,
+   "upper": 41.14957816966373,
+   "gap": 0.07291498989498173,
+   "iters": 3000,
+   "hit_cap": false,
+   "markov_start": 34.8563312279319,
+   "seconds": 2600.2798240184784,
+   "max_iter": 3000
+  },
+  "tree_first": {
+   "lower": 38.24022449963732,
+   "upper": 46.44204806996304,
+   "gap": 0.21448157477222735,
+   "iters": 800,
+   "hit_cap": false,
+   "markov_start": 34.8563312279319,
+   "seconds": 291.2840220928192
+  }
+ },
+ "violations": {
+  "reprice": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "fixed_price": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "reprice_no_loss": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "reprice_static": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "myopic": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "static_myopic": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "no_delivery": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  }
+ },
+ "stats": {
+  "reprice": {
+   "seconds": 3361.6967194080353,
+   "calls": 3000,
+   "cache_hits": 927,
+   "uncached": 2073,
+   "sec_per_uncached": 1.6215120391900604,
+   "sec_max": 17.190766668999913,
+   "gap_mean": 0.00048511506363422814,
+   "gap_max": 0.00989376163631355,
+   "not_converged": 13,
+   "hit_cap": 19,
+   "iters_mean": 41.90014471780029,
+   "reset_count": 0
+  },
+  "fixed_price": {
+   "seconds": 20.286065578460693,
+   "calls": 3000,
+   "cache_hits": 929,
+   "uncached": 0,
+   "sec_per_uncached": null,
+   "sec_max": null,
+   "gap_mean": null,
+   "gap_max": null,
+   "not_converged": 0,
+   "hit_cap": 0,
+   "iters_mean": null,
+   "reset_count": 0
+  },
+  "reprice_no_loss": {
+   "seconds": 2951.104216337204,
+   "calls": 3000,
+   "cache_hits": 745,
+   "uncached": 2255,
+   "sec_per_uncached": 1.3085482773228267,
+   "sec_max": 12.451181411999642,
+   "gap_mean": 0.0004956569400239931,
+   "gap_max": 0.001989062099068843,
+   "not_converged": 2,
+   "hit_cap": 12,
+   "iters_mean": 34.10421286031042,
+   "reset_count": 0
+  },
+  "reprice_static": {
+   "seconds": 1188.9033958911896,
+   "calls": 3000,
+   "cache_hits": 1041,
+   "uncached": 1959,
+   "sec_per_uncached": 0.6067458661786524,
+   "sec_max": 10.967464970999572,
+   "gap_mean": 0.0003866415923129889,
+   "gap_max": 0.038793936450205964,
+   "not_converged": 4,
+   "hit_cap": 51,
+   "iters_mean": 26.69933639612047,
+   "reset_count": 1266
+  },
+  "myopic": {
+   "seconds": 1.538114070892334,
+   "calls": 3000,
+   "cache_hits": 753,
+   "uncached": 0,
+   "sec_per_uncached": null,
+   "sec_max": null,
+   "gap_mean": null,
+   "gap_max": null,
+   "not_converged": 0,
+   "hit_cap": 0,
+   "iters_mean": null,
+   "reset_count": 0
+  },
+  "static_myopic": {
+   "seconds": 2.0475494861602783,
+   "calls": 3000,
+   "cache_hits": 753,
+   "uncached": 0,
+   "sec_per_uncached": null,
+   "sec_max": null,
+   "gap_mean": null,
+   "gap_max": null,
+   "not_converged": 0,
+   "hit_cap": 0,
+   "iters_mean": null,
+   "reset_count": 1293
+  },
+  "no_delivery": {
+   "seconds": 0.12096357345581055,
+   "calls": 3000,
+   "cache_hits": 0,
+   "uncached": 0,
+   "sec_per_uncached": null,
+   "sec_max": null,
+   "gap_mean": null,
+   "gap_max": null,
+   "not_converged": 0,
+   "hit_cap": 0,
+   "iters_mean": null,
+   "reset_count": 0
+  }
+ },
+ "seconds": 7857.649852275848
+}

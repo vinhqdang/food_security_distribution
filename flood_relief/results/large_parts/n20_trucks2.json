@@ -1,0 +1,206 @@
+{
+ "case": "n20_trucks2",
+ "n": 20,
+ "variant": "trucks2",
+ "paths": 500,
+ "M": 14,
+ "K": 13,
+ "F0": 80,
+ "F": 40,
+ "types": [
+  "safe",
+  "safe",
+  "safe",
+  "safe",
+  "safe",
+  "safe",
+  "safe",
+  "exposed",
+  "exposed",
+  "exposed",
+  "exposed",
+  "exposed",
+  "exposed",
+  "exposed",
+  "refuge",
+  "refuge",
+  "refuge",
+  "refuge",
+  "refuge",
+  "refuge"
+ ],
+ "bounds": {
+  "markov": {
+   "lower": 53.178471624815394,
+   "upper": 53.2228645782813,
+   "gap": 0.0008347918266457552,
+   "iters": 140,
+   "hit_cap": false,
+   "seconds": 6.207757472991943
+  },
+  "tree": {
+   "lower": 55.73028469546588,
+   "upper": 56.320335492698476,
+   "gap": 0.010587614982713305,
+   "iters": 3000,
+   "hit_cap": false,
+   "markov_start": 53.178471624815394,
+   "seconds": 2257.8581023216248,
+   "max_iter": 3000
+  },
+  "tree_first": {
+   "lower": 55.67063647778261,
+   "upper": 73.53778838958785,
+   "gap": 0.32094391302559966,
+   "iters": 800,
+   "hit_cap": false,
+   "markov_start": 53.178471624815394,
+   "seconds": 351.8023273944855
+  }
+ },
+ "violations": {
+  "reprice": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "fixed_price": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "reprice_no_loss": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "reprice_static": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "myopic": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "static_myopic": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "no_delivery": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  }
+ },
+ "stats": {
+  "reprice": {
+   "seconds": 6507.870006799698,
+   "calls": 3000,
+   "cache_hits": 583,
+   "uncached": 2417,
+   "sec_per_uncached": 2.6923363297252885,
+   "sec_max": 26.00840457999948,
+   "gap_mean": 0.000613626201255401,
+   "gap_max": 0.002969818852478167,
+   "not_converged": 5,
+   "hit_cap": 0,
+   "iters_mean": 57.90153082333471,
+   "reset_count": 0
+  },
+  "fixed_price": {
+   "seconds": 29.641467809677124,
+   "calls": 3000,
+   "cache_hits": 585,
+   "uncached": 0,
+   "sec_per_uncached": null,
+   "sec_max": null,
+   "gap_mean": null,
+   "gap_max": null,
+   "not_converged": 0,
+   "hit_cap": 0,
+   "iters_mean": null,
+   "reset_count": 0
+  },
+  "reprice_no_loss": {
+   "seconds": 3008.543872833252,
+   "calls": 3000,
+   "cache_hits": 584,
+   "uncached": 2416,
+   "sec_per_uncached": 1.2450590241208763,
+   "sec_max": 13.906463630999497,
+   "gap_mean": 0.000581898827460302,
+   "gap_max": 0.0009999387661888794,
+   "not_converged": 0,
+   "hit_cap": 0,
+   "iters_mean": 27.264900662251655,
+   "reset_count": 0
+  },
+  "reprice_static": {
+   "seconds": 902.3455226421356,
+   "calls": 3000,
+   "cache_hits": 611,
+   "uncached": 2389,
+   "sec_per_uncached": 0.37750724894349413,
+   "sec_max": 3.7457035849984095,
+   "gap_mean": 0.00040688892736000763,
+   "gap_max": 0.0009996283946837358,
+   "not_converged": 0,
+   "hit_cap": 0,
+   "iters_mean": 13.722896609460026,
+   "reset_count": 2072
+  },
+  "myopic": {
+   "seconds": 5.586664199829102,
+   "calls": 3000,
+   "cache_hits": 542,
+   "uncached": 0,
+   "sec_per_uncached": null,
+   "sec_max": null,
+   "gap_mean": null,
+   "gap_max": null,
+   "not_converged": 0,
+   "hit_cap": 0,
+   "iters_mean": null,
+   "reset_count": 0
+  },
+  "static_myopic": {
+   "seconds": 5.416919708251953,
+   "calls": 3000,
+   "cache_hits": 542,
+   "uncached": 0,
+   "sec_per_uncached": null,
+   "sec_max": null,
+   "gap_mean": null,
+   "gap_max": null,
+   "not_converged": 0,
+   "hit_cap": 0,
+   "iters_mean": null,
+   "reset_count": 4235
+  },
+  "no_delivery": {
+   "seconds": 0.11653470993041992,
+   "calls": 3000,
+   "cache_hits": 0,
+   "uncached": 0,
+   "sec_per_uncached": null,
+   "sec_max": null,
+   "gap_mean": null,
+   "gap_max": null,
+   "not_converged": 0,
+   "hit_cap": 0,
+   "iters_mean": null,
+   "reset_count": 0
+  }
+ },
+ "seconds": 10838.28047323227
+}

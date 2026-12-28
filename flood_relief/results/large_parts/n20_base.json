@@ -1,0 +1,206 @@
+{
+ "case": "n20_base",
+ "n": 20,
+ "variant": "base",
+ "paths": 500,
+ "M": 7,
+ "K": 13,
+ "F0": 80,
+ "F": 40,
+ "types": [
+  "safe",
+  "safe",
+  "safe",
+  "safe",
+  "safe",
+  "safe",
+  "safe",
+  "exposed",
+  "exposed",
+  "exposed",
+  "exposed",
+  "exposed",
+  "exposed",
+  "exposed",
+  "refuge",
+  "refuge",
+  "refuge",
+  "refuge",
+  "refuge",
+  "refuge"
+ ],
+ "bounds": {
+  "markov": {
+   "lower": 72.28156437717098,
+   "upper": 72.35321166459403,
+   "gap": 0.0009912249138547462,
+   "iters": 325,
+   "hit_cap": false,
+   "seconds": 24.4782977104187
+  },
+  "tree": {
+   "lower": 78.82558941501514,
+   "upper": 94.72723521374937,
+   "gap": 0.20173202530731965,
+   "iters": 3000,
+   "hit_cap": false,
+   "markov_start": 72.28156437717098,
+   "seconds": 2712.028764486313,
+   "max_iter": 3000
+  },
+  "tree_first": {
+   "lower": 78.44199463176979,
+   "upper": 117.452873435811,
+   "gap": 0.49732135174749137,
+   "iters": 800,
+   "hit_cap": false,
+   "markov_start": 72.28156437717098,
+   "seconds": 312.07171869277954
+  }
+ },
+ "violations": {
+  "reprice": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "fixed_price": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "reprice_no_loss": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "reprice_static": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "myopic": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "static_myopic": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "no_delivery": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  }
+ },
+ "stats": {
+  "reprice": {
+   "seconds": 12054.884165287018,
+   "calls": 3000,
+   "cache_hits": 558,
+   "uncached": 2442,
+   "sec_per_uncached": 4.936272670292775,
+   "sec_max": 29.943800306999037,
+   "gap_mean": 0.0012068720297749597,
+   "gap_max": 0.04776677011435368,
+   "not_converged": 168,
+   "hit_cap": 0,
+   "iters_mean": 90.4000819000819,
+   "reset_count": 0
+  },
+  "fixed_price": {
+   "seconds": 46.63759136199951,
+   "calls": 3000,
+   "cache_hits": 558,
+   "uncached": 0,
+   "sec_per_uncached": null,
+   "sec_max": null,
+   "gap_mean": null,
+   "gap_max": null,
+   "not_converged": 0,
+   "hit_cap": 0,
+   "iters_mean": null,
+   "reset_count": 0
+  },
+  "reprice_no_loss": {
+   "seconds": 6675.065775632858,
+   "calls": 3000,
+   "cache_hits": 506,
+   "uncached": 2494,
+   "sec_per_uncached": 2.6762484891127083,
+   "sec_max": 24.854482287999417,
+   "gap_mean": 0.000595441788337601,
+   "gap_max": 0.00535376187019853,
+   "not_converged": 8,
+   "hit_cap": 2,
+   "iters_mean": 50.47634322373697,
+   "reset_count": 0
+  },
+  "reprice_static": {
+   "seconds": 2554.4643433094025,
+   "calls": 3000,
+   "cache_hits": 882,
+   "uncached": 2118,
+   "sec_per_uncached": 1.2058901685297325,
+   "sec_max": 15.893803934999596,
+   "gap_mean": 0.00046398679506998294,
+   "gap_max": 0.0029420923704627376,
+   "not_converged": 3,
+   "hit_cap": 7,
+   "iters_mean": 43.438149197356,
+   "reset_count": 2956
+  },
+  "myopic": {
+   "seconds": 3.1011850833892822,
+   "calls": 3000,
+   "cache_hits": 515,
+   "uncached": 0,
+   "sec_per_uncached": null,
+   "sec_max": null,
+   "gap_mean": null,
+   "gap_max": null,
+   "not_converged": 0,
+   "hit_cap": 0,
+   "iters_mean": null,
+   "reset_count": 0
+  },
+  "static_myopic": {
+   "seconds": 2.840984582901001,
+   "calls": 3000,
+   "cache_hits": 515,
+   "uncached": 0,
+   "sec_per_uncached": null,
+   "sec_max": null,
+   "gap_mean": null,
+   "gap_max": null,
+   "not_converged": 0,
+   "hit_cap": 0,
+   "iters_mean": null,
+   "reset_count": 2985
+  },
+  "no_delivery": {
+   "seconds": 0.10410141944885254,
+   "calls": 3000,
+   "cache_hits": 0,
+   "uncached": 0,
+   "sec_per_uncached": null,
+   "sec_max": null,
+   "gap_mean": null,
+   "gap_max": null,
+   "not_converged": 0,
+   "hit_cap": 0,
+   "iters_mean": null,
+   "reset_count": 0
+  }
+ },
+ "seconds": 21698.958686351776
+}

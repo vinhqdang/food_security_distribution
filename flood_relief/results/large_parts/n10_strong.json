@@ -1,0 +1,196 @@
+{
+ "case": "n10_strong",
+ "n": 10,
+ "variant": "strong",
+ "paths": 500,
+ "M": 3,
+ "K": 7,
+ "F0": 40,
+ "F": 20,
+ "types": [
+  "safe",
+  "safe",
+  "safe",
+  "safe",
+  "exposed",
+  "exposed",
+  "exposed",
+  "refuge",
+  "refuge",
+  "refuge"
+ ],
+ "bounds": {
+  "markov": {
+   "lower": 97.05340554255673,
+   "upper": 97.13914775456361,
+   "gap": 0.0008834539244404019,
+   "iters": 259,
+   "hit_cap": false,
+   "seconds": 13.042059183120728
+  },
+  "tree": {
+   "lower": 111.31546959214452,
+   "upper": 117.1034749376105,
+   "gap": 0.05199641493381826,
+   "iters": 3000,
+   "hit_cap": false,
+   "markov_start": 97.05340554255673,
+   "seconds": 3160.4484412670135,
+   "max_iter": 3000
+  },
+  "tree_first": {
+   "lower": 110.32539710098715,
+   "upper": 125.26864693563616,
+   "gap": 0.13544705233166393,
+   "iters": 800,
+   "hit_cap": false,
+   "markov_start": 97.05340554255673,
+   "seconds": 294.3121566772461
+  }
+ },
+ "violations": {
+  "reprice": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "fixed_price": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "reprice_no_loss": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "reprice_static": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "myopic": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "static_myopic": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "no_delivery": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  }
+ },
+ "stats": {
+  "reprice": {
+   "seconds": 4800.900763511658,
+   "calls": 3000,
+   "cache_hits": 935,
+   "uncached": 2065,
+   "sec_per_uncached": 2.324750395576752,
+   "sec_max": 24.193349833999946,
+   "gap_mean": 0.0006206807644879127,
+   "gap_max": 0.008907117671119534,
+   "not_converged": 46,
+   "hit_cap": 37,
+   "iters_mean": 58.965617433414046,
+   "reset_count": 0
+  },
+  "fixed_price": {
+   "seconds": 20.880465269088745,
+   "calls": 3000,
+   "cache_hits": 926,
+   "uncached": 0,
+   "sec_per_uncached": null,
+   "sec_max": null,
+   "gap_mean": null,
+   "gap_max": null,
+   "not_converged": 0,
+   "hit_cap": 0,
+   "iters_mean": null,
+   "reset_count": 0
+  },
+  "reprice_no_loss": {
+   "seconds": 8950.428141117096,
+   "calls": 3000,
+   "cache_hits": 735,
+   "uncached": 2265,
+   "sec_per_uncached": 3.9514727496807938,
+   "sec_max": 27.54501401199923,
+   "gap_mean": 0.0011839362257585037,
+   "gap_max": 0.06805051562417172,
+   "not_converged": 166,
+   "hit_cap": 13,
+   "iters_mean": 81.67814569536424,
+   "reset_count": 0
+  },
+  "reprice_static": {
+   "seconds": 1162.9832561016083,
+   "calls": 3000,
+   "cache_hits": 1044,
+   "uncached": 1956,
+   "sec_per_uncached": 0.5944111843681191,
+   "sec_max": 7.985988857999473,
+   "gap_mean": 0.0004275244712746513,
+   "gap_max": 0.004378164446395397,
+   "not_converged": 2,
+   "hit_cap": 70,
+   "iters_mean": 23.2019427402863,
+   "reset_count": 962
+  },
+  "myopic": {
+   "seconds": 1.2260260581970215,
+   "calls": 3000,
+   "cache_hits": 732,
+   "uncached": 0,
+   "sec_per_uncached": null,
+   "sec_max": null,
+   "gap_mean": null,
+   "gap_max": null,
+   "not_converged": 0,
+   "hit_cap": 0,
+   "iters_mean": null,
+   "reset_count": 0
+  },
+  "static_myopic": {
+   "seconds": 1.191056251525879,
+   "calls": 3000,
+   "cache_hits": 732,
+   "uncached": 0,
+   "sec_per_uncached": null,
+   "sec_max": null,
+   "gap_mean": null,
+   "gap_max": null,
+   "not_converged": 0,
+   "hit_cap": 0,
+   "iters_mean": null,
+   "reset_count": 1710
+  },
+  "no_delivery": {
+   "seconds": 0.06499004364013672,
+   "calls": 3000,
+   "cache_hits": 0,
+   "uncached": 0,
+   "sec_per_uncached": null,
+   "sec_max": null,
+   "gap_mean": null,
+   "gap_max": null,
+   "not_converged": 0,
+   "hit_cap": 0,
+   "iters_mean": null,
+   "reset_count": 0
+  }
+ },
+ "seconds": 15275.269008398056
+}

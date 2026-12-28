@@ -8,6 +8,10 @@ Each period, decide how much food goes to which village, by truck or by drone, s
 possible go hungry for as short a time as possible, when roads flood and reopen, headcounts change as people
 arrive, news is old, and a vehicle that leaves may not come back.
 
+**What the paper is about.** Roads flood, reopen and flood again; people arrive without warning; and a trip made today can
+take a vehicle away from tomorrow. The question is how to share out scarce food under these three facts. The common water
+(Section 4) is part of the model and a supporting result, not the main point.
+
 Food allocation is the main decision. Everything else matters because it changes how much food can be
 delivered later. A change to this file that makes food allocation secondary is a change of problem.
 
@@ -128,6 +132,17 @@ Price relaxation is a known method (Hawkins 2003; Adelman and Mersereau 2008), a
 Zhang, "Dynamic programs with shared resources and signals"). What is specific here is the information state, the two
 kinds of vehicle loss and their prices, and the common water.
 
+**Prices on the water history.** Proposition 2 and its proof hold unchanged when the prices of period t depend on the
+whole observed water path (W_0, ..., W_t) instead of W_t alone. The bound can only improve. With T = 6 there are 63
+histories and so 189 prices.
+
+**Re-pricing.** The policy above keeps the prices computed at the start. Resources then drift away from the plan: drones are
+lost, trucks are cut off, food is used faster or slower. At the start of period t the depot knows the information state
+of every village, the drones still alive K_t, the food at the depot D_t and the cut-off trucks. Applying Proposition 2 to
+the problem that starts there, with M trucks, K_t drones and D_t + F_{t+1} + ... + F_s units of food up to period s,
+gives a lower bound on the cost still to come for every feasible policy. The re-priced policy maximises that bound, uses
+the new prices for the decision of period t only, and repeats the step in the next period.
+
 ## 6. First numbers
 
 Code in `src/`, output in `results/first_run.txt`. All parameters are invented: T = 6, n = 3, M = 1, K = 2, F_0 = 12,
@@ -147,7 +162,64 @@ village starts with an open road, 10 people, stock 1 and no hunger. One item is 
   the price policy is within 2.2 percent of optimal while the bound is 18 to 50 percent below the optimum. The myopic
   policy is also within 2.0 percent there, so these instances do not separate the policies.
 
-Open: more villages, prices recomputed from the resources actually left, real flood data.
+
+### Next experiment: 10 to 20 villages (written before running it)
+
+Villages are of three types in equal shares as far as possible: *safe* (road a = (0.02, 0.15)), *exposed* (road
+a = (0.05, 0.5)) and *refuge* (g = (0.1, 0.5)). All else is as in the base setting. Per three villages there are one
+truck, two drones, 12 units of food at the start and 6 per period, rounded: n = 10 (M 3, K 7, F_0 40, F 20) and n = 20
+(M 7, K 13, F_0 80, F 40). Settings for each n: base; twice the trucks; twice the food per period; strong water
+(a(1) + 0.2 and g(1) + 0.2 for every type).
+
+* **Main comparison:** re-priced policy against the myopic policy with correct beliefs, in all eight cases.
+* **Value of modelling road change:** re-priced policy against the re-priced policy and the myopic policy that both take the
+  last seen road state as permanent.
+* **Value of pricing vehicle loss:** re-priced policy with and without the later charges for cut-off trucks and lost drones.
+* **Value of re-pricing:** against prices fixed at the start.
+* **Distance to optimal:** gap to the water-history bound.
+
+All eight cases are reported, whatever the sign.
+
+### Results: 10 to 20 villages
+
+500 common paths per case; output in `results/large_run.txt`, `large_lookahead.txt` and `large_retry.txt`. Cost is expected
+total hunger cost. "Saving" is how much less the re-priced policy costs.
+
+| Case | Re-priced | Fixed prices | Myopic (planned comparison) | Saving | Best simple rule (added later) | Saving |
+|---|---|---|---|---|---|---|
+| n = 10, base | 51.9 | 52.6 | 60.9 | 14.8% | 55.8 | 6.9% |
+| n = 10, twice the trucks | 34.8 | 34.8 | 41.3 | 15.8% | 41.3 | 15.8% |
+| n = 10, twice the food | 48.3 | 49.2 | 60.4 | 20.0% | 52.1 | 7.4% |
+| n = 10, strong water | 131.3 | 131.4 | 149.4 | 12.1% | 136.6 | 3.9% |
+| n = 20, base | 95.1 | 98.4 | 108.6 | 12.4% | 103.4 | 8.0% |
+| n = 20, twice the trucks | 64.9 | 65.0 | 80.3 | 19.2% | 80.2 | 19.1% |
+| n = 20, twice the food | 89.0 | 90.3 | 107.6 | 17.3% | 95.6 | 6.9% |
+| n = 20, strong water | 240.6 | 241.4 | 269.5 | 10.7% | 251.9 | 4.5% |
+
+* **The planned myopic policy is weak, so the planned saving (11 to 20 percent) overstates the gain.** It sees one period
+  ahead, and when a load of 6 and a load of 12 cost the same over that horizon it takes 6. This was found after the
+  results were known. Six simple rules were then run (horizon 1, 2 or to the end; ties to the smaller or the larger load), all listed
+  in `large_lookahead.txt`. The table shows the best of the six in each case, chosen on the same paths, which favours the
+  simple rules. **Against these the saving is 4 to 19 percent**, more than four standard errors in every case. This is the
+  comparison to quote.
+* **Re-pricing itself adds little.** Fixed prices are within 2 percent in seven cases, with differences below two standard
+  errors. The clear exception is n = 20, base (3.2, standard error 0.9). The gain comes from pricing trucks, drones and
+  food at all, not from repeating the calculation.
+* **Changing roads matter.** For the same simple rule, correct road beliefs instead of permanent ones save 3 to 10
+  percent. The re-priced policy with the wrong road belief is far worse (up to 2.4 times the cost), but part of that is harm from
+  looking far ahead with a wrong model, so it is not the measure to quote.
+* **Pricing vehicle loss** saves 4 to 18 percent in six cases. With twice the trucks it saves 2 percent or less, which is not
+  clearly different from zero.
+* **Distance to optimal is at most 12 to 29 percent** by the water-history bound. The true distance is unknown: the
+  optimisation of that bound had not converged (remaining gap 1 to 20 percent of the bound).
+
+Limits. Some re-pricing decisions missed the price tolerance (0.2 to 10 percent of them per case); this can only make the
+re-priced policy differ from its ideal version, not invalidate its cost. Two comparison cells are recomputed with
+a longer optimisation: n = 20 with twice the food and wrong road beliefs (120.3 becomes 120.5, 18 decisions still above
+tolerance), and n = 10 with strong water and no vehicle-loss prices (still running; `large_retry.txt`). A re-pricing decision takes 2 to 5 seconds. All parameters are invented.
+
+Open: real flood data; why the gain is largest when trucks are plentiful; a simple rule that also charges for vehicle
+risk, which is the next comparison the policy has to survive.
 
 ## 7. Closest work found so far
 

@@ -1,0 +1,196 @@
+{
+ "case": "n10_trucks2",
+ "n": 10,
+ "variant": "trucks2",
+ "paths": 500,
+ "M": 6,
+ "K": 7,
+ "F0": 40,
+ "F": 20,
+ "types": [
+  "safe",
+  "safe",
+  "safe",
+  "safe",
+  "exposed",
+  "exposed",
+  "exposed",
+  "refuge",
+  "refuge",
+  "refuge"
+ ],
+ "bounds": {
+  "markov": {
+   "lower": 25.9154615795412,
+   "upper": 25.93464125825534,
+   "gap": 0.0007400863247320966,
+   "iters": 59,
+   "hit_cap": false,
+   "seconds": 4.359228849411011
+  },
+  "tree": {
+   "lower": 27.408854006186637,
+   "upper": 27.808311162949593,
+   "gap": 0.014574018916398044,
+   "iters": 3000,
+   "hit_cap": false,
+   "markov_start": 25.9154615795412,
+   "seconds": 2311.472391605377,
+   "max_iter": 3000
+  },
+  "tree_first": {
+   "lower": 27.382224779929366,
+   "upper": 33.713567829815084,
+   "gap": 0.23122091432564923,
+   "iters": 800,
+   "hit_cap": false,
+   "markov_start": 25.9154615795412,
+   "seconds": 260.21638226509094
+  }
+ },
+ "violations": {
+  "reprice": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "fixed_price": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "reprice_no_loss": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "reprice_static": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "myopic": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "static_myopic": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  },
+  "no_delivery": {
+   "trucks": 0,
+   "drones": 0,
+   "food": 0,
+   "truck_to_stuck": 0
+  }
+ },
+ "stats": {
+  "reprice": {
+   "seconds": 5278.47122168541,
+   "calls": 3000,
+   "cache_hits": 736,
+   "uncached": 2264,
+   "sec_per_uncached": 2.3313408986029183,
+   "sec_max": 21.496079479999935,
+   "gap_mean": 0.0006136002704373862,
+   "gap_max": 0.0172357717011254,
+   "not_converged": 38,
+   "hit_cap": 4,
+   "iters_mean": 56.19037102473498,
+   "reset_count": 0
+  },
+  "fixed_price": {
+   "seconds": 22.258676528930664,
+   "calls": 3000,
+   "cache_hits": 739,
+   "uncached": 0,
+   "sec_per_uncached": null,
+   "sec_max": null,
+   "gap_mean": null,
+   "gap_max": null,
+   "not_converged": 0,
+   "hit_cap": 0,
+   "iters_mean": null,
+   "reset_count": 0
+  },
+  "reprice_no_loss": {
+   "seconds": 2370.580632686615,
+   "calls": 3000,
+   "cache_hits": 736,
+   "uncached": 2264,
+   "sec_per_uncached": 1.046928737103329,
+   "sec_max": 8.619518132998564,
+   "gap_mean": 0.0005391532682292581,
+   "gap_max": 0.0018883925833426461,
+   "not_converged": 1,
+   "hit_cap": 1,
+   "iters_mean": 28.151060070671377,
+   "reset_count": 0
+  },
+  "reprice_static": {
+   "seconds": 312.78875946998596,
+   "calls": 3000,
+   "cache_hits": 1023,
+   "uncached": 1977,
+   "sec_per_uncached": 0.15807163134041874,
+   "sec_max": 1.5219883760000812,
+   "gap_mean": 0.00027602547623798975,
+   "gap_max": 0.0009999825868540143,
+   "not_converged": 0,
+   "hit_cap": 0,
+   "iters_mean": 8.855842185128983,
+   "reset_count": 1036
+  },
+  "myopic": {
+   "seconds": 1.1062204837799072,
+   "calls": 3000,
+   "cache_hits": 837,
+   "uncached": 0,
+   "sec_per_uncached": null,
+   "sec_max": null,
+   "gap_mean": null,
+   "gap_max": null,
+   "not_converged": 0,
+   "hit_cap": 0,
+   "iters_mean": null,
+   "reset_count": 0
+  },
+  "static_myopic": {
+   "seconds": 1.0810620784759521,
+   "calls": 3000,
+   "cache_hits": 842,
+   "uncached": 0,
+   "sec_per_uncached": null,
+   "sec_max": null,
+   "gap_mean": null,
+   "gap_max": null,
+   "not_converged": 0,
+   "hit_cap": 0,
+   "iters_mean": null,
+   "reset_count": 1958
+  },
+  "no_delivery": {
+   "seconds": 0.06174588203430176,
+   "calls": 3000,
+   "cache_hits": 0,
+   "uncached": 0,
+   "sec_per_uncached": null,
+   "sec_max": null,
+   "gap_mean": null,
+   "gap_max": null,
+   "not_converged": 0,
+   "hit_cap": 0,
+   "iters_mean": null,
+   "reset_count": 0
+  }
+ },
+ "seconds": 8281.412900924683
+}

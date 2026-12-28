@@ -239,6 +239,12 @@ Main result: re-priced and fixed-price policy minus tuned rule A, and minus tune
 If rule B matches the price policies, the contribution cannot be the policy's performance. It would then be the model, the bound,
 and prices that need no tuning by simulation.
 
+**Results of rules A and B** (`results/risk_rules.txt`), kept for the record but not to be quoted, for the reason given
+in the next part. Both price policies cost less than tuned rules A and B in all eight cases (re-priced: 4 to 19 percent less). Tuning set
+c_T to zero in five cases and c_D to zero in all. Rule B equals rule A everywhere because the smallest food charge on the
+stated grid was already too large. Rule C (`results/reserve_rules.txt`), added afterwards with a finer food grid and a
+food reserve at the depot, changes almost nothing.
+
 ### Urgent villages first (written before running it)
 
 A check of rules A and B, before their results were added here, found another accidental weakness in every simple rule so

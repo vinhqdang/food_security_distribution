@@ -1,0 +1,15 @@
+Rule C, added after run_risk_rules.py: there the smallest food charge on the pre-stated grid (0.05) was already too
+large, so rule B never had a fair test. Rule C = rule B with a finer grid for c_F and a food reserve: in every period but
+the last, at most D - R of the D units at the depot may be sent. Tuned on the tuning paths only (seed SEED + 1), then run
+once on the test paths of run_large.py. Search per h: coordinate search over c_F, R, c_T, c_D from rule A's tuned
+charges for that h (read from risk_rules_tuning.csv), at most 3 cycles.
+Writes ../results/reserve_rules.txt, reserve_rules_tuning.csv and large_parts/<case>_reserve_rule.npz (key C).
+
+n10_base: h=2 c_F=0.02 R=0*F0 c_T=4 c_D=0 tuning 50.784 test 55.742 | reprice 51.892, C minus it 3.850 (0.863) | fixed 52.562, C minus it 3.180 (0.888) | violations 0
+n10_trucks2: h=1 c_F=0.01 R=0*F0 c_T=0 c_D=0 tuning 36.520 test 41.454 | reprice 34.786, C minus it 6.668 (0.961) | fixed 34.756, C minus it 6.698 (0.957) | violations 0
+n10_food2: h=2 c_F=0 R=0*F0 c_T=2 c_D=0 tuning 48.298 test 53.318 | reprice 48.306, C minus it 5.012 (0.820) | fixed 49.186, C minus it 4.132 (0.834) | violations 0
+n10_strong: h=2 c_F=0.005 R=0*F0 c_T=1 c_D=0 tuning 126.694 test 136.666 | reprice 131.296, C minus it 5.370 (1.217) | fixed 131.436, C minus it 5.230 (1.231) | violations 0
+n20_base: h=1 c_F=0 R=0*F0 c_T=0 c_D=0 tuning 91.040 test 103.752 | reprice 95.148, C minus it 8.604 (1.373) | fixed 98.358, C minus it 5.394 (1.578) | violations 0
+n20_trucks2: h=1 c_F=0 R=0*F0 c_T=0 c_D=0 tuning 72.468 test 80.176 | reprice 64.872, C minus it 15.304 (1.475) | fixed 65.010, C minus it 15.166 (1.499) | violations 0
+n20_food2: h=5 c_F=0.0005 R=0*F0 c_T=0 c_D=0 tuning 84.542 test 96.382 | reprice 88.984, C minus it 7.398 (1.330) | fixed 90.318, C minus it 6.064 (1.269) | violations 0
+n20_strong: h=2 c_F=0.01 R=0*F0 c_T=0 c_D=0 tuning 233.290 test 252.766 | reprice 240.594, C minus it 12.172 (1.973) | fixed 241.388, C minus it 11.378 (2.052) | violations 0

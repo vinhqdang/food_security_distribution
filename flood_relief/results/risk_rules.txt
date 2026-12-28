@@ -1,0 +1,73 @@
+Simple rules that charge for risk (MODEL.md section 6, next comparison). Cost = expected total hunger cost.
+Rule A: h-period expected hunger + c_T * P(truck cut off next period) + c_D * P(drone lost).
+Rule B: rule A + c_F * load. Tuned on seed SEED+1 paths (500), tested once on the run_large paths (500).
+Paired differences per path; SE = sd / sqrt(500). Negative means the rule costs less.
+
+Checks (run before the cases):
+  check 1 (zero charges vs LookaheadPolicy(true, h=1, large), first 100 test paths of n10_base): costs identical True, decisions identical True (600 decisions)
+  check 1 (zero charges vs LookaheadPolicy(true, h=2, large), first 100 test paths of n10_base): costs identical True, decisions identical True (600 decisions)
+  check 1 (zero charges vs LookaheadPolicy(true, h=5, large), first 100 test paths of n10_base): costs identical True, decisions identical True (600 decisions)
+  check 2 (c_T = c_D = 1e6, h=1, first 100 test paths of n10_base): decisions 6000; decisions with a positive cut-off option 5000, with a positive lost-drone option 6000; chosen truck with positive cut-off 0, chosen drone with positive loss 0; simulated cut-offs 0, lost drones 0
+  check 2 (c_T = c_D = 1e6, h=2, first 100 test paths of n10_base): decisions 6000; decisions with a positive cut-off option 5000, with a positive lost-drone option 6000; chosen truck with positive cut-off 0, chosen drone with positive loss 0; simulated cut-offs 0, lost drones 0
+  check 2 (c_T = c_D = 1e6, h=5, first 100 test paths of n10_base): decisions 6000; decisions with a positive cut-off option 5000, with a positive lost-drone option 6000; chosen truck with positive cut-off 0, chosen drone with positive loss 0; simulated cut-offs 0, lost drones 0
+  probability ranges over all tables built (must lie in [0, 1]): cut-off 0..0.365, lost 0..0.25; sum of edge weights per option 0..1
+  checks took 2 s
+
+case           reprice     fixed | rule A (h, c_T, c_D) test mean        A-rep           (SE)   A-fixed (SE) | rule B (h, c_T, c_D, c_F) test mean       B-rep           (SE)   B-fixed (SE)
+n10_base         51.89     52.56 | h=2 55.84 4 0                        +3.946        (0.872) +3.276 (0.894) | h=2 55.84 4 0 0                          +3.946        (0.872) +3.276 (0.894)
+n10_trucks2      34.79     34.76 | h=1 41.38 0 0                        +6.592        (0.958) +6.622 (0.955) | h=1 41.38 0 0 0                          +6.592        (0.958) +6.622 (0.955)
+n10_food2        48.31     49.19 | h=2 53.32 2 0                        +5.012        (0.820) +4.132 (0.834) | h=2 53.32 2 0 0                          +5.012        (0.820) +4.132 (0.834)
+n10_strong      131.30    131.44 | h=2 136.71 1 0                       +5.418        (1.216) +5.278 (1.229) | h=2 136.71 1 0 0                         +5.418        (1.216) +5.278 (1.229)
+n20_base         95.15     98.36 | h=1 103.75 0 0                       +8.604        (1.373) +5.394 (1.578) | h=1 103.75 0 0 0                         +8.604        (1.373) +5.394 (1.578)
+n20_trucks2      64.87     65.01 | h=1 80.18 0 0                       +15.304        (1.475) +15.166 (1.499) | h=1 80.18 0 0 0                         +15.304        (1.475) +15.166 (1.499)
+n20_food2        88.98     90.32 | h=5 96.43 0 0                        +7.442        (1.330) +6.108 (1.270) | h=5 96.43 0 0 0                          +7.442        (1.330) +6.108 (1.270)
+n20_strong      240.59    241.39 | h=2 252.78 0 0                      +12.186        (1.963) +11.392 (2.048) | h=2 252.78 0 0 0                        +12.186        (1.963) +11.392 (2.048)
+
+== n10_base (n=10, base): test paths 500, tune paths 500, 111 s
+   reprice 51.892, fixed_price 52.562
+   rule A: h=2 (tuning means by h: h1 51.266, h2 51.072, h5 51.670); c_T=4 c_D=0 c_F=0; tuning mean 51.072; test mean 55.838 (SE 2.990)
+          minus reprice 3.946 (SE 0.872); minus fixed_price 3.276 (SE 0.894); resource violations 0; at top of grid False; search cycles 2, converged True
+   rule B: h=2 (tuning means by h: h1 51.266, h2 51.072, h5 51.670); c_T=4 c_D=0 c_F=0; tuning mean 51.072; test mean 55.838 (SE 2.990)
+          minus reprice 3.946 (SE 0.872); minus fixed_price 3.276 (SE 0.894); resource violations 0; at top of grid False; search cycles 1, converged True
+== n10_trucks2 (n=10, trucks2): test paths 500, tune paths 500, 117 s
+   reprice 34.786, fixed_price 34.756
+   rule A: h=1 (tuning means by h: h1 36.744, h2 37.386, h5 38.094); c_T=0 c_D=0 c_F=0; tuning mean 36.744; test mean 41.378 (SE 2.364)
+          minus reprice 6.592 (SE 0.958); minus fixed_price 6.622 (SE 0.955); resource violations 0; at top of grid False; search cycles 1, converged True
+   rule B: h=1 (tuning means by h: h1 36.744, h2 37.386, h5 38.094); c_T=0 c_D=0 c_F=0; tuning mean 36.744; test mean 41.378 (SE 2.364)
+          minus reprice 6.592 (SE 0.958); minus fixed_price 6.622 (SE 0.955); resource violations 0; at top of grid False; search cycles 1, converged True
+== n10_food2 (n=10, food2): test paths 500, tune paths 500, 127 s
+   reprice 48.306, fixed_price 49.186
+   rule A: h=2 (tuning means by h: h1 48.982, h2 48.298, h5 48.380); c_T=2 c_D=0 c_F=0; tuning mean 48.298; test mean 53.318 (SE 2.976)
+          minus reprice 5.012 (SE 0.820); minus fixed_price 4.132 (SE 0.834); resource violations 0; at top of grid False; search cycles 2, converged True
+   rule B: h=2 (tuning means by h: h1 48.982, h2 48.298, h5 48.380); c_T=2 c_D=0 c_F=0; tuning mean 48.298; test mean 53.318 (SE 2.976)
+          minus reprice 5.012 (SE 0.820); minus fixed_price 4.132 (SE 0.834); resource violations 0; at top of grid False; search cycles 1, converged True
+== n10_strong (n=10, strong): test paths 500, tune paths 500, 98 s
+   reprice 131.296, fixed_price 131.436
+   rule A: h=2 (tuning means by h: h1 127.334, h2 126.720, h5 127.056); c_T=1 c_D=0 c_F=0; tuning mean 126.720; test mean 136.714 (SE 5.639)
+          minus reprice 5.418 (SE 1.216); minus fixed_price 5.278 (SE 1.229); resource violations 0; at top of grid False; search cycles 2, converged True
+   rule B: h=2 (tuning means by h: h1 127.334, h2 126.720, h5 127.056); c_T=1 c_D=0 c_F=0; tuning mean 126.720; test mean 136.714 (SE 5.639)
+          minus reprice 5.418 (SE 1.216); minus fixed_price 5.278 (SE 1.229); resource violations 0; at top of grid False; search cycles 1, converged True
+== n20_base (n=20, base): test paths 500, tune paths 500, 340 s
+   reprice 95.148, fixed_price 98.358
+   rule A: h=1 (tuning means by h: h1 91.040, h2 91.808, h5 92.950); c_T=0 c_D=0 c_F=0; tuning mean 91.040; test mean 103.752 (SE 4.903)
+          minus reprice 8.604 (SE 1.373); minus fixed_price 5.394 (SE 1.578); resource violations 0; at top of grid False; search cycles 1, converged True
+   rule B: h=1 (tuning means by h: h1 91.040, h2 91.808, h5 92.950); c_T=0 c_D=0 c_F=0; tuning mean 91.040; test mean 103.752 (SE 4.903)
+          minus reprice 8.604 (SE 1.373); minus fixed_price 5.394 (SE 1.578); resource violations 0; at top of grid False; search cycles 1, converged True
+== n20_trucks2 (n=20, trucks2): test paths 500, tune paths 500, 472 s
+   reprice 64.872, fixed_price 65.010
+   rule A: h=1 (tuning means by h: h1 72.468, h2 73.996, h5 77.504); c_T=0 c_D=0 c_F=0; tuning mean 72.468; test mean 80.176 (SE 3.831)
+          minus reprice 15.304 (SE 1.475); minus fixed_price 15.166 (SE 1.499); resource violations 0; at top of grid False; search cycles 1, converged True
+   rule B: h=1 (tuning means by h: h1 72.468, h2 73.996, h5 77.504); c_T=0 c_D=0 c_F=0; tuning mean 72.468; test mean 80.176 (SE 3.831)
+          minus reprice 15.304 (SE 1.475); minus fixed_price 15.166 (SE 1.499); resource violations 0; at top of grid False; search cycles 1, converged True
+== n20_food2 (n=20, food2): test paths 500, tune paths 500, 463 s
+   reprice 88.984, fixed_price 90.318
+   rule A: h=5 (tuning means by h: h1 85.526, h2 84.876, h5 84.588); c_T=0 c_D=0 c_F=0; tuning mean 84.588; test mean 96.426 (SE 4.715)
+          minus reprice 7.442 (SE 1.330); minus fixed_price 6.108 (SE 1.270); resource violations 0; at top of grid False; search cycles 1, converged True
+   rule B: h=5 (tuning means by h: h1 85.526, h2 84.876, h5 84.588); c_T=0 c_D=0 c_F=0; tuning mean 84.588; test mean 96.426 (SE 4.715)
+          minus reprice 7.442 (SE 1.330); minus fixed_price 6.108 (SE 1.270); resource violations 0; at top of grid False; search cycles 1, converged True
+== n20_strong (n=20, strong): test paths 500, tune paths 500, 349 s
+   reprice 240.594, fixed_price 241.388
+   rule A: h=2 (tuning means by h: h1 233.640, h2 233.446, h5 233.852); c_T=0 c_D=0 c_F=0; tuning mean 233.446; test mean 252.780 (SE 10.030)
+          minus reprice 12.186 (SE 1.963); minus fixed_price 11.392 (SE 2.048); resource violations 0; at top of grid False; search cycles 1, converged True
+   rule B: h=2 (tuning means by h: h1 233.640, h2 233.446, h5 233.852); c_T=0 c_D=0 c_F=0; tuning mean 233.446; test mean 252.780 (SE 10.030)
+          minus reprice 12.186 (SE 1.963); minus fixed_price 11.392 (SE 2.048); resource violations 0; at top of grid False; search cycles 1, converged True

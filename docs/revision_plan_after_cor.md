@@ -159,12 +159,45 @@ Open points:
 - At most 30 pages, proofs included. Supplemental files for review are not accepted. ITOR LaTeX class.
 - Abstract of at most 150 words, at most 10 keywords, ORCID, full author details on the title page.
 - Single-blind review. Harvard references. No footnotes. Preprints allowed.
-- The page has no AI-use rule of its own. Wiley's general policy still has to be checked.
+- The author page has no AI-use rule of its own, so Wiley's general policy applies ([current page](https://authors.aws.wiley.com/ethics-guidelines/index.html), checked December 2026):
+  - Use of AI tools to substantially edit, develop or translate any part of a manuscript must be disclosed at submission and described in the manuscript. Spelling, grammar and general editing are exempt. Wiley may ask for a missing disclosure during review or after publication.
+  - Authors should record each tool, its purpose, whether it affected key arguments or conclusions, and how they checked the output. An AI tool cannot be an author. The journal's editor decides what is permissible.
+  - Wiley's [April 2025 version](https://the-hospitalist.org/wp-content/uploads/2025/04/Wiley-AI-Guidelines.pdf) names the Methods section, a disclosure or the Acknowledgements as the place. It also bars generative tools from creating, altering or manipulating original research data and results. That sentence was not found in the current text, which could not be read in full. Treat it as still in force.
 
 ## 7. Order of work
 
 1. Done: price of dockside rationing, the variance rule, and the first theory draft.
 2. Done: direct private release and data-based demand, in theory and in the simulation.
 3. Done: sensitivity to the 0.47 ratio and to correlated weeks. Still open: a fallback to public data at very low epsilon.
-4. Complete the novelty check. A first search found no matching result. Read and cite arXiv:2609.09516 (privacy in small-area estimation) and arXiv:2606.21107 (empirical Bayes for private mechanisms).
+4. Done: novelty check (Section 8).
 5. Write the new manuscript from a blank outline, not by trimming the COR version.
+
+## 8. Novelty check (December 2026)
+
+**Method.** Searches of arXiv and the web on private inventory control, allocation under privacy, noisy-data optimization, private variance estimation and forecast combination. The arXiv papers below were read in the parts relevant to our claims. Chen and Chua, Smith and Wallis, and Claeskens et al. were read only as abstracts. arXiv coverage is good and journal coverage is limited, so this is not proof that no earlier result exists.
+
+**Outcome.** No paper was found with our decision-level result. Two of our ingredients are already known and must not be claimed.
+
+| Our claim | Closest work | Position to take |
+| :--- | :--- | :--- |
+| When a noisy private signal beats public data for an inventory decision, with the history needed (r^3 against a known variance; more than r^2 is enough when both rules estimate it) | None found | Main contribution |
+| Choice between weekly reports and releasing variability alone under one budget | None found. Cai and Li (arXiv:2612.34285) study which statistic is best to release, for estimation error and not for a decision | Contribution, narrower |
+| Estimating a variance from additive-noise reports is costly, and releasing a dedicated statistic removes the penalty | Issartel and Roueff (arXiv:2608.24847, Prop. 1): locally private reports of a threshold indicator estimate a Gaussian variance with effective sample size N eps^2 | **Known in statistics.** Claim only the consequence for the decision |
+| A plug-in weight estimated from little data can lose to a simple rule | Smith and Wallis (2009); Claeskens et al. (2016); Qian et al. (arXiv:1505.00475) | **Known in forecasting.** Cite as the general mechanism. Ours adds the buffer, the privacy noise and explicit limits |
+| Shrinkage of private outputs | Balle and Wang (2018), cited in Kim, Park and Jung (arXiv:2606.21107) | Known. Do not claim |
+
+**Other papers to cite and distinguish**
+
+- Chen and Chua (*Operations Research* 74(2)); Zhao, Zhou and Wang (arXiv:2404.15466): protect the historical data behind a learned order policy, with a trusted curator in the latter. The benchmark is the non-private policy, not public data.
+- Jacobsen and Kohli (arXiv:2604.15596): private aid allocation, individual against unit-level targeting. The nearest in motivation. It has regret bounds and no demand uncertainty, buffer or variance learning.
+- Hsieh and Gan (arXiv:2509.01076): known noise distribution, compared with treating noisy data as clean. No comparison with ignoring the data. Its title claim concerns the robust optimal value, so it does not contradict our results.
+- Sen et al. (arXiv:2611.34495): fuses several sources, including private summary statistics, in robust optimization, with a newsvendor experiment on corrupted histories. No threshold for when a source should be ignored.
+- Kovacevic et al. (arXiv:2610.02578): predicts when private external data improve a ridge regression. The closest question outside operations. It assumes population quantities estimated from non-private data, which is the step we study.
+- Das and Drechsler (arXiv:2609.09516): treats variance components as known and names private variance estimation as the main open step. This supports our motivation.
+- Rampazo et al. (*ITOR*, doi:10.1111/itor.70252): food bank allocation in the target journal.
+
+**Consequences for the manuscript**
+
+1. Lead with the decision threshold. Present the epsilon^-2 result as an application of a known estimation principle.
+2. Add the missing alternative: each weekly report could also carry a private statistic for the variance. A scaling argument suggests a relative squared error of order r/M, hence a history of order r^2 against the known-variance benchmark. This is not proved or simulated. Without it, a referee can say that r^3 is a property of a poor estimator.
+3. State that r^3 holds for the plug-in rule and is not a lower bound for all rules.

@@ -239,6 +239,23 @@ Main result: re-priced and fixed-price policy minus tuned rule A, and minus tune
 If rule B matches the price policies, the contribution cannot be the policy's performance. It would then be the model, the bound,
 and prices that need no tuning by simulation.
 
+### Urgent villages first (written before running it)
+
+A check of rules A and B, before their results were added here, found another accidental weakness in every simple rule so
+far. They assume no later deliveries, so a village whose road is about to close looks exactly like one whose road is safe, and
+the code gave such ties to the first village in the list, which is always a safe one. The savings in the results
+table above are therefore still too large, most of all with twice the trucks. **They should not be quoted.**
+
+**Rule D** serves threatened villages first. Its cost of an action is rule B's, minus a credit c_X per unit of food sent by
+truck times the probability that the road is open and closes in the next period. Ties between villages go to exposed, then refuge, then
+safe villages. Grids: c_X in {0, 0.025, 0.05, 0.1, 0.2, 0.4, 0.8}, c_T and c_D in {0, 0.5, 1, 2, 4}, c_F in {0, 0.002, 0.01,
+0.03}, h in {1, 2, 5}. Tuning is by the same coordinate search on the 500 tuning paths.
+
+* **Main comparison:** tuned rule D against fixed prices on 2,000 new paths that no earlier step has used, in all eight cases.
+  Fixed prices stand in for the re-priced policy, which is too slow for 2,000 paths and costs about the same or less.
+* **Second comparison:** tuned rule D against the re-priced policy on the 500 earlier paths.
+* **Changing roads, measured again:** rule D without charges, with correct and with permanent road beliefs, on the new paths.
+
 ## 7. Closest work found so far
 
 * Van Steenbergen, Van Heeswijk and Mes, "The stochastic dynamic post-disaster inventory allocation problem with trucks

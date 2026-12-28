@@ -1,0 +1,94 @@
+Base numbers are invented for illustration. Cost = expected total hunger cost.
+
+== Checks ==
+check_single_village: {'name': 'single village, ample resources, zero prices', 'dp_value': 0.8663070016675127, 'sim_mean': np.float64(0.8897), 'se': np.float64(0.02606253361212056), 'z': np.float64(0.8975719199306179), 'paths': 20000, 'passed': True}
+check_detect: {'name': 'constraint counter fires on infeasible random policy', 'violations': {'trucks': 1083, 'drones': 150, 'food': 1416, 'truck_to_stuck': 236}, 'passed': True}
+check_a: {'sets': 300, 'H': 5, 'q_values': 31, 'checks': 9300, 'violating_sets': 0, 'min_margin': -1.0658141036401503e-14, 'load_cases': 29700, 'load_differs': np.int64(923)}
+example_check: {'P_coupled': 0.2, 'P_indep': 0.04, 'k_over_p': 0.1, 'q_star_coupled': np.float64(2.0), 'q_star_indep': np.float64(0.0)}
+check_b_capped: {'sets': 300, 'cases': 29700, 'understated': np.int64(0), 'load_differs': np.int64(233)}
+check_b_general: {'sets': 300, 'H': 4, 'cases': 29700, 'understated': np.int64(0), 'load_differs': np.int64(759)}
+check_marginal_laws W0=1 a=(0.05, 0.35): {'T': 6, 'road_path_max_abs_diff': np.float64(1.1102230246251565e-16), 'headcount_path_max_abs_diff': np.float64(4.996003610813204e-16), 'joint_path_max_abs_diff': np.float64(0.03393748968790615), 'passed': True}
+check_marginal_laws W0=1 a=(0.02, 0.6): {'T': 6, 'road_path_max_abs_diff': np.float64(2.220446049250313e-16), 'headcount_path_max_abs_diff': np.float64(2.220446049250313e-16), 'joint_path_max_abs_diff': np.float64(0.05551660255907288), 'passed': True}
+check_marginal_laws W0=0 a=(0.02, 0.6): {'T': 6, 'road_path_max_abs_diff': np.float64(7.216449660063518e-16), 'headcount_path_max_abs_diff': np.float64(1.6653345369377348e-16), 'joint_path_max_abs_diff': np.float64(0.09472421226682652), 'passed': True}
+check_sep_kernel W0=1 a=(0.05, 0.35): {'max_error': 1.1102230246251565e-16, 'passed': True}
+check_sep_kernel W0=1 a=(0.02, 0.6): {'max_error': 1.1102230246251565e-16, 'passed': True}
+check_sep_kernel W0=0 a=(0.02, 0.6): {'max_error': 1.1102230246251565e-16, 'passed': True}
+
+== Tiny instances (n=2): exact optimum, exact cost of every policy ==
+name T1 T3 scarce(base-g,a=.2/.6), optimum 5.0424, dp_states 129, bound 3.3261, bound_upper 3.3270, price 5.0424, myopic 5.0424, static_roads 5.0424, static_myopic 5.0424, no_loss_price 5.0424, separate 5.0424, no_delivery 8.7552, bound_le_opt True, policies_ge_opt True, passed True
+   bounds at perturbed prices: min 1.1947 max 3.2878, all <= optimum: True
+name T2 T4 scarce(g,a=.2/.6), optimum 16.7943, dp_states 2113, bound 11.5602, bound_upper 11.5653, price 17.1585, myopic 17.1300, static_roads 17.1363, static_myopic 17.1300, no_loss_price 17.1300, separate 17.1505, no_delivery 30.2085, bound_le_opt True, policies_ge_opt True, passed True
+   bounds at perturbed prices: min 7.6440 max 11.4713, all <= optimum: True
+name T3 T4 F3 base, optimum 5.2087, dp_states 9127, bound 2.6199, bound_upper 2.6217, price 5.2134, myopic 5.2088, static_roads 6.0712, static_myopic 5.2765, no_loss_price 5.2134, separate 5.2255, no_delivery 13.6615, bound_le_opt True, policies_ge_opt True, passed True
+   bounds at perturbed prices: min 1.8553 max 2.5989, all <= optimum: True
+name T4 T3 init N=1 a.3/.8 g.3/.6, optimum 43.2305, dp_states 129, bound 35.2930, bound_upper 35.3078, price 43.2305, myopic 43.2305, static_roads 43.9802, static_myopic 43.2305, no_loss_price 43.2305, separate 43.2305, no_delivery 57.6704, bound_le_opt True, policies_ge_opt True, passed True
+   bounds at perturbed prices: min 22.9410 max 35.1585, all <= optimum: True
+name T5 T4 a.3/.8 g.3/.6, optimum 18.8469, dp_states 2113, bound 13.8505, bound_upper 13.8623, price 19.1070, myopic 19.0683, static_roads 19.1206, static_myopic 19.0683, no_loss_price 19.0683, separate 19.1070, no_delivery 33.1523, bound_le_opt True, policies_ge_opt True, passed True
+   bounds at perturbed prices: min 8.4828 max 13.7327, all <= optimum: True
+name T6 T4 F1 base, optimum 7.5070, dp_states 2095, bound 4.3058, bound_upper 4.3085, price 7.5227, myopic 7.5070, static_roads 8.6699, static_myopic 7.5070, no_loss_price 7.5070, separate 7.5070, no_delivery 13.6615, bound_le_opt True, policies_ge_opt True, passed True
+   bounds at perturbed prices: min 3.1723 max 4.2736, all <= optimum: True
+
+== Comparison: 10000 paths, common random numbers, paired differences to price ==
+-- strong water, W0=1: lower bound 33.092 (optimiser upper value 33.124), violations 0, nodes {'true': 4975, 'static': 2385, 'sep': 19029}
+   price            46.393 (SE 0.482)   minus price    0.000 (SE 0.000)
+   zero_price       49.968 (SE 0.508)   minus price    3.576 (SE 0.266)
+   no_loss_price    49.752 (SE 0.511)   minus price    3.359 (SE 0.266)
+   myopic           48.999 (SE 0.510)   minus price    2.607 (SE 0.268)
+   static_roads     65.192 (SE 0.609)   minus price   18.799 (SE 0.300)
+   static_myopic    52.838 (SE 0.533)   minus price    6.445 (SE 0.280)
+   separate         46.575 (SE 0.480)   minus price    0.182 (SE 0.052)
+   no_delivery     117.651 (SE 0.761)   minus price   71.258 (SE 0.440)
+-- strong water, W0=0: lower bound 15.625 (optimiser upper value 15.639), violations 0, nodes {'true': 4975, 'static': 2385, 'sep': 19029}
+   price            24.099 (SE 0.387)   minus price    0.000 (SE 0.000)
+   zero_price       24.423 (SE 0.388)   minus price    0.324 (SE 0.062)
+   no_loss_price    24.182 (SE 0.388)   minus price    0.082 (SE 0.019)
+   myopic           23.904 (SE 0.384)   minus price   -0.195 (SE 0.081)
+   static_roads     28.526 (SE 0.409)   minus price    4.426 (SE 0.138)
+   static_myopic    25.502 (SE 0.401)   minus price    1.402 (SE 0.107)
+   separate         24.146 (SE 0.387)   minus price    0.047 (SE 0.035)
+   no_delivery      77.433 (SE 0.719)   minus price   53.333 (SE 0.436)
+-- base: lower bound 11.350 (optimiser upper value 11.361), violations 0, nodes {'true': 5196, 'static': 2385, 'sep': 22798}
+   price            20.301 (SE 0.302)   minus price    0.000 (SE 0.000)
+   zero_price       20.308 (SE 0.303)   minus price    0.007 (SE 0.041)
+   no_loss_price    20.295 (SE 0.302)   minus price   -0.007 (SE 0.038)
+   myopic           20.408 (SE 0.306)   minus price    0.106 (SE 0.086)
+   static_roads     22.974 (SE 0.318)   minus price    2.673 (SE 0.126)
+   static_myopic    21.843 (SE 0.316)   minus price    1.542 (SE 0.113)
+   separate         20.283 (SE 0.302)   minus price   -0.018 (SE 0.029)
+   no_delivery      71.268 (SE 0.549)   minus price   50.967 (SE 0.379)
+-- M=2: lower bound 8.766 (optimiser upper value 8.774), violations 0, nodes {'true': 5196, 'static': 2385, 'sep': 22798}
+   price            12.366 (SE 0.220)   minus price    0.000 (SE 0.000)
+   zero_price       12.413 (SE 0.220)   minus price    0.047 (SE 0.021)
+   no_loss_price    12.376 (SE 0.220)   minus price    0.010 (SE 0.014)
+   myopic           14.022 (SE 0.238)   minus price    1.656 (SE 0.144)
+   static_roads     21.605 (SE 0.315)   minus price    9.239 (SE 0.181)
+   static_myopic    16.902 (SE 0.270)   minus price    4.536 (SE 0.181)
+   separate         12.356 (SE 0.220)   minus price   -0.011 (SE 0.011)
+   no_delivery      71.268 (SE 0.549)   minus price   58.902 (SE 0.425)
+-- F_t=12: lower bound 10.862 (optimiser upper value 10.872), violations 0, nodes {'true': 5196, 'static': 2385, 'sep': 22798}
+   price            18.001 (SE 0.287)   minus price    0.000 (SE 0.000)
+   zero_price       19.248 (SE 0.298)   minus price    1.247 (SE 0.211)
+   no_loss_price    19.244 (SE 0.298)   minus price    1.243 (SE 0.211)
+   myopic           19.493 (SE 0.301)   minus price    1.492 (SE 0.211)
+   static_roads     21.429 (SE 0.313)   minus price    3.429 (SE 0.223)
+   static_myopic    20.961 (SE 0.311)   minus price    2.960 (SE 0.219)
+   separate         17.994 (SE 0.286)   minus price   -0.007 (SE 0.009)
+   no_delivery      71.268 (SE 0.549)   minus price   53.268 (SE 0.402)
+-- calm roads a(1)=.05: lower bound 2.313 (optimiser upper value 2.315), violations 0, nodes {'true': 5167, 'static': 2385, 'sep': 17771}
+   price             7.364 (SE 0.166)   minus price    0.000 (SE 0.000)
+   zero_price        7.453 (SE 0.167)   minus price    0.089 (SE 0.025)
+   no_loss_price     7.394 (SE 0.167)   minus price    0.030 (SE 0.018)
+   myopic            7.334 (SE 0.167)   minus price   -0.030 (SE 0.041)
+   static_roads      7.872 (SE 0.170)   minus price    0.507 (SE 0.066)
+   static_myopic     7.662 (SE 0.170)   minus price    0.298 (SE 0.055)
+   separate          7.368 (SE 0.166)   minus price    0.003 (SE 0.005)
+   no_delivery      71.268 (SE 0.549)   minus price   63.904 (SE 0.472)
+-- calm headcounts g(1)=.05: lower bound 0.837 (optimiser upper value 0.838), violations 0, nodes {'true': 2691, 'static': 1027, 'sep': 5381}
+   price             1.775 (SE 0.067)   minus price    0.000 (SE 0.000)
+   zero_price        1.785 (SE 0.067)   minus price    0.010 (SE 0.007)
+   no_loss_price     1.779 (SE 0.067)   minus price    0.004 (SE 0.006)
+   myopic            1.775 (SE 0.067)   minus price   -0.000 (SE 0.014)
+   static_roads      2.742 (SE 0.082)   minus price    0.967 (SE 0.061)
+   static_myopic     1.985 (SE 0.071)   minus price    0.210 (SE 0.028)
+   separate          1.775 (SE 0.067)   minus price   -0.001 (SE 0.000)
+   no_delivery      12.392 (SE 0.187)   minus price   10.617 (SE 0.160)

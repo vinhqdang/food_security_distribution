@@ -1,0 +1,174 @@
+# Food distribution in a flood: problem and model
+
+Status: working model, first version. Separate from the food-bank papers in the rest of this repository.
+
+## 1. The problem in one sentence
+
+Each period, decide how much food goes to which village, by truck or by drone, so that as few people as
+possible go hungry for as short a time as possible, when roads flood and reopen, headcounts change as people
+arrive, news is old, and a vehicle that leaves may not come back.
+
+Food allocation is the main decision. Everything else matters because it changes how much food can be
+delivered later. A change to this file that makes food allocation secondary is a change of problem.
+
+## 2. What is uncertain, and why the uncertainties belong together
+
+* **Headcount.** A village that reported 10 people may hold 540 a few periods later. This is a jump, not an
+  error around a mean.
+* **Roads.** An open road can flood; a flooded road can reopen and flood again.
+* **News.** A report is true when it is made. It is used later.
+* **Vehicles.** A truck that delivers can be cut off on the way back. A drone can be lost.
+
+High water closes roads and sends people to higher ground. Headcount and road state are therefore dependent:
+the village that needs more food tends to be the one that is harder to reach.
+
+## 3. Model
+
+Periods t = 0..T-1, villages i = 1..n, one depot. Food is counted in units of 90 rations (one ration feeds one
+person for one period).
+
+**Common water.** W_t in {0 (falling), 1 (rising)} is a Markov chain with P(1|0) = u, P(1|1) = v, v >= u. It is
+observed at the depot (gauge, forecast service).
+
+**Village state, hidden from the depot.** Road R in {0 cut, 1 open}; headcount class N in {0,1,2} for 10, 180 and
+540 people; stock S in 0..12 units; hunger H in {0,1,2} (consecutive periods with unmet need, capped).
+
+**Period t.**
+1. The depot sees W_t and the news received so far. For each village it picks one action:
+   nothing; truck with 6 or 12 units; drone with 1 unit. A truck cannot be sent to a village where a truck is
+   already cut off.
+2. *Truck.* If R = 1 it unloads and sees (N, S, H). If R = 0 it turns back with its load, is free again next
+   period, and the depot learns R = 0. *Drone.* With probability l(W_t) it is lost with its unit and nothing is
+   learned. Otherwise it unloads and sees (R, N, S, H). Stock above 12 is wasted.
+3. People eat. Need is 0, 2, 6 units for classes 0, 1, 2. (One unit feeds 10 people for 9 periods, longer than
+   the horizon, so class 0 uses no stock but is hungry when S = 0.) Hungry people are 10 or 0 for class 0 and
+   90 (need - S)^+ otherwise. The cost is c_H per 90 hungry people with c = (1, 2, 4), where H is the value
+   before this period. Then H becomes min(H+1, 2) if anyone was hungry and 0 otherwise.
+4. W_{t+1} is drawn. Given W_{t+1}, independently over villages and between road and headcount: an open road is
+   cut with probability a(W_{t+1}), a cut road reopens with probability b(W_{t+1}), and N rises by one class
+   with probability g(W_{t+1}). Here a and g increase and b decreases in water, and a(w) <= 1 - b(w).
+5. A truck that unloaded returns if R_{t+1} = 1. Otherwise it is cut off (Z = 1) until the road is open. The
+   depot learns R_{t+1} in both cases, and every period while Z = 1.
+
+**Shared resources.** M trucks, K drones, food inflow F_t kept at the depot until used:
+* trucks sent at t + trucks cut off at t <= M;
+* drones sent at t + drones lost before t <= K;
+* food loaded at t + food used before t <= F_0 + ... + F_t, where the load of a truck that turned back is not used.
+
+**Objective.** Minimise the expected total hunger cost. Trip costs can be added to the action costs.
+
+All dependence between villages, and between roads and headcounts, comes from W. Given the water path, villages
+are independent except through shared resources.
+
+## 4. First result: treating roads and headcounts as independent never overstates the need, and can understate it
+
+One truck is at a village in period t and unloads q units beyond what is eaten in period t, which it sees, at a cost
+k > 0 per unit (its value elsewhere). Let L >= 0 be the number of consecutive periods, starting with t+1, in which the
+road is cut: L = 0 if R_{t+1} = 1. Let N_s >= 0 be the need in period t+1+s, and D = sum_{s < L} N_s the need that
+arises while the village cannot be reached. Unmet need costs p > k per unit, so the cost is
+C(q) = k q + p E(D - q)^+. Let D' be the same sum when N = (N_s) and L are independent with unchanged marginal laws.
+
+**Proposition 1.** In the model of Section 3, given the water and the village state in period t:
+(a) E(D - q)^+ >= E(D' - q)^+ for every q >= 0. A planner who treats roads and headcounts as independent
+never overstates the expected shortage, at any load.
+(b) If only one period remains after t, so that L <= 1, the smallest optimal load is at least the smallest optimal load under independence.
+
+*Proof.* The water chain is stochastically monotone because v >= u, so it can be written as an increasing function
+of the previous state and an independent uniform variable. The indicator of a cut road is likewise increasing in
+its previous value (a <= 1 - b), in the water, and in an independent uniform variable, and N_s is increasing in the
+previous class, the water and an independent uniform variable. So N and L are increasing functions of the same
+independent variables and are associated (Esary, Proschan and Walkup, 1967).
+Write phi(N, l) = (N_0 + ... + N_{l-1} - q)^+. Then
+phi(N, L) = phi(N, 0) + sum_{l >= 0} [phi(N, l+1) - phi(N, l)] 1{L > l}.
+Each difference is (A + N_l - q)^+ - (A - q)^+ with A = N_0 + ... + N_{l-1}. It is increasing in N_l, and in A
+because x -> x^+ is convex and N_l >= 0. So it is increasing in N, as 1{L > l} is in L, and association gives
+E[difference * 1{L > l}] >= E[difference] P(L > l). Summing over l (the horizon is finite) proves (a).
+For (b), D = N_0 1{L = 1}, and P(D > q) = P(N_0 > q, L = 1) >= P(N_0 > q) P(L = 1) = P(D' > q) for q >= 0. The
+smallest optimal load is min{q >= 0 : P(D > q) <= k/p}, which is no smaller for D than for D'. QED
+
+Part (b) does not extend to L > 1 by this argument: (a) orders expected shortages, not quantiles.
+
+**Example.** The road is cut next period with probability 0.2, and exactly then the headcount rises from 10 to 180 (need 0 to 2
+units). The numbers are stylised.
+With k/p = 0.1, the true chance of a cut-off surge is 0.2 > 0.1, so the load should be 2 units. Under
+independence it is 0.04 < 0.1, and nothing is loaded.
+
+The proposition uses one linear penalty for unmet need, not the hunger cost of Section 3, and leaves out drones, which
+can still reach a village whose road is cut.
+
+## 5. Method: price the vehicles, then allocate
+
+Relax the three shared constraints with prices that depend on the period and the current water: mu_t(w) for a truck,
+nu_t(w) for a drone, eta_t(w) for a unit of food at the depot. The problem splits into one problem per village.
+Let E_t^w denote expectation given W_t = w. The full charges are:
+
+* truck at village i in period t: mu_t(w), charged also in every later period in which the truck is cut off;
+* drone sent: nu_t(w), plus l(w) * E_t^w[ sum_{s>t} nu_s(W_s) ];
+* q units loaded: eta_t(w) q, plus q * P(the food is used) * E_t^w[ sum_{s>t} eta_s(W_s) ].
+
+So **losing a drone costs the sum of its future prices**, and **sending a truck costs its price now plus its price over
+the time it is expected to be cut off**. Prices are in hunger cost, so a vehicle has a value in meals.
+
+**Proposition 2.** For all non-negative prices, the sum of the village optimal values minus
+E[ sum_t ( mu_t(W_t) M + nu_t(W_t) K + eta_t(W_t) (F_0+...+F_t) ) ] is a lower bound on the optimal hunger cost.
+
+*Proof.* Any feasible policy satisfies the shared constraints on every path, so adding price times (use minus
+capacity), which is non-positive, cannot raise its cost. Collecting terms by village gives the charges above. The
+decision at t is taken before W_{t+1}, l(W_t) depends only on W_t, and whether the food of a truck is used depends on
+R_t, which is independent of the later water given W_t and the history; so the future sums can be replaced by their
+conditional expectations. In the relaxed problem a village policy may also use information from other villages, but
+given the water path the other villages carry no information about village i, so this does not help. Minimising over
+policies village by village gives the bound. QED
+
+**Policy.** Maximise the bound over prices. In each period, take the village values at those prices, remove the
+charges for resources used in the current period only, and choose the actions by a small integer program under the true
+remaining trucks, drones and food. The gap to the bound measures how far the policy can be from optimal.
+
+Price relaxation is a known method (Hawkins 2003; Adelman and Mersereau 2008), also with a common signal (Brown and
+Zhang, "Dynamic programs with shared resources and signals"). What is specific here is the information state, the two
+kinds of vehicle loss and their prices, and the common water.
+
+## 6. First numbers
+
+Code in `src/`, output in `results/first_run.txt`. All parameters are invented: T = 6, n = 3, M = 1, K = 2, F_0 = 12,
+F_t = 6, u = 0.3, v = 0.7, a = (0.05, 0.35), b = (0.4, 0.1), g = (0.05, 0.35), l = (0.05, 0.25), W_0 = 1, and every
+village starts with an open road, 10 people, stock 1 and no hunger. One item is varied at a time.
+
+* **Changing roads matter.** The price policy costs 4 to 27 percent less than a myopic policy that takes the last seen
+  road state as permanent. The price policy planned with that same wrong belief is worse still, because it looks further
+  ahead with a wrong model, so the myopic version is the fair comparison.
+* **Pricing later use matters only sometimes.** Against a myopic policy with correct beliefs the price policy costs 5 to
+  12 percent less in three of seven settings and is level or up to 1 percent worse in the others.
+* **The price of vehicle loss matters in two settings** (about 7 percent) and is negligible elsewhere.
+* **The common water hardly matters for decisions here.** A planner that believes roads and headcounts follow independent
+  waters costs at most 0.4 percent more. Water is observed every period, so both planners agree on the present and
+  differ only on the future. Section 4 is therefore a supporting result, not the main point.
+* **The bound is loose** (11.4 against a policy cost of 20.3 in the base setting). On six tiny instances solved exactly
+  the price policy is within 2.2 percent of optimal while the bound is 18 to 50 percent below the optimum. The myopic
+  policy is also within 2.0 percent there, so these instances do not separate the policies.
+
+Open: more villages, prices recomputed from the resources actually left, real flood data.
+
+## 7. Closest work found so far
+
+* Van Steenbergen, Van Heeswijk and Mes, "The stochastic dynamic post-disaster inventory allocation problem with trucks
+  and UAVs" (Transportation Science; arXiv:2312.00140, read in full): multi-period allocation of scarce relief with
+  deprivation costs. Deliveries always arrive, vehicles are not limited, past demand and stocks are known, demand varies
+  around a mean. Infrastructure disruption is named as future work.
+* Li, Song and Li (2026), Discover Artificial Intelligence, doi:10.1007/s44163-026-02033-1 (abstract and a news report
+  only, publisher site down): drones choose between inspecting flooded roads and delivering; roads only recover.
+* Neugebauer, Otto and Schmidt (2026), arXiv:2603.23135 (partly read): drones find which villages need supplies; roads
+  are not damaged.
+* Escribano Macias et al. (2020), OR Spectrum, doi:10.1007/s00291-020-00602-z (abstract only): UAV survey of damaged
+  roads and vehicle routing.
+* Hurricane relief models with a Markov storm state (e.g. arXiv:2207.14779; search summary only): demand depends on the
+  storm. No joint treatment of road closure was seen.
+
+No paper found combines a common water process for headcounts and roads that can flood again, old news, and vehicles
+that are cut off or lost. This is a search result, not a proof of novelty. The papers above that were not read in full and
+the scenario-based literature, where dependence can enter through the scenarios, must be read before any claim.
+
+## 8. Not in the model yet
+
+Unknown surge probabilities (the parameters are assumed known), a cap on total population, people leaving a village,
+several food types, several stops per trip, real flood data.

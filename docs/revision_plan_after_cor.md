@@ -75,33 +75,35 @@ Item 3 is the main methodological contribution. If the deployable rule cannot be
 
 At epsilon = 0.5 the Cantelli buffer pays for itself only if each rationed case costs more than $38.8 on top of the shortage already charged (20,018 / 515.5 cases). The perishable shortage penalty in the model is $28.
 
-### Variance rule
+### Variance rule with data-based demand
 
-The numbers below come from the original synthetic demand model. They will be replaced by a run with data-based demand (Section 5).
+`src/experiments/run_empirical_demand.py` replaces the original demand model. Weekly demand known before dispatch is either gamma or resampled from the observed pantry series, and demand after dispatch is gamma. Nine configurations cover history length, wrong public baselines, unequal volatility across tracts, and a demand level that drifts over time. Results: `results/empirical_demand_rule.csv` and `results/empirical_demand_contrasts.csv` (40 paired clusters per configuration, no failed solves). They supersede `results/pooled_variance_*.csv`, which used the earlier synthetic demand.
 
-`src/experiments/run_pooled_variance_rule.py` compares three deployable estimators of the signal variance, with formulas fixed before the runs: the submitted plug-in estimator, a regional pooled estimator, and an adaptive estimator that shrinks each tract toward the pooled value. Eight configurations cover history length (M = 8, 16, 52), biased or randomly wrong public baselines, and strongly unequal volatility across tracts. Results are in `results/pooled_variance_rule.csv` and `results/pooled_variance_contrasts.csv`.
+Difference in mean weekly cost ($, negative is cheaper). Ranges cover the nine configurations.
 
-Adaptive rule, difference in mean weekly cost ($, negative is cheaper):
-
-| eps | vs plug-in, base | vs plug-in, range over 8 configurations | vs public data, base | vs public data, range |
+| eps | Adaptive rule vs public data, pantry data | Range | Adaptive vs plug-in, range | Direct release (25% of budget) vs adaptive, range |
 | :--- | ---: | ---: | ---: | ---: |
-| 0.1 | -29,316 | -45,990 to -21,491 | +967 | -2,412 to +2,752 |
-| 0.25 | -9,760 | -23,008 to -5,915 | -1,278 | -6,644 to -1,095 |
-| 0.5 | -3,289 | -8,691 to -857 | -4,173 | -13,590 to -4,087 |
-| 1.0 | -1,217 | -3,289 to +61 | -8,614 | -22,748 to -8,528 |
-| 2.0 | -460 | -1,330 to +109 | -12,882 | -30,092 to -12,438 |
+| 0.1 | +894 | -2,654 to +1,617 | -39,317 to -24,206 | -2,724 to -283 |
+| 0.25 | -1,992 | -7,866 to -1,992 | -13,174 to -5,160 | -2,235 to +757 |
+| 0.5 | -6,009 | -16,301 to -6,009 | -5,199 to -394 | -1,010 to +1,732 |
+| 1.0 | -11,826 | -26,875 to -11,826 | -2,762 to +179 | +178 to +1,916 |
+| 2.0 | -17,052 | -34,993 to -17,052 | -1,251 to +108 | +558 to +1,252 |
 
-- For epsilon of 0.25 and above, the adaptive rule beats public data in all eight configurations, and every 95% interval excludes zero.
-- At epsilon = 0.1 it usually costs slightly more than public data. The paper must not claim that it always helps.
-- It is never more than $109 worse than the plug-in rule. The simpler pooled rule is slightly better when tracts have similar volatility, but up to $2,473 worse than plug-in when volatility differs strongly. The adaptive rule is therefore the one to propose.
+- For epsilon of 0.25 and above, the adaptive rule beats public data in all nine configurations, and every 95% interval excludes zero. At 0.1 it loses in six, ties in two and wins in one.
+- The direct release beats the adaptive rule at epsilon = 0.1 in all nine configurations. With unequal volatility it also does so at 0.25 and 0.5. Elsewhere it costs more, because it uses part of the weekly budget.
+- Gamma and pantry-based demand lead to the same conclusions.
 
 Limits to state in the paper:
 
-- "Public data" here means a public demand baseline with the nominal variance. All policies share the same privately filtered supply estimate.
-- In the unequal-volatility configurations that nominal variance is out of date. Against a public policy given the true variance, the adaptive rule loses at epsilon = 0.1, ties or loses at 0.25, and wins from 0.5.
-- All rules still use the simulator's intra-week variance ratio (0.47). Sensitivity to it is untested.
-- Runs with different M use different demand draws, so they are not paired with each other.
-- Intervals are not adjusted for multiple comparisons.
+- "Public data" is given the simulator's nominal variance, which is the true variance except when volatility is unequal. It is a strong benchmark, not a deployable one. The public mean is exact unless a configuration changes it.
+- With unequal volatility, a public policy that knows each true variance beats both private rules at epsilon = 0.1 and 0.25 and loses from 0.5.
+- In the drift configuration no policy updates the public mean. Part of the gain there comes from the signal tracking the level.
+- Only the demand known before dispatch is resampled from data. With unequal volatility a floor on that demand binds in about 1% of draws and lowers its variance by about 9%.
+- Weeks are independent in the simulation, while the AUMC series shows correlation.
+- All rules use the variance ratio 0.47. Sensitivity to it is untested.
+- The privacy guarantee is per weekly record, not per household over time.
+- The shrinkage weight of the direct release uses an approximate sampling variance (4-12% too low for M = 16). A test on one cluster changed costs by at most 0.052%.
+- Intervals are conditional on the four regions and are not adjusted for multiple comparisons.
 - Shrinking variances is a standard statistical idea. The contribution has to be the decision-level result: when a private signal is worth using, and what guarantee the rule gives.
 
 ## 5. Theory: what is proved
@@ -137,7 +139,7 @@ Open points:
 ## 7. Order of work
 
 1. Done: price of dockside rationing, the variance rule, and the first theory draft.
-2. Direct private release and data-based demand: theory done, simulation in progress (`run_empirical_demand.py`).
+2. Done: direct private release and data-based demand, in theory and in the simulation.
 3. Test sensitivity to the 0.47 ratio, and a fallback to public data at very low epsilon.
 4. Complete the novelty check. A first search found no matching result. Read and cite arXiv:2609.09516 (privacy in small-area estimation) and arXiv:2606.21107 (empirical Bayes for private mechanisms).
 5. Write the new manuscript from a blank outline, not by trimming the COR version.

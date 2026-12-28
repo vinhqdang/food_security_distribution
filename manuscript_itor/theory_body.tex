@@ -181,6 +181,31 @@ As $r\to\infty$ the reports divided by $\sqrt n$ converge to standard normal var
 
 The cubic rate has a simple source. Estimation error in $\hat v/v$ costs about $r^2/M$, and the signal is worth only about $1/r$. For the Gaussian mechanism, $n$ grows like $\varepsilon^{-2}$ as $\varepsilon\to0$, so the history this rule needs grows like $\varepsilon^{-6}$. By Theorem~\ref{thm:cost}(b), the signal reduces the residual variance if and only if $g(x)<2g(v)$, which tolerates relative errors in $x$ of order one. Setting the buffer tolerates errors of order $r^{-1/2}$ only. The cubic rate therefore comes from the buffer. The constant $\lambda^*$ is zero at $p=h$, where there is no buffer.
 
+The rate is not caused by a poor estimator. When past demand is normal, no other estimator of $v$ from the same reports lowers the threshold uniformly over values of $v$ near any given $v_0$.
+
+\begin{proposition}
+\label{prop:lower}
+Let the past signals be independent $N(m,v)$ and the past reports be $S_t+\eta_t$ with independent $N(0,n)$ noise. Fix $v_0>0$, let $r=n/v_0$, and let $M_r/r^3\to\lambda<\lambda^*$ as $r\to\infty$. Write $C_0$ and $C$ for their values at the true $v$. Then there is a $\delta\in(0,1)$ such that, for all large $r$, every estimator $\tilde v>0$ computed from the $M_r$ reports satisfies
+\[
+\sup_{|v/v_0-1|\le\delta}\frac{\mathbb{E}_v[C(\tilde v)]-C_0}{\sqrt{phv}}>0 .
+\]
+This holds even though $m$ is known.
+\end{proposition}
+
+\begin{proof}
+Write $v=\theta v_0$ and $\tilde\theta=\tilde v/v_0$. By Theorem~\ref{thm:cost}(c), replacing $\tilde\theta$ by its projection onto $I=[1-\delta,1+\delta]$ does not increase $C$ for any $\theta\in I$, so let $\tilde\theta\in I$. The loss $(C(\tilde v)-C(v))/\sqrt{phv}$ equals $F(\tilde\theta/\theta,\tau_\theta)-F(1,\tau_\theta)$ with $\tau_\theta=\theta/r$. Since $\partial_\theta F(1,\cdot)=0$ and $F$ is smooth near $(1,0)$, for small $\delta$ and large $r$ the loss is at least $\frac{\sqrt{1+\kappa}\,\rho^2}{8}(1-A\delta)(\tilde\theta-\theta)^2$, where $A$ does not depend on $r$ or $\delta$. The Fisher information about $\theta$ in the reports is $\frac{M}{2(\theta+r)^2}\le\frac{M}{2r^2}$. Give $\theta$ a smooth prior on $I$ that vanishes at the ends, with Fisher information $J/\delta^2$. The van Trees inequality \citep{gill1995applications} gives
+\[
+r\,\mathbb{E}(\tilde\theta-\theta)^2\ge\left(\frac{M}{2r^3}+\frac{J}{\delta^2r}\right)^{-1}\longrightarrow\frac2\lambda ,
+\]
+read as $\infty$ if $\lambda=0$. By \eqref{eq:gain} the gain at $\theta$ is $\frac{\theta}{2r\sqrt{1+\kappa}}(1+o(1))\le\frac{1+\delta}{2r\sqrt{1+\kappa}}(1+o(1))$, uniformly on $I$. After multiplication by $r$, the prior average of loss minus gain has a lower limit of at least
+\[
+\frac{1}{2\sqrt{1+\kappa}}\left[\frac{\lambda^*}{\lambda}(1-A\delta)-(1+\delta)\right],
+\]
+which is positive for small $\delta$ because $\lambda<\lambda^*$. The supremum is at least this average.
+\end{proof}
+
+To beat $C_0$ uniformly with a shorter history, a rule of the form \eqref{eq:rule} therefore needs different data, not a better estimator. Section~\ref{sec:direct} changes what is released.
+
 This also means that the rate depends on the benchmark. A planner who does not know $v$ cannot run the benchmark $C_0$ either. The natural comparison is then with a policy that ignores $Y$ but sets its buffer with the same estimate, $q=m+c\sqrt{(1+\kappa)\hat v}$. Let $C_0(x)$ be the guaranteed cost of this policy when it believes $x$, so that $C_0(v)=C_0$.
 
 \begin{theorem}
@@ -257,7 +282,7 @@ because $\operatorname{Var}|S-S'|=2v(1-1/\chi)$. Its $j$th absolute moment is $O
 \]
 It is decreasing in $M/r$, and it tends to one exactly when $\lambda=\lambda_\beta$.
 
-\emph{Case 2: $M^2/r\le B$ for some constant $B$.} Then $\lambda=0$. We have $\sigma_A^2=\frac{4n}{\beta M^2}\ge\frac{4v}{\beta B}$. Since $A\ge0$, on $Z\ge1$ we have $\hat A^2-\sigma_A^2\ge\sigma_A^2(Z^2-1)$. So for any $\delta_0>0$ the event $\hat v_\beta\ge(1+\delta_0)v$ has probability bounded away from zero. By Theorem~\ref{thm:cost}(c) the expected loss is bounded away from zero, while the gain vanishes.
+\emph{Case 2: $M^2/r\le L$ for some constant $L$.} Then $\lambda=0$. We have $\sigma_A^2=\frac{4n}{\beta M^2}\ge\frac{4v}{\beta L}$. Since $A\ge0$, on $Z\ge1$ we have $\hat A^2-\sigma_A^2\ge\sigma_A^2(Z^2-1)$. So for any $\delta_0>0$ the event $\hat v_\beta\ge(1+\delta_0)v$ has probability bounded away from zero. By Theorem~\ref{thm:cost}(c) the expected loss is bounded away from zero, while the gain vanishes.
 \end{proof}
 
 The history needed is now proportional to $r$, or $\varepsilon^{-2}$, instead of $\varepsilon^{-6}$. This is the same order as without any privacy noise on the history. Suppose a planner sees the past $S_t$ without any noise and uses their sample variance. By the argument of Theorem~\ref{thm:history}, about $(1+\gamma/2)\lambda^*r$ periods are still needed, where $\gamma$ is the excess kurtosis of demand. Table~\ref{tab:direct} gives numerical values. The share $\beta$ has a price. With a very long history the rule keeps only the share $1-\beta$ of the gain, so reports alone eventually do better, at histories of order $r^3$.
@@ -274,6 +299,92 @@ Let $e_\beta^2$ denote $e^2$ in the proof of Theorem~\ref{thm:direct}, and $e_1^
 \end{proof}
 
 Weekly reports are therefore worth their share of the budget only when the history is long enough. With a shorter history, the location should release its variability and nothing else.
+
+\subsection{How often to release variability}
+\label{sec:block}
+
+A single release after $M$ weeks gives the planner no figure until the block ends, and it fixes the averaging window in advance. The other extreme is to attach a variability figure to the regular reports, one noisy value of $|S_{2j}-S_{2j-1}|$ for each pair of weeks. Figures then arrive sooner, and the planner can decide afterwards how many of them to average, but each one carries its own noise. Both are cases of one scheme. Let $B$ be an even block length that divides $M$. After each block the location releases the mean absolute change over the $B/2$ pairs of the block, with independent noise of variance $(2/B)^2n/\beta$. The planner averages the $M/B$ releases. The average equals $A$ plus noise of variance
+\[
+\sigma_B^2=\frac BM\cdot\frac{4n}{\beta B^2}=\frac{4n}{\beta BM},
+\]
+and $\hat v_{\beta,B}$ is the estimator \eqref{eq:direct} with $\sigma_B^2$ in place of $\sigma_A^2$. Proposition~\ref{prop:privacy} applies with block length $B$, so the privacy guarantee does not depend on $B$. The choice $B=M$ is the single release and $B=2$ is a figure for every pair of weeks.
+
+\begin{theorem}
+\label{thm:block}
+Let the assumptions of Theorem~\ref{thm:direct} on demand hold, fix $\beta\in(0,1)$, and let $r\to\infty$ with $B_r$ even and dividing $M_r$. Define
+\[
+M^*(B)=\frac{4\lambda^*r}{1-\beta}\left[\chi-1+\frac{\chi r}{\beta B}\right].
+\]
+\begin{enumerate}
+\item[(a)] Suppose $M_r/M^*(B_r)\to\mu\in[0,\infty]$. If $\mu>1$, then $\mathbb{E}[C_\beta(\hat v_{\beta,B})]<C_0$ for all large $r$. If $\mu<1$, the inequality is reversed.
+\item[(b)] If $M_r\to\infty$ and $r/(B_rM_r)\to0$, then
+\[
+\frac{r\,\mathbb{E}[C_\beta(\hat v_{\beta,B})-C_0(\hat v_{\beta,B})]}{\sqrt{phv}}\longrightarrow-\frac{1-\beta}{2\sqrt{1+\kappa}}<0 .
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Write the average release as $\sqrt{2v/\chi}\,(1+\zeta)$. As in Theorem~\ref{thm:direct}, $\zeta$ has mean zero, variance
+\[
+e_B^2=\frac{2(\chi-1)}{M}+\frac{2\chi r}{\beta BM},
+\]
+and $j$th absolute moment $O(e_B^j)$ for $j\le6$ when $e_B\to0$ and $M\to\infty$.
+
+(a) The gain is $\frac{1-\beta}{2r\sqrt{1+\kappa}}(1+o(1))$, and $2\lambda^*re_B^2/(1-\beta)=M^*(B)/M$. Pass to a subsequence on which $e_B$ tends to zero or stays above a positive constant. If $e_B\to0$, then $M\to\infty$ and the argument of Case~1 of Theorem~\ref{thm:direct}, with $e_B$ in place of $e$, gives a ratio of loss to gain of $\frac{2\lambda^*re_B^2}{1-\beta}(1+o(1))=\frac{M^*(B)}{M}(1+o(1))$, which tends to $1/\mu$. If $e_B$ stays above a positive constant, then $M^*(B)/M\to\infty$, so $\mu=0$. The noise term of $e_B^2$ is then also bounded below. This is clear if $M\to\infty$, and if $M$ is bounded it follows from $r/(BM)\ge r/M^2$. So $\sigma_B^2/v$ is bounded below, and Case~2 of Theorem~\ref{thm:direct} shows that the expected loss stays bounded away from zero while the gain vanishes.
+
+(b) Under these conditions $e_B\to0$, so $\hat v_{\beta,B}/v\to1$ in mean square. The proof of Theorem~\ref{thm:fair} applies with $\tau$ replaced by $(1-\beta)\tau$.
+\end{proof}
+
+The formula shows what less frequent releases buy. With a fixed block length the history needed grows like $r^2$, or $\varepsilon^{-4}$. This lies between the $r^3$ of reports alone and the order $r$ of a single release. Blocks of length proportional to $r$ are enough to reach order $r$. Longer blocks do not help, because at least one block must be complete. For a fixed block length and large $r$, the share that minimizes $M^*(B)$ tends to $\beta=1/2$, since $\beta(1-\beta)$ is then largest. Table~\ref{tab:rates} collects the rates. In locally private estimation, the variance of a Gaussian series can likewise be estimated from a private bounded statistic of each observation at the usual cost for independent data \citep{issartel2026privacy}. The result here is what this means for the order decision.
+
+\begin{table}[htbp]
+\centering
+\caption{History that suffices for the private signal to be worth using, by what is released ($\beta$ fixed, $B$ at most of order $r$)}
+\label{tab:rates}
+\begin{tabular}{lccc}
+\hline
+ & Weeks per & Against $C_0$, & Against the public rule\\
+Released besides weekly reports & release & which knows $v$ & with the same estimate\\
+\hline
+Nothing & -- & order $r^3$ & more than $r^2$\\
+Variability of each pair of weeks & 2 & order $r^2$ & more than $r$\\
+Variability of each block of $B$ weeks & $B$ & order $r+r^2/B$ & more than $1+r/B$\\
+Variability once, after $M$ weeks & $M$ & order $r$ & more than $\sqrt r$\\
+\hline
+\end{tabular}
+\end{table}
+
+The comparison in Theorem~\ref{thm:reports} extends in the same way. The sampling terms again cancel, and the difference in noise terms is $\frac{2\chi r}{BM}\left(\frac1\beta-1\right)$. For a fixed $B$, let $M/r^2\to\mu\in(0,\infty]$. Weekly reports are worth their share of the budget if $\mu>4\chi\lambda^*/(\beta B)$, and not if $\mu<4\chi\lambda^*/(\beta B)$. The comparison is with a public rule that spends the whole budget on variability with the same block length.
+
+Table~\ref{tab:frequency} gives numerical values. A figure for every pair of weeks needs a longer history than reports alone at $r\le10$, because each figure has only a quarter of the budget and is itself very noisy. It is better from $r=30$ in the table. Releases every 12 or 52 weeks need far less history than pairs once $r$ is 10 or more. If the location can wait for a block to finish, longer blocks are preferable, up to a length of order $r$. A figure for every pair of weeks is mainly useful when the length of the history cannot be fixed in advance.
+
+\begin{table}[htbp]
+\centering
+\caption{Weeks of history needed to beat $C_0$, by block length $B$ ($\beta=0.25$, $\kappa=0.47$, $\varphi=0.1$; reports-only values are for normal signals; the others are simulated for gamma demand with coefficient of variation 0.35, accurate to about 1\% or one block)}
+\label{tab:frequency}
+\begin{tabular}{rrrrrr}
+\hline
+ & Reports & \multicolumn{4}{c}{Block length $B$}\\
+$r$ & only & 2 & 12 & 52 & $M$\\
+\hline
+\multicolumn{6}{l}{Perishable}\\
+3 & 7 & 36 & 12 & 52 & 10\\
+5 & 28 & 100 & 24 & 52 & 16\\
+10 & 185 & 338 & 72 & 52 & 30\\
+30 & 3,852 & 2,130 & 372 & 104 & 72\\
+100 & $1.17\times10^5$ & 17,570 & 2,940 & 728 & 204\\
+1,000 & $8.59\times10^7$ & $1.45\times10^6$ & $2.42\times10^5$ & 56,212 & 1,850\\
+\multicolumn{6}{l}{Staple}\\
+3 & 44 & 156 & 36 & 52 & 22\\
+5 & 167 & 380 & 84 & 52 & 34\\
+10 & 1,045 & 1,254 & 228 & 104 & 62\\
+30 & 19,520 & 8,990 & 1,548 & 416 & 164\\
+100 & $5.59\times10^5$ & 89,608 & 15,060 & 3,640 & 516\\
+1,000 & $4.99\times10^8$ & $8.58\times10^6$ & $1.43\times10^6$ & $3.31\times10^5$ & 5,054\\
+\hline
+\end{tabular}
+\end{table}
 
 \begin{table}[htbp]
 \centering
@@ -295,7 +406,7 @@ $r$ & only & 0.1 & 0.25 & 0.5 & only & 0.1 & 0.25 & 0.5\\
 \end{tabular}
 \end{table}
 
-For small $r$ the direct release may have no advantage. At $r=3$ the perishable product needs a longer history than with reports alone. The advantage appears as privacy tightens. The release has two practical requirements. The location must keep its records and compute $A$ itself, and weekly variability must be stable between the block and the period in which it is used. The release does not measure slow changes in the level. The public mean $m$ must follow them.
+For small $r$ the direct release may have no advantage. At $r=3$ the perishable product needs a longer history than with reports alone. The advantage appears as privacy tightens. The release has two practical requirements. The location must compute $A$ itself, for which a running total is enough, and weekly variability must be stable between the block and the period in which it is used. The release does not measure slow changes in the level. The public mean $m$ must follow them.
 
 \subsection{If the demand shape is wrong}
 \label{sec:shape}
@@ -410,6 +521,6 @@ $r=n/v$ & Exact & $\lambda^*r^3$ & Ratio & Exact & $\lambda^*r^3$ & Ratio\\
 
 \subsection{What the results do not cover}
 
-The analysis is for one location without capacity limits, transport cost or equity terms. Orders are not restricted to be nonnegative, and the worst case is taken over demand on the whole real line. Theorems~\ref{thm:history} and~\ref{thm:fair} concern the plug-in rule. Theorems~\ref{thm:direct} and~\ref{thm:reports} assume that $\chi$ is known. All four assume independent weeks and a stable variance, and the raw series in Table~\ref{tab:demand} show dependence at two of the three sites. None of them is a lower bound for every possible rule.
+The analysis is for one location without capacity limits, transport cost or equity terms. Orders are not restricted to be nonnegative, and the worst case is taken over demand on the whole real line. Theorems~\ref{thm:history} and~\ref{thm:fair} concern the plug-in rule. Theorems~\ref{thm:direct}, \ref{thm:reports} and~\ref{thm:block} assume that $\chi$ is known. All five assume independent weeks and a stable variance, and the raw series in Table~\ref{tab:demand} show dependence at two of the three sites. Proposition~\ref{prop:lower} is a lower bound only for rules of the form \eqref{eq:rule} that estimate $v$ from noisy reports, with normal past demand and in the worst case over $v$ near a given value. We do not prove that the releases studied here are the best possible use of a given privacy budget.
 
 The class $\mathcal{P}$ allows dependence between signal and noise. Numerical results for Gaussian noise that is independent of demand indicate the same cubic rate with a limit constant of about $\lambda^*/2$, so $\lambda^*$ is conservative. The network model is studied numerically.

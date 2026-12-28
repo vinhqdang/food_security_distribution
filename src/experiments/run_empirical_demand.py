@@ -37,6 +37,11 @@ Policies: static_nominal, plugin, shrunk, calibrated (as in run_pooled_variance_
 direct_b25 and dshrunk_b10/b25/b50 (direct privacy-budget split), static_direct, and
 static_oracle (het configs only).
 
+Release frequency (wshrunk_b25, wshrunk_b50, weekly_b25): the same pair statistic A, released after every
+block of two weeks (B = 2) with per-block noise (2/B)^2 n/b; the M/2 block noises average to one draw with
+variance 2 n/(b M), so w2 = 2 n/(b M) in _release_v. Weekly reports use share 1 - b as for dshrunk. The
+shrunk (wshrunk) and raw (weekly) variances are formed as for dshrunk_b25 and direct_b25.
+
 Configs: gamma_{base, M52, random_misspec, bias_minus25, het100, drift};
          empirical_{base, M52, het100}.
 
@@ -126,6 +131,8 @@ RELEASE_Z2_BASE = 770000              # dedicated rng stream for the release noi
 # direct privacy-budget split: release share b; weekly-report share is 1 - b
 DIRECT_B_SHARES = {10: 0.10, 25: 0.25, 50: 0.50}
 RELEASE_B = (0.10, 0.25, 0.50, 1.0)   # b = 1.0 is the static_direct release
+PAIR_BLOCK = 2                        # weeks per block release of the pair statistic
+PAIR_B_SHARES = {25: 0.25, 50: 0.50}  # release share b for wshrunk_b* and weekly_b25
 
 EXTRA_CONFIGS = {"drift": (16, 1.0, False, None)}   # (M, multiplier, misspec, het); drifting mean
 DEMAND_MODELS = ("gamma", "empirical")
@@ -135,10 +142,17 @@ CONFIG_RUNS = [f"gamma_{c}" for c in GAMMA_CONFIGS] + [f"empirical_{c}" for c in
 POLICIES = [
     "static_nominal", "plugin", "shrunk", "calibrated",
     "direct_b25", "dshrunk_b10", "dshrunk_b25", "dshrunk_b50", "static_direct",
+    "wshrunk_b25", "wshrunk_b50", "weekly_b25",
 ]
+NEW_POLICIES = ["wshrunk_b25", "wshrunk_b50", "weekly_b25"]
 POLICIES_HET = POLICIES + ["static_oracle"]
 CONTRAST_REFS = ["shrunk", "static_nominal", "plugin", "calibrated"]
 CONTRAST_DIRECT = ["dshrunk_b10", "dshrunk_b25", "dshrunk_b50", "direct_b25", "static_direct"]
+CONTRAST_NEW_REFS = ["shrunk", "static_nominal", "calibrated"]
+CONTRAST_NEW_PAIRS = [
+    ("wshrunk_b25", "dshrunk_b25"), ("wshrunk_b50", "dshrunk_b25"),
+    ("wshrunk_b25", "static_direct"), ("wshrunk_b50", "static_direct"),
+]
 RULE_COLS = ["region", "seed", "config", "eps", "policy"] + METRIC_COLS + ["n_periods", "v_ratio_mean", "n_solve_fail"]
 
 # Sensitivity suite. name: (M, het scale, frac, unobs, phi, public baseline config).
@@ -156,7 +170,8 @@ SENS_RUNS = [
     "gamma_f40", "gamma_f55", "gamma_f85", "gamma_ar30", "gamma_ar60", "gamma_f40ar60",
     "empirical_ar30", "gamma_het100ar30",
 ]
-SENS_POLICIES = ["static_nominal", "plugin", "shrunk", "calibrated", "dshrunk_b10", "dshrunk_b25", "static_direct"]
+SENS_POLICIES = ["static_nominal", "plugin", "shrunk", "calibrated", "dshrunk_b10", "dshrunk_b25", "static_direct",
+                 "wshrunk_b25", "wshrunk_b50", "weekly_b25"]
 SENS_KAPPA_POLICIES = ["shrunk_k", "dshrunk_b25_k"]   # same v as shrunk / dshrunk_b25, true ratio in the ambiguity
 SENS_EXTRA_CONTRASTS = [
     ("shrunk-calibrated", "shrunk", "calibrated"),
@@ -406,6 +421,15 @@ def _cluster(args):
             w2 = q ** 2 * n2_rel / b
             releases[(eps, b)] = _release_v(A_dev, m, w2, z2, J)
 
+    # block releases every PAIR_BLOCK weeks: average of M/B block noises (variance (2/B)^2 n/b each) is one
+    # draw with variance 4 n/(b B M); the same z2 keeps the comparison with the direct releases paired
+    pair_releases = {}
+    for eps in eps_list:
+        n2_rel = streams[eps][0] ** 2
+        for b in PAIR_B_SHARES.values():
+            w2 = 4.0 * n2_rel / (b * PAIR_BLOCK * M)
+            pair_releases[(eps, b)] = _release_v(A_dev, m, w2, z2, J)
+
     metrics_acc: dict[tuple[float, str], list[dict]] = {}
     vratio_acc: dict[tuple[float, str], list[float]] = {}
     fail_acc: dict[tuple[float, str], int] = {}
@@ -463,6 +487,17 @@ def _cluster(args):
             _, v_sd = releases[(eps, 1.0)]
             spec["static_direct"] = (m, v_sd * (1.0 + 0.47 * (1.0 + 1.0 / M)), v_sd)
 
+            # block release of the pair statistic: weekly reports at share 1 - b, release at share b
+            for pct, b_rel in PAIR_B_SHARES.items():
+                n2_b = n2 / (1.0 - b_rel)
+                Yt_b = D_sig[t] + z_demand[t] * np.sqrt(n2_b)[None, :]
+                v_raw, v_rel_shr = pair_releases[(eps, b_rel)]
+                mu_r, amb_r = _signal_policy(Yt_b, m, n2_b, v_raw, M)
+                mu_s, amb_s = _signal_policy(Yt_b, m, n2_b, v_rel_shr, M)
+                if pct == 25:
+                    spec["weekly_b25"] = (mu_r, amb_r, v_raw)
+                spec[f"wshrunk_b{pct}"] = (mu_s, amb_s, v_rel_shr)
+
             for pol in pols:
                 mu_hat, sig_amb, v_est = spec[pol]
                 met, failed = _solve_checked(eco, params, mu_hat, sig_amb, supply_eb, (D_t, A_t))
@@ -498,6 +533,11 @@ def _contrast_specs(cols, extra: bool = False) -> list[tuple[str, str, str]]:
     if "static_oracle" in cols:
         for p in ["shrunk"] + [f"dshrunk_b{pct}" for pct in DIRECT_B_SHARES] + ["static_direct"]:
             specs.append((f"{p}-static_oracle", p, "static_oracle"))
+    for p in NEW_POLICIES:
+        for ref in CONTRAST_NEW_REFS:
+            specs.append((f"{p}-{ref}", p, ref))
+    for a, b in CONTRAST_NEW_PAIRS:
+        specs.append((f"{a}-{b}", a, b))
     if extra:
         specs += SENS_EXTRA_CONTRASTS
     specs = [s for s in specs if s[1] in cols and s[2] in cols]

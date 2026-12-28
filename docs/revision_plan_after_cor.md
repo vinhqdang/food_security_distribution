@@ -130,6 +130,26 @@ Adaptive rule minus public data, mean weekly cost ($):
 - Correlated weeks bias the direct release downward: the estimated variance is about 0.69 of the true value at a correlation of 0.3 and 0.40 at 0.6. At correlation 0.6 its extra cost over the adaptive rule at epsilon of 0.25 and above rises from $329-1,262 to $633-2,147. The adaptive rule is almost unaffected.
 - No rule forecasts from past weeks, so with correlated weeks the comparison is only among rules that do not forecast.
 
+### Attaching a variability figure to every pair of weeks
+
+Policies `wshrunk_b25`, `wshrunk_b50` (adaptive) and `weekly_b25` (no shrinkage) in the same script, for all 17 configurations. A share of 25% or 50% of the budget pays for one noisy absolute change per pair of weeks. No failed solves.
+
+Difference in mean weekly cost ($). "Pantry data" is the base configuration; ranges cover all 17.
+
+| eps | 25% share vs adaptive rule, pantry data | Range | vs one release at the end, range | vs public data, range |
+| :--- | ---: | ---: | ---: | ---: |
+| 0.1 | +603 | -119 to +1,466 | +446 to +3,442 | -2,084 to +3,084 |
+| 0.25 | +595 | +367 to +2,170 | +85 to +4,117 | -6,804 to -472 |
+| 0.5 | +1,013 | +554 to +2,608 | +33 to +3,344 | -14,642 to -2,080 |
+| 1.0 | +1,223 | +760 to +2,283 | -23 to +1,725 | -25,003 to -4,934 |
+| 2.0 | +902 | +636 to +1,547 | -64 to +662 | -33,748 to -8,514 |
+
+- With a 25% share it never beats the adaptive rule that uses reports alone. With a 50% share it does so only at epsilon = 0.1 with unequal volatility (2 of 17), and one release at the end is still better there.
+- One release at the end is better at epsilon of 0.1 and 0.25 in all 17 configurations. From 1.0 the two are close unless volatility is unequal.
+- Without shrinkage it loses to public data at epsilon = 0.1 and 0.25 in all 17.
+- A likely reason, not tested: the adaptive rule already pools many tracts, so estimating the variance is no longer the bottleneck and the budget taken from the weekly reports is a net cost.
+- Conclusion: this option closes a gap in the theory. It is not a rule to recommend.
+
 ## 5. Theory: what is proved
 
 Draft: `manuscript_itor/theory_body.tex` (compile `theory_note.tex`). Numerical checks: `src/experiments/check_theory_section.py`. One location, no capacity limits. Let r be the ratio of noise variance to signal variance and M the number of past private reports.
@@ -138,6 +158,8 @@ Draft: `manuscript_itor/theory_body.tex` (compile `theory_note.tex`). Numerical 
 2. Against a public benchmark that knows the true variance, the plug-in rule needs history of order r^3, that is epsilon^-6. The limit constant is explicit.
 3. Against a public benchmark that must use the same estimate, a history growing faster than r^2 (epsilon^-4) is sufficient.
 4. If each location releases one private measure of its weekly changes, the history needed falls to order r (epsilon^-2). Weekly reports are worth their share of the budget only when the history is long enough; otherwise the location should release its variability alone.
+   - Released every B weeks, the history needed is of order r + r^2/B for B up to order r. One figure per pair of weeks (B = 2) gives r^2, that is epsilon^-4 (`src/experiments/check_theory_release_frequency.py`). It beats reports alone in the numerical table at r of 30 and above, not at r of 10 and below.
+   - With normal past demand, the r^3 of item 2 cannot be lowered uniformly near a given variance by any other estimator from the same reports. This is asymptotic. No lower bound is proved for the releases.
 5. A wrong assumed split of the variance matters through the implied total variance. The signal helps up to a noise ratio with an explicit approximation (`src/experiments/check_theory_split.py`).
 6. Pooling N similar locations divides the history needed per location by about N. An adaptive rule has an error bound no larger than local-only or pooled-only estimation. This assumes that the shrinkage weight is known and holds on average over locations.
 
@@ -170,7 +192,8 @@ Open points:
 2. Done: direct private release and data-based demand, in theory and in the simulation.
 3. Done: sensitivity to the 0.47 ratio and to correlated weeks. Still open: a fallback to public data at very low epsilon.
 4. Done: novelty check (Section 8).
-5. Write the new manuscript from a blank outline, not by trimming the COR version.
+5. Done: a variability figure with every pair of weeks, in theory and in the simulation.
+6. Write the new manuscript from a blank outline, not by trimming the COR version.
 
 ## 8. Novelty check (December 2026)
 
@@ -199,5 +222,5 @@ Open points:
 **Consequences for the manuscript**
 
 1. Lead with the decision threshold. Present the epsilon^-2 result as an application of a known estimation principle.
-2. Add the missing alternative: each weekly report could also carry a private statistic for the variance. A scaling argument suggests a relative squared error of order r/M, hence a history of order r^2 against the known-variance benchmark. This is not proved or simulated. Without it, a referee can say that r^3 is a property of a poor estimator.
-3. State that r^3 holds for the plug-in rule and is not a lower bound for all rules.
+2. Done: the missing alternative, a private variability figure sent with the regular reports, is proved to need history of order r^2 and simulated (Sections 4 and 5).
+3. State the limits of the r^3 result: it holds for rules that estimate the variance from noisy reports, and the lower bound is asymptotic and assumes normal past demand.

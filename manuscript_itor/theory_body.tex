@@ -325,6 +325,31 @@ $r$ & Interval & Outside & Interval & Outside\\
 \end{tabular}
 \end{table}
 
+\subsection{If the split of the variance is wrong}
+\label{sec:split}
+
+The planner also assumes a ratio $\kappa_0$ between the variance after dispatch and the variance before it. The data of Section~\ref{sec:evidence} do not identify this ratio. Suppose that $v$ is known, the true ratio is $\kappa$, and the planner uses $\Sigma_0=\frac{vn}{v+n}+\kappa_0v$ in place of $\Sigma(v)$ in \eqref{eq:rule}.
+
+\begin{corollary}
+\label{cor:split}
+Let $R=\frac{vn}{v+n}+\kappa v$ and let $\psi$ be the function in \eqref{eq:psi}. The private signal lowers the guaranteed cost if and only if
+\[
+\psi\!\left(\sqrt{\Sigma_0/R}\right)<\sqrt{\frac{(1+\kappa)v}{R}} .
+\]
+For $\kappa_0\ne\kappa$ the set of noise ratios $r$ at which it holds is bounded. Let $r^*$ be its supremum when it is not empty. As $\kappa_0\to\kappa$ with $\kappa$ fixed, the set is not empty and
+\[
+r^*=\frac{4(1+\kappa)}{\rho^2(\kappa_0-\kappa)^2}\,(1+o(1)) .
+\]
+\end{corollary}
+
+\begin{proof}
+The weight $g(v)$ does not involve $\kappa_0$, so the residual variance is $R$. Part (a) of Theorem~\ref{thm:cost} with $\Sigma_0$ in place of $\Sigma$ gives the cost $\sqrt{phR}\,\psi(\sqrt{\Sigma_0/R})$. The benchmark cost is $\sqrt{ph(1+\kappa)v}$, which gives the first claim. As $r\to\infty$, $\Sigma_0/R\to\frac{1+\kappa_0}{1+\kappa}\ne1$, so the loss from the wrong buffer stays positive while the gain \eqref{eq:gain} vanishes, and the set is bounded. As $\kappa_0\to\kappa$ the loss vanishes uniformly in $r$, while the gain is bounded away from zero on every bounded set of $r$, so $r^*\to\infty$. For large $r$ the loss in units of $\sqrt{phv}$ is $\frac18\sqrt{1+\kappa}\,\rho^2\left(\frac{\kappa_0-\kappa}{1+\kappa}\right)^2$ to leading order. Setting it equal to the gain $\frac{1}{2r\sqrt{1+\kappa}}$ gives the second claim.
+\end{proof}
+
+Because $v$ is taken as known, an error in $\kappa_0$ is an error in the implied total variance $(1+\kappa_0)v$, and the weight $g$ is not affected. With the simulator's value $\kappa_0=0.47$, the assumed share of variance before dispatch is 0.68. If the true share is 0.55, the exact condition holds up to $r$ of about 74 for staples and 480 for perishables. If it is 0.85, the limits are about 97 and 560. If it is 0.40, they fall to about 8 and 63. In these cases the signal helps at every $r$ below the limit.
+
+When $v$ is also estimated, the buffer depends for large $r$ on the product $(1+\kappa_0)\hat v$, so the two errors can add up or offset each other. The corollary cannot be combined with Theorem~\ref{thm:history}. If $\kappa_0\ne\kappa$ is fixed, the signal eventually loses to $C_0$ as $r$ grows, however long the history.
+
 \subsection{Borrowing history across locations}
 
 Locations can also be combined. We state the result for noisy reports and then allow either estimator.

@@ -357,7 +357,7 @@ Ranges are over h = 1, 2, 5.
 With few arrivals the cost is about 0.3 to 1.3 in all, nobody is hungry for long, and percentages say little (in the file).
 
 * **Lesson 1 (roads change) holds with 10 villages, not in general with 20.** With 20 villages the simple rule can do better with the
-  wrong belief, by up to 4.4 percent.
+  wrong belief: with the correct one it costs up to 4.4 percent more.
 * **Lesson 2 (urgent first) holds with 20 villages at every horizon.** With 10 villages the gain is at most 2.4 percent and exceeds two
   standard errors at one or two horizons out of three, and at none when roads reopen slowly.
 * **The price policy with ties left to chance is not reliably better.** It costs 5 to 8 percent less than rule D with 20 villages and 2 to 12 percent more with 10
@@ -370,7 +370,7 @@ With few arrivals the cost is about 0.3 to 1.3 in all, nobody is hungry for long
   does not help (from 0.3 percent better to 5 percent worse). The reason suspected at the time, that prices miss that a small fleet can be lost all at once, turned out to be at most
   a small part of it: the first move was a price tie (see "Why three trucks: a tie").
 * *Is it the wrong belief that helps, or the rule that is poor?* For the price policy, correct instead of permanent road beliefs save 9 to
-  21 percent with 10 villages and 23 to 44 percent with 20, in all eight cases. So knowing that roads change is worth
+  21 percent with 10 villages and 23 to 43 percent with 20, in all eight cases. So knowing that roads change is worth
   much to a policy that plans ahead, and little or less than nothing to a rule that assumes no later deliveries.
 
 ### Looking ahead with the whole fleet (written before running it)
@@ -617,7 +617,7 @@ Mean cost in the four data cases with three trucks (n = 10) and seven trucks (n 
   end up clearly on the wrong side or between, and there safe saves 8.3% (1.3); in the other ten and in the 67 cases without a tie it changes the average by less than 0.1%. (This split was made after the run.) One of the 67
   (`fast`, mix 6-2-2, four trucks) gains 4.3% although the first period is the same, so ties later in the horizon can matter too.
 * *The mixed tie-break, in the form tested, is not enough with few trucks and 10 villages.* Tested was "Markov random mixing": each village draws for itself in every period. Brown and Smith (2020) name two more forms and use
-  another, proportional assignment, in their own examples; the next part tests it. With three trucks and data values the mixed form saves 4.6% (0.9) against plain prices, and the safe rule saves 7.5% (1.4) against the mixed form; with 20 villages
+  another, proportional assignment, in their own examples; the next part tests it. With three trucks and data values the mixed form saves 4.6% (0.9) against plain prices, and the safe rule saves 7.5% (1.3) against the mixed form; with 20 villages
   no difference between mixed and safe is shown (1.3% (1.0)). These three figures were computed after the run. A likely reason, not tested: the mixture uses the vehicles as allowed *on average*, and at a tie it still sends trucks where they may be
   cut off together. This does not contradict Brown and Smith, whose result is for a growing number of items, one shared resource and no loss of it.
 * *The safe rule does not always win* (more on this in the next part). Against mixed it is clearly worse in 1 of the 96 cases (2.8% (1.4)) and, outside Part A, in `slow` with five trucks (3.5% (1.0)) and with seven (0.7% (0.3)).

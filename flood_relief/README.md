@@ -96,7 +96,7 @@ Most scripts write into `results/` by default and overwrite the stored files. Th
 `run_data_followup.py` have no `--out` option, so their output always goes to `results/`. To check a result without
 changing the stored files, copy the whole `flood_relief/` folder to another place, run the script there (its paths are
 relative to its own `src/` folder), and compare the new files with the stored ones. Where a script has `--out`, the
-same can be done with `--out <folder>`. Several scripts with `--out` also refuse trial settings (non-default paths or
+same can be done with `--out <folder>` (`run_fleet_followup.py` takes a file name there, not a folder). Several scripts with `--out` also refuse trial settings (non-default paths or
 cases) that would write into `results/`.
 
 ## MODEL.md: which subsection uses which result file

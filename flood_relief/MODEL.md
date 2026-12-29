@@ -499,6 +499,23 @@ that loss at no computing cost. (b) Beyond that, the look-ahead saves about 2% w
 between two and seven trucks), but savings with two, three and five trucks cannot be told apart, and this comparison was chosen after seeing the results. Both points need new paths before they are
 claimed. With n = 10 there are three refuge and three exposed villages, and whether the tie at three trucks depends on that mix is not known.
 
+### Are such ties common, and does breaking them toward safety help? (written before running it)
+
+**Setup.** n = 10; villages (safe, exposed, refuge) in the six new mixes (6,2,2), (2,4,4), (4,2,4), (4,4,2), (3,2,5), (3,5,2); M in {2, 3, 4, 5}; parameters `data`, `data_slow`, `data_fast`,
+`data_calm`: 96 cases. Drones and food as before. The old mix (4,3,3), where the tie was found, is run as a reference (16 cases) and enters no test. 2,000 new paths, seed SEED + 8, common to all cases.
+Policies: fixed prices; fixed prices with the tie-break toward safety (0.02) and toward risk (-0.02). In the 28 `data` cases (24 of them in new mixes) also the look-ahead, with rule D tuned per case as before.
+
+**A case has a tie** if the two tie-breaks send different numbers of trucks to exposed villages in period 0 and the priced costs of the two choices, without the added term, differ by less than 0.01.
+
+**Tests** (new mixes only; standard errors by bootstrap over paths, 2,000 draws, the same draw for all cases).
+1. *Ties are common* if at least a quarter of the 96 cases have one.
+2. *Safety is the right side* if, averaged over the cases with a tie, the relative saving of the safe against the risky tie-break exceeds two standard errors, and the safe one is worse by more than
+   two standard errors in at most a tenth of these cases.
+3. *The rule is worth adding* if its relative saving against plain fixed prices, averaged over all 96 cases, exceeds two standard errors.
+4. *Looking ahead adds something* if its relative saving against the safe tie-break, averaged over the 24 `data` cases, exceeds two standard errors.
+
+The weight 0.02 is kept from the runs above and not tuned. Ties by M, by mix and by parameters are reported as description.
+
 ## 7. Closest work found so far
 
 * Van Steenbergen, Van Heeswijk and Mes, "The stochastic dynamic post-disaster inventory allocation problem with trucks

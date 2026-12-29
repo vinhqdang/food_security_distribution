@@ -14,6 +14,6 @@ kept here. One model period is taken as one day (one ration feeds one person for
 The loss rate of about 1 in 1,000 flights is a parachute-landing figure: "Today in Rwanda, it's around one in a thousand flights" (K. Rinaudo, chief
 executive of Zipline, in E. Ackerman, "Zipline emphasizes safety with its delivery drones in preparation for U.S. operations", IEEE Spectrum,
 1 March 2019, https://spectrum.ieee.org/zipline-emphasizes-safety-with-its-delivery-drones-in-preparation-for-us-operations). The article does not count lost drones and does not mention weather;
-taking the figure as the loss rate in calm weather is our reading.
+taking the figure as the loss rate in calm weather is our reading. The load of a drone in the model (90 rations) is assumed and is far more than such a small delivery aircraft carries, so rate and load do not come from the same kind of drone.
 
 Not found: a loss rate per flight for relief drones in storms, and headcounts per site in the first days of a flood.

@@ -73,7 +73,7 @@ simulator), `large_checks.py` (checks of `large.py`), `fleet.py` (fleet look-ahe
 8. After step 7: `run_fleet_followup.py` (scratch folder in the environment variable `FLEET_WORK`, default the system temp folder).
 9. After steps 6 and 7: `run_tie_break.py --work <scratch folder>` (needs `large_parts` from steps 6 and 7).
 10. `run_diagnosis.py` (independent).
-11. After step 6: `run_confirm.py --work <scratch folder>` (about 2 hours with four processes).
+11. After steps 4 and 6: `run_confirm.py --work <scratch folder>` (about 2 hours with four processes).
 
 ## Checks
 

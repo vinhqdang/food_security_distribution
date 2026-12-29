@@ -1,0 +1,38 @@
+Follow-up to run_data_cases.py, decided after seeing its results (MODEL.md section 6), on the same 2,000 test paths.
+
+fixed_static: the fixed-price policy planned with roads that never change after the last sighting, against fixed_price.
+first_move: tuned rule D chooses in period 0, fixed prices from period 1 on, against fixed_price and rule D.
+Writes ../results/data_followup.txt; run_data_cases.py must have run.
+
+n10_data: fixed_price 41.86, rule D 38.95
+   fixed_static 51.35, minus fixed_price 9.50 (0.52), 18.5%
+   first_move 39.13, fixed_price minus it 2.73 (0.79), 6.5%
+   rule D minus first_move -0.18 (0.44), -0.5%
+n10_data_slow: fixed_price 49.48, rule D 44.16
+   fixed_static 59.89, minus fixed_price 10.41 (0.55), 17.4%
+   first_move 44.93, fixed_price minus it 4.55 (0.92), 9.2%
+   rule D minus first_move -0.77 (0.46), -1.8%
+n10_data_fast: fixed_price 34.10, rule D 33.30
+   fixed_static 43.21, minus fixed_price 9.11 (0.50), 21.1%
+   first_move 33.05, fixed_price minus it 1.05 (0.66), 3.1%
+   rule D minus first_move 0.24 (0.42), 0.7%
+n10_data_calm: fixed_price 30.26, rule D 27.24
+   fixed_static 33.16, minus fixed_price 2.91 (0.60), 8.8%
+   first_move 26.64, fixed_price minus it 3.61 (0.62), 11.9%
+   rule D minus first_move 0.60 (0.32), 2.2%
+n20_data: fixed_price 67.11, rule D 70.61
+   fixed_static 88.78, minus fixed_price 21.67 (0.99), 24.4%
+   first_move 68.46, fixed_price minus it -1.35 (0.68), -2.0%
+   rule D minus first_move 2.15 (0.45), 3.0%
+n20_data_slow: fixed_price 76.96, rule D 81.76
+   fixed_static 100.30, minus fixed_price 23.34 (0.87), 23.3%
+   first_move 80.50, fixed_price minus it -3.55 (0.67), -4.6%
+   rule D minus first_move 1.26 (0.45), 1.5%
+n20_data_fast: fixed_price 53.84, rule D 58.65
+   fixed_static 76.28, minus fixed_price 22.44 (0.83), 29.4%
+   first_move 55.92, fixed_price minus it -2.09 (0.55), -3.9%
+   rule D minus first_move 2.73 (0.43), 4.7%
+n20_data_calm: fixed_price 48.28, rule D 52.41
+   fixed_static 85.41, minus fixed_price 37.13 (0.92), 43.5%
+   first_move 48.13, fixed_price minus it 0.15 (0.67), 0.3%
+   rule D minus first_move 4.28 (0.38), 8.2%

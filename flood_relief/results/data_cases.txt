@@ -1,0 +1,130 @@
+Data cases of MODEL.md section 6, "Parameters from public flood data": n = 10 and 20 villages, five parameter
+variants built from the public data (see data/README.md and data/estimates.txt). Common resources as in make_setting.
+
+Parameters: u = 0.20, v = 0.68 (water); l = (0.001, 0.25) and b = (0.25, 0.10) common to all types; road closure
+a = safe (0.02, 0.08), refuge (0.05, 0.21), exposed (0.05, 0.44); headcount g = safe and exposed (0.05, 0.35),
+refuge (0.10, 0.50). Variants: data (as above); data_slow b = (0.09, 0.04); data_fast b = (0.40, 0.20);
+data_calm l = (0.001, 0.01); data_few g = (0.013, 0.013) for all types. Every type's Params is checked for
+check_monotone().
+
+Per case, as in run_urgent_rule:
+  rule D is tuned on 500 paths (seed SEED + 1) over h in (1, 2, 5) and GRIDS (coordinate search), then run on
+  2,000 new paths (seed SEED + 3) with the same paths for all policies below.
+  Test 1, no charges: static minus true road belief, UrgentPolicy with x = (0, 0, 0, 0), for each h.
+          Percent = 100 * difference / static mean.
+  Test 2, urgent-first versus safe-first, both with road belief true and no other charges. Urgent-first uses
+          x = (c_X*, 0, 0, 0), where c_X* is the c_X in GRIDS[0] with the lowest mean on the tuning paths for that h.
+          Safe-first is a subclass of UrgentPolicy with ties ordered safe, refuge, exposed and x = (0, 0, 0, 0).
+          Difference = safe-first minus urgent-first. Percent = 100 * difference / safe-first mean.
+  Test 3, tuned rule D minus fixed_price. Percent = 100 * difference / rule D mean.
+Standard errors are of the paired differences (diff in run_urgent_rule). Cost arrays of each case are saved to
+<out>/large_parts/<case>_data_cases.npz as soon as the case is finished; the txt and csv files are rewritten after
+each case.
+
+Usage (from the src directory):
+  python run_data_cases.py                          # all ten cases, writes ../results/
+  python run_data_cases.py --procs 2 --tune 20 --paths 40 --cases n10_data --out <folder>
+A run with --paths or --tune other than the defaults may not write into results/.
+Writes <out>/data_cases.txt, data_cases.csv, data_cases_tuning.csv.
+
+
+n10_data: M=3 K=7 F0=40 F=20 u=0.2 v=0.68 l=(0.001, 0.25) b=(0.25, 0.1); a, g: safe a=(0.02, 0.08) g=(0.05, 0.35); exposed a=(0.05, 0.44) g=(0.05, 0.35); refuge a=(0.05, 0.21) g=(0.1, 0.5)
+n10_data: h=2 c_X=0.2 c_T=0 c_D=0.5 c_F=0, tuning mean 38.982
+   test 3, rule D minus fixed_price: rule D 38.949, fixed_price 41.856, difference -2.907 (0.779), -7.5% of rule D
+   test 1, no charges, h=1: true 38.582, static 40.364, static minus true 1.782 (0.377), 4.4% of static
+   test 2, h=1, c_X=0: safe-first 38.783, urgent-first 38.582, safe-first minus urgent-first 0.201 (0.133), 0.5% of safe-first
+   test 1, no charges, h=2: true 39.017, static 40.992, static minus true 1.976 (0.377), 4.8% of static
+   test 2, h=2, c_X=0.2: safe-first 39.311, urgent-first 38.860, safe-first minus urgent-first 0.451 (0.209), 1.1% of safe-first
+   test 1, no charges, h=5: true 38.980, static 41.319, static minus true 2.338 (0.424), 5.7% of static
+   test 2, h=5, c_X=0.8: safe-first 39.496, urgent-first 38.961, safe-first minus urgent-first 0.536 (0.200), 1.4% of safe-first
+   time 290 s
+n10_data_slow: M=3 K=7 F0=40 F=20 u=0.2 v=0.68 l=(0.001, 0.25) b=(0.09, 0.04); a, g: safe a=(0.02, 0.08) g=(0.05, 0.35); exposed a=(0.05, 0.44) g=(0.05, 0.35); refuge a=(0.05, 0.21) g=(0.1, 0.5)
+n10_data_slow: h=2 c_X=0.2 c_T=0 c_D=0 c_F=0.002, tuning mean 43.678
+   test 3, rule D minus fixed_price: rule D 44.161, fixed_price 49.481, difference -5.321 (0.874), -12.0% of rule D
+   test 1, no charges, h=1: true 43.809, static 45.581, static minus true 1.772 (0.385), 3.9% of static
+   test 2, h=1, c_X=0: safe-first 44.029, urgent-first 43.809, safe-first minus urgent-first 0.220 (0.131), 0.5% of safe-first
+   test 1, no charges, h=2: true 44.224, static 45.974, static minus true 1.751 (0.401), 3.8% of static
+   test 2, h=2, c_X=0.2: safe-first 44.531, urgent-first 44.160, safe-first minus urgent-first 0.370 (0.210), 0.8% of safe-first
+   test 1, no charges, h=5: true 44.151, static 46.507, static minus true 2.355 (0.440), 5.1% of static
+   test 2, h=5, c_X=0.8: safe-first 44.658, urgent-first 44.306, safe-first minus urgent-first 0.352 (0.188), 0.8% of safe-first
+   time 312 s
+n10_data_fast: M=3 K=7 F0=40 F=20 u=0.2 v=0.68 l=(0.001, 0.25) b=(0.4, 0.2); a, g: safe a=(0.02, 0.08) g=(0.05, 0.35); exposed a=(0.05, 0.44) g=(0.05, 0.35); refuge a=(0.05, 0.21) g=(0.1, 0.5)
+n10_data_fast: h=2 c_X=0.2 c_T=0 c_D=0 c_F=0.03, tuning mean 32.606
+   test 3, rule D minus fixed_price: rule D 33.297, fixed_price 34.103, difference -0.806 (0.666), -2.4% of rule D
+   test 1, no charges, h=1: true 32.572, static 35.575, static minus true 3.002 (0.403), 8.4% of static
+   test 2, h=1, c_X=0: safe-first 32.769, urgent-first 32.572, safe-first minus urgent-first 0.196 (0.151), 0.6% of safe-first
+   test 1, no charges, h=2: true 33.497, static 36.210, static minus true 2.713 (0.403), 7.5% of static
+   test 2, h=2, c_X=0.2: safe-first 33.795, urgent-first 33.269, safe-first minus urgent-first 0.526 (0.206), 1.6% of safe-first
+   test 1, no charges, h=5: true 33.666, static 36.308, static minus true 2.642 (0.432), 7.3% of static
+   test 2, h=5, c_X=0.4: safe-first 33.910, urgent-first 33.557, safe-first minus urgent-first 0.353 (0.204), 1.0% of safe-first
+   time 254 s
+n10_data_calm: M=3 K=7 F0=40 F=20 u=0.2 v=0.68 l=(0.001, 0.01) b=(0.25, 0.1); a, g: safe a=(0.02, 0.08) g=(0.05, 0.35); exposed a=(0.05, 0.44) g=(0.05, 0.35); refuge a=(0.05, 0.21) g=(0.1, 0.5)
+n10_data_calm: h=2 c_X=0.1 c_T=0 c_D=0.5 c_F=0, tuning mean 27.506
+   test 3, rule D minus fixed_price: rule D 27.241, fixed_price 30.256, difference -3.014 (0.612), -11.1% of rule D
+   test 1, no charges, h=1: true 26.892, static 27.860, static minus true 0.968 (0.320), 3.5% of static
+   test 2, h=1, c_X=0: safe-first 26.930, urgent-first 26.892, safe-first minus urgent-first 0.038 (0.053), 0.1% of safe-first
+   test 1, no charges, h=2: true 27.261, static 28.505, static minus true 1.244 (0.323), 4.4% of static
+   test 2, h=2, c_X=0.1: safe-first 27.340, urgent-first 27.163, safe-first minus urgent-first 0.176 (0.116), 0.6% of safe-first
+   test 1, no charges, h=5: true 28.062, static 28.934, static minus true 0.872 (0.336), 3.0% of static
+   test 2, h=5, c_X=0.8: safe-first 28.723, urgent-first 28.040, safe-first minus urgent-first 0.683 (0.172), 2.4% of safe-first
+   time 233 s
+n10_data_few: M=3 K=7 F0=40 F=20 u=0.2 v=0.68 l=(0.001, 0.25) b=(0.25, 0.1); a, g: safe a=(0.02, 0.08) g=(0.013, 0.013); exposed a=(0.05, 0.44) g=(0.013, 0.013); refuge a=(0.05, 0.21) g=(0.013, 0.013)
+n10_data_few: h=5 c_X=0 c_T=0 c_D=0 c_F=0, tuning mean 0.310
+   test 3, rule D minus fixed_price: rule D 0.322, fixed_price 0.275, difference 0.047 (0.038), 14.6% of rule D
+   test 1, no charges, h=1: true 0.308, static 0.298, static minus true -0.011 (0.022), -3.5% of static
+   test 2, h=1, c_X=0: safe-first 0.497, urgent-first 0.308, safe-first minus urgent-first 0.189 (0.050), 37.9% of safe-first
+   test 1, no charges, h=2: true 0.340, static 0.323, static minus true -0.017 (0.026), -5.3% of static
+   test 2, h=2, c_X=0: safe-first 0.486, urgent-first 0.340, safe-first minus urgent-first 0.146 (0.053), 30.0% of safe-first
+   test 1, no charges, h=5: true 0.322, static 0.312, static minus true -0.010 (0.028), -3.2% of static
+   test 2, h=5, c_X=0: safe-first 0.504, urgent-first 0.322, safe-first minus urgent-first 0.182 (0.054), 36.1% of safe-first
+   time 204 s
+n20_data: M=7 K=13 F0=80 F=40 u=0.2 v=0.68 l=(0.001, 0.25) b=(0.25, 0.1); a, g: safe a=(0.02, 0.08) g=(0.05, 0.35); exposed a=(0.05, 0.44) g=(0.05, 0.35); refuge a=(0.05, 0.21) g=(0.1, 0.5)
+n20_data: h=2 c_X=0.4 c_T=0 c_D=0 c_F=0, tuning mean 67.924
+   test 3, rule D minus fixed_price: rule D 70.606, fixed_price 67.112, difference 3.494 (0.677), 4.9% of rule D
+   test 1, no charges, h=1: true 72.328, static 74.154, static minus true 1.827 (0.480), 2.5% of static
+   test 2, h=1, c_X=0.025: safe-first 75.204, urgent-first 70.700, safe-first minus urgent-first 4.505 (0.666), 6.0% of safe-first
+   test 1, no charges, h=2: true 73.611, static 74.153, static minus true 0.542 (0.478), 0.7% of static
+   test 2, h=2, c_X=0.4: safe-first 76.659, urgent-first 70.606, safe-first minus urgent-first 6.053 (0.690), 7.9% of safe-first
+   test 1, no charges, h=5: true 76.230, static 74.314, static minus true -1.915 (0.551), -2.6% of static
+   test 2, h=5, c_X=0.8: safe-first 78.254, urgent-first 75.347, safe-first minus urgent-first 2.906 (0.381), 3.7% of safe-first
+   time 732 s
+n20_data_slow: M=7 K=13 F0=80 F=40 u=0.2 v=0.68 l=(0.001, 0.25) b=(0.09, 0.04); a, g: safe a=(0.02, 0.08) g=(0.05, 0.35); exposed a=(0.05, 0.44) g=(0.05, 0.35); refuge a=(0.05, 0.21) g=(0.1, 0.5)
+n20_data_slow: h=1 c_X=0.025 c_T=0 c_D=0 c_F=0, tuning mean 77.894
+   test 3, rule D minus fixed_price: rule D 81.757, fixed_price 76.956, difference 4.801 (0.677), 5.9% of rule D
+   test 1, no charges, h=1: true 82.998, static 84.121, static minus true 1.124 (0.436), 1.3% of static
+   test 2, h=1, c_X=0.025: safe-first 86.056, urgent-first 81.757, safe-first minus urgent-first 4.298 (0.684), 5.0% of safe-first
+   test 1, no charges, h=2: true 84.292, static 84.746, static minus true 0.454 (0.467), 0.5% of static
+   test 2, h=2, c_X=0.4: safe-first 87.411, urgent-first 82.111, safe-first minus urgent-first 5.301 (0.697), 6.1% of safe-first
+   test 1, no charges, h=5: true 86.859, static 85.061, static minus true -1.798 (0.525), -2.1% of static
+   test 2, h=5, c_X=0.8: safe-first 89.309, urgent-first 86.100, safe-first minus urgent-first 3.209 (0.371), 3.6% of safe-first
+   time 687 s
+n20_data_fast: M=7 K=13 F0=80 F=40 u=0.2 v=0.68 l=(0.001, 0.25) b=(0.4, 0.2); a, g: safe a=(0.02, 0.08) g=(0.05, 0.35); exposed a=(0.05, 0.44) g=(0.05, 0.35); refuge a=(0.05, 0.21) g=(0.1, 0.5)
+n20_data_fast: h=1 c_X=0.025 c_T=0 c_D=0 c_F=0, tuning mean 55.744
+   test 3, rule D minus fixed_price: rule D 58.651, fixed_price 53.837, difference 4.814 (0.609), 8.2% of rule D
+   test 1, no charges, h=1: true 59.386, static 64.138, static minus true 4.752 (0.542), 7.4% of static
+   test 2, h=1, c_X=0.025: safe-first 62.147, urgent-first 58.651, safe-first minus urgent-first 3.497 (0.643), 5.6% of safe-first
+   test 1, no charges, h=2: true 60.786, static 64.092, static minus true 3.305 (0.544), 5.2% of static
+   test 2, h=2, c_X=0.4: safe-first 63.087, urgent-first 58.827, safe-first minus urgent-first 4.261 (0.644), 6.8% of safe-first
+   test 1, no charges, h=5: true 62.889, static 63.804, static minus true 0.914 (0.548), 1.4% of static
+   test 2, h=5, c_X=0.4: safe-first 64.838, urgent-first 62.164, safe-first minus urgent-first 2.674 (0.372), 4.1% of safe-first
+   time 848 s
+n20_data_calm: M=7 K=13 F0=80 F=40 u=0.2 v=0.68 l=(0.001, 0.01) b=(0.25, 0.1); a, g: safe a=(0.02, 0.08) g=(0.05, 0.35); exposed a=(0.05, 0.44) g=(0.05, 0.35); refuge a=(0.05, 0.21) g=(0.1, 0.5)
+n20_data_calm: h=1 c_X=0 c_T=0 c_D=0 c_F=0, tuning mean 49.754
+   test 3, rule D minus fixed_price: rule D 52.413, fixed_price 48.276, difference 4.136 (0.687), 7.9% of rule D
+   test 1, no charges, h=1: true 52.413, static 51.861, static minus true -0.551 (0.422), -1.1% of static
+   test 2, h=1, c_X=0: safe-first 55.151, urgent-first 52.413, safe-first minus urgent-first 2.739 (0.302), 5.0% of safe-first
+   test 1, no charges, h=2: true 56.032, static 54.183, static minus true -1.849 (0.444), -3.4% of static
+   test 2, h=2, c_X=0.4: safe-first 58.769, urgent-first 53.191, safe-first minus urgent-first 5.577 (0.573), 9.5% of safe-first
+   test 1, no charges, h=5: true 57.510, static 55.085, static minus true -2.425 (0.462), -4.4% of static
+   test 2, h=5, c_X=0.4: safe-first 60.069, urgent-first 56.596, safe-first minus urgent-first 3.473 (0.334), 5.8% of safe-first
+   time 745 s
+n20_data_few: M=7 K=13 F0=80 F=40 u=0.2 v=0.68 l=(0.001, 0.25) b=(0.25, 0.1); a, g: safe a=(0.02, 0.08) g=(0.013, 0.013); exposed a=(0.05, 0.44) g=(0.013, 0.013); refuge a=(0.05, 0.21) g=(0.013, 0.013)
+n20_data_few: h=2 c_X=0.025 c_T=0 c_D=0 c_F=0, tuning mean 0.322
+   test 3, rule D minus fixed_price: rule D 0.622, fixed_price 0.508, difference 0.114 (0.038), 18.3% of rule D
+   test 1, no charges, h=1: true 0.601, static 0.554, static minus true -0.046 (0.024), -8.3% of static
+   test 2, h=1, c_X=0: safe-first 1.143, urgent-first 0.601, safe-first minus urgent-first 0.543 (0.092), 47.5% of safe-first
+   test 1, no charges, h=2: true 0.632, static 0.563, static minus true -0.069 (0.027), -12.3% of static
+   test 2, h=2, c_X=0.025: safe-first 1.242, urgent-first 0.622, safe-first minus urgent-first 0.620 (0.097), 49.9% of safe-first
+   test 1, no charges, h=5: true 0.710, static 0.596, static minus true -0.114 (0.038), -19.1% of static
+   test 2, h=5, c_X=0.025: safe-first 1.337, urgent-first 0.705, safe-first minus urgent-first 0.631 (0.107), 47.3% of safe-first
+   time 530 s

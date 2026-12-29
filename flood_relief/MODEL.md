@@ -324,6 +324,40 @@ road segment, and street names spelled differently had been counted as different
 
 A lesson is said to hold in a case if its saving is positive by more than two standard errors.
 
+**Results** (`results/data_cases.txt`, 2,000 new paths; savings in percent, negative means worse, standard errors in the file).
+Ranges are over h = 1, 2, 5.
+
+| Case | 1. Correct road beliefs, simple rule | 2. Urgent first | 3. Fixed prices against rule D |
+|---|---|---|---|
+| n = 10, data | 4.4 to 5.7 | 0.5 to 1.4 | -7.5 |
+| n = 10, slow | 3.8 to 5.1 | 0.5 to 0.8 | -12.0 |
+| n = 10, fast | 7.3 to 8.4 | 0.6 to 1.6 | -2.4 |
+| n = 10, calm | 3.0 to 4.4 | 0.1 to 2.4 | -11.1 |
+| n = 20, data | -2.6 to 2.5 | 3.7 to 7.9 | 4.9 |
+| n = 20, slow | -2.1 to 1.3 | 3.6 to 6.1 | 5.9 |
+| n = 20, fast | 1.4 to 7.4 | 4.1 to 6.8 | 8.2 |
+| n = 20, calm | -4.4 to -1.1 | 5.0 to 9.5 | 7.9 |
+
+With few arrivals the cost is about 0.3 to 1.3 in all, nobody is hungry for long, and percentages say little (in the file).
+
+* **Lesson 1 (roads change) holds with 10 villages, not in general with 20.** With 20 villages the simple rule can do better with the
+  wrong belief, by up to 4.4 percent. An independent simulator reproduced these costs, so it is not a coding error.
+* **Lesson 2 (urgent first) holds with 20 villages at every horizon.** With 10 villages the gain is at most 2.4 percent and exceeds two
+  standard errors at one or two horizons out of three, and at none when roads reopen slowly.
+* **The price policy is not reliably better.** It costs 5 to 8 percent less than rule D with 20 villages and 2 to 12 percent more with 10
+  (three of the four differences are beyond two standard errors). The saving of 0 to 9 percent above does not carry over.
+
+**Follow-up, decided after seeing these results** (`results/data_followup.txt`), so to be read as explanation, not as a test.
+* *Why the price policy loses with 10 villages:* its first move. With the data values it sends all three trucks to the exposed villages in
+  period 0. When rule D chooses in period 0 only, the cost falls by 3 to 12 percent and is level with rule D. With 20 villages the same change
+  does not help (0 to 5 percent worse). A likely reason, not shown: prices charge for the average use of trucks and miss that a small
+  fleet can be lost all at once. Re-pricing was too slow for more than 40 paths and settles nothing.
+* *Is it the wrong belief that helps, or the rule that is poor?* For the price policy, correct instead of permanent road beliefs save 9 to
+  21 percent with 10 villages and 23 to 44 percent with 20, in all eight cases. So knowing that roads change is worth
+  much to a policy that plans ahead, and little or less than nothing to a rule that assumes no later deliveries.
+
+The fixed prices stop at the iteration cap with a gap of 0.9 percent (n = 10, data); converged prices give 41.91 instead of 41.86.
+
 ## 7. Closest work found so far
 
 * Van Steenbergen, Van Heeswijk and Mes, "The stochastic dynamic post-disaster inventory allocation problem with trucks
@@ -346,4 +380,4 @@ the scenario-based literature, where dependence can enter through the scenarios,
 ## 8. Not in the model yet
 
 Unknown surge probabilities (the parameters are assumed known), a cap on total population, people leaving a village,
-several food types, several stops per trip, real flood data.
+several food types, several stops per trip. Data on arrivals in the first days and on drone losses in storms were not found.

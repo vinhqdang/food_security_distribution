@@ -59,7 +59,11 @@ observed at the depot (gauge, forecast service).
 * drones sent at t + drones lost before t <= K;
 * food loaded at t + food used before t <= F_0 + ... + F_t, where the load of a truck that turned back is not used.
 
-**Objective.** Minimise the expected total hunger cost. Trip costs can be added to the action costs.
+**Start and information.** At t = 0 the depot knows W_0 and the state (R, N, S, H) of every village; no truck is out and no drone is lost. Later it
+knows the water path, its own actions and the news of steps 2 and 5. A cut-off truck reports only whether the road is open, not the
+headcount or stock. All parameters are known. The experiments start every village at R = 1, N = 0 (10 people), S = 1, H = 0, with W_0 = 1.
+
+**Objective.** Minimise the expected total hunger cost over periods 0..T-1. There is no cost or value after T-1. Trip costs can be added to the action costs.
 
 All dependence between villages, and between roads and headcounts, comes from W. Given the water path, villages
 are independent except through shared resources.
@@ -128,11 +132,14 @@ policies village by village gives the bound. QED
 charges for resources used in the current period only, and choose the actions by a small integer program under the true
 remaining trucks, drones and food. The gap to the bound measures how far the policy can be from optimal.
 
-Price relaxation is a known method (Hawkins 2003; Adelman and Mersereau 2008), also with a common signal (Brown and
-Zhang, "Dynamic programs with shared resources and signals"). What is specific here is the information state, the two
-kinds of vehicle loss and their prices, and the common water.
+**What is known and what is specific.** Price relaxation of weakly coupled dynamic programs is a known method (Hawkins, 2003; Adelman and Mersereau, 2008).
+Brown and Zhang (2022) treat it with a common random signal and with prices that depend on the signal's history. Solving again in every period is known
+too (Gast, Gaujal and Yan, 2022, among others). When prices leave ties, how they are broken matters: Brown and Smith (2020) show
+that breaking them at random can keep a policy a fixed fraction away from the bound however large the problem, that the optimal mixed solution of the price problem is the
+right tie-breaker as the problem grows, and that solving again does not replace it. None of this is claimed here. Specific to this work are the
+information state, the two kinds of vehicle loss and their prices, and the common water.
 
-**Prices on the water history.** Proposition 2 and its proof hold unchanged when the prices of period t depend on the
+**Prices on the water history** (as in Brown and Zhang, 2022). Proposition 2 and its proof hold unchanged when the prices of period t depend on the
 whole observed water path (W_0, ..., W_t) instead of W_t alone. The bound can only improve. With T = 6 there are 63
 histories and so 189 prices.
 
@@ -143,7 +150,13 @@ the problem that starts there, with M trucks, K_t drones and D_t + F_{t+1} + ...
 gives a lower bound on the cost still to come for every feasible policy. The re-priced policy maximises that bound, uses
 the new prices for the decision of period t only, and repeats the step in the next period.
 
-## 6. First numbers
+## 6. Experiments
+
+This section is a log in the order in which things were done, so that it stays visible what was planned before a run and what was found after it. Later parts correct
+earlier ones. *Standing results* are in "Confirmation with exact prices" at the end; every earlier comparison with "fixed prices" uses prices that leave ties to chance and were
+sometimes not fully optimised, and must be read with that in mind. "Gap" of a price search always means (upper value - best value) / best value.
+
+### First numbers: three villages
 
 Code in `src/`, output in `results/first_run.txt`. All parameters are invented: T = 6, n = 3, M = 1, K = 2, F_0 = 12,
 F_t = 6, u = 0.3, v = 0.7, a = (0.05, 0.35), b = (0.4, 0.1), g = (0.05, 0.35), l = (0.05, 0.25), W_0 = 1, and every
@@ -201,7 +214,7 @@ total hunger cost. "Saving" is how much less the re-priced policy costs.
   results were known. Six simple rules were then run (horizon 1, 2 or to the end; ties to the smaller or the larger load), all listed
   in `large_lookahead.txt`. The table shows the best of the six in each case, chosen on the same paths, which favours the
   simple rules. Against these the saving is 4 to 19 percent. **Do not quote either
-  figure**: these six rules share a second weakness, and the valid comparison is with rule D at the end of this section.
+  figure**: these six rules share a second weakness, and the valid comparison is with rule D under "Urgent villages first" below.
 * **Re-pricing itself adds little.** Fixed prices are within 2 percent in seven cases, with differences below two standard
   errors. The clear exception is n = 20, base (3.2, standard error 0.9). The gain comes from pricing trucks, drones and
   food at all, not from repeating the calculation.
@@ -216,7 +229,8 @@ total hunger cost. "Saving" is how much less the re-priced policy costs.
 Limits. Some re-pricing decisions missed the price tolerance (0.2 to 10 percent of them per case); this can only make the
 re-priced policy differ from its ideal version, not invalidate its cost. Two comparison cells are recomputed with
 a longer optimisation: n = 20 with twice the food and wrong road beliefs (120.3 becomes 120.5, 18 decisions still above
-tolerance), and n = 10 with strong water and no vehicle-loss prices (unchanged at 137.1). See `large_retry.txt`. A re-pricing decision takes 2 to 5 seconds. All parameters are invented.
+tolerance), and n = 10 with strong water and no vehicle-loss prices (unchanged at 137.1). See `large_retry.txt`. In the first of the two the worst of those 18 decisions is far from optimal (gap 11.5, more than ten times its best value), so
+that cell describes a badly optimised policy with wrong beliefs, not the best one could do with them. A re-pricing decision takes 1.6 to 5 seconds. All parameters are invented.
 
 Open: real flood data.
 
@@ -300,7 +314,7 @@ Sources, code and weaknesses are in `data/README.md`, the numbers in `data/estim
 | Water, u and v | 0.3, 0.7 | 0.20, 0.68 (seven floods pooled; 0.07 to 0.43 and 0.43 to 0.81) | 0.20, 0.68 |
 | Road closes while water rises, a(1), by village type | 0.15, 0.35, 0.5 | share of flood days a street is closed: 0.08 and 0.21 at the 90% and 95% quantiles, 0.32 to 0.58 (mean 0.44) for the ten worst | safe 0.08, refuge 0.21, exposed 0.44 |
 | Road reopens, b | 0.4 falling, 0.1 rising | rural flood records: 0.24 per day in the first three days, 0.09 as a constant rate; the 19 that mention a closure: 0.09 and 0.04; Virginia: mean 88 hours, about 0.27 | 0.25, 0.10 |
-| Drone lost, l | 0.05, 0.25 | calm: about 1 in 1,000 flights end by parachute, an operator's own figure known here from search summaries only, and not every such landing loses the drone; storm: nothing found | 0.001, 0.25 |
+| Drone lost, l | 0.05, 0.25 | calm: about 1 in 1,000 flights end by parachute, the figure given by Zipline's chief executive for Rwanda (Ackerman, IEEE Spectrum, 1 March 2019), and not every such landing loses the drone; storm: nothing found | 0.001, 0.25 |
 | Headcount rises, g | 0.05, 0.35 (refuge 0.1, 0.5) | first days not recorded; from day 39 on a site at least doubles on 1.3% of days | unchanged |
 
 **Still assumed:** a(0) (0.02, 0.05, 0.05), the split of b by water, l(1), and g. No source records water and roads together.
@@ -341,29 +355,28 @@ Ranges are over h = 1, 2, 5.
 With few arrivals the cost is about 0.3 to 1.3 in all, nobody is hungry for long, and percentages say little (in the file).
 
 * **Lesson 1 (roads change) holds with 10 villages, not in general with 20.** With 20 villages the simple rule can do better with the
-  wrong belief, by up to 4.4 percent. An independent simulator reproduced these costs, so it is not a coding error.
+  wrong belief, by up to 4.4 percent.
 * **Lesson 2 (urgent first) holds with 20 villages at every horizon.** With 10 villages the gain is at most 2.4 percent and exceeds two
   standard errors at one or two horizons out of three, and at none when roads reopen slowly.
 * **The price policy is not reliably better.** It costs 5 to 8 percent less than rule D with 20 villages and 2 to 12 percent more with 10
-  (three of the four differences are beyond two standard errors). The saving of 0 to 9 percent above does not carry over.
+  (three of the four differences are beyond two standard errors). The saving of 0 to 9 percent above does not carry over. *In doubt since the ties were found:* with 10 villages these fixed prices lose to a price tie
+  broken the wrong way; see "Confirmation with exact prices".
 
 **Follow-up, decided after seeing these results** (`results/data_followup.txt`), so to be read as explanation, not as a test.
 * *Why the price policy loses with 10 villages:* its first move. With the data values it sends all three trucks to the exposed villages in
   period 0. When rule D chooses in period 0 only, the cost falls by 3 to 12 percent and is level with rule D. With 20 villages the same change
-  does not help (0 to 5 percent worse). A likely reason, not shown: prices charge for the average use of trucks and miss that a small
-  fleet can be lost all at once. Re-pricing was too slow for more than 40 paths and settles nothing.
+  does not help (from 0.3 percent better to 5 percent worse). The reason suspected at the time, that prices miss that a small fleet can be lost all at once, turned out to be at most
+  a small part of it: the first move was a price tie (see "Why three trucks: a tie").
 * *Is it the wrong belief that helps, or the rule that is poor?* For the price policy, correct instead of permanent road beliefs save 9 to
   21 percent with 10 villages and 23 to 44 percent with 20, in all eight cases. So knowing that roads change is worth
   much to a policy that plans ahead, and little or less than nothing to a rule that assumes no later deliveries.
 
-The fixed prices stop at the iteration cap with a gap of 0.9 percent (n = 10, data); converged prices give 41.91 instead of 41.86.
-
 ### Looking ahead with the whole fleet (written before running it)
 
-**Diagnosis** (400 paths, seed SEED + 4, not used again for tests; n = 10, data). With at most 0, 1, 2 or 3 trucks sent to exposed villages in
-period 0, the price policy costs 36.5, 37.2, 39.4 and 42.9: each further truck does more harm than the one before. Taking
+**Diagnosis** (`results/diagnosis.txt`; 400 paths, seed SEED + 4, not used again for tests; n = 10, data). With at most 0, 1, 2 or 3 trucks sent to exposed villages in
+period 0, the fixed-price policy costs 36.5, 37.2, 39.4 and 42.9: each further truck does more harm than the one before. Taking
 one, two or three trucks away in periods 1 and 2 adds 3.3, 2.6 and 2.0, so already the first is worth more than its price
-(at most 1.2 and 2.3 a period while water rises, 0 while it falls). With 20 villages one to five missing trucks add 1.7, 2.5, 3.9, 4.7 and 4.0. So
+(1.2 in period 1 and 2.3 in period 2 while water rises, 0 while it falls). With 20 villages one to five missing trucks add 1.7, 2.5, 3.9, 4.7 and 4.0. So
 the fault is not only that the loss of many trucks at once is undercharged; prices that depend on the water alone do not see how many trucks are left.
 
 **Repair: fleet look-ahead (a parallel rollout).** In period t the depot compares joint actions by simulating the rest of the horizon with the
@@ -377,7 +390,7 @@ true fleet, drone and food limits, so a truck that is cut off is missing for eve
 3. *Choice.* Start from the base policy whose own continuation is cheaper. Move to the best candidate only if the mean paired saving exceeds
    one standard error. In the last period the choice is exact and needs no simulation.
 
-With exact means, a policy of this kind costs no more than the better base policy (known result on parallel rollout). With 200 futures
+With exact means, a policy of this kind costs no more than the better base policy (Bertsekas and Castañon, 1999, for one base policy; Chang, Givan and Chong, 2004, for several). With 200 futures
 this is not guaranteed, hence the test. The method is known; its use to price the joint loss of vehicles is what is examined here.
 
 **Fleet-blind version**, to see what matters: the same, but in the simulated futures a truck that is cut off is replaced at once.
@@ -415,7 +428,7 @@ futures, the later periods 200 as before. The tests use seed SEED + 6.
 
 *Read with the correction under "Why three trucks: a tie" below: most of the saving against fixed prices with n = 10 comes from a tie in the fixed prices, not from the look-ahead.*
 
-1. *The repair works* by the rule set above, just at its threshold: nowhere worse than either policy, and better than fixed prices by more than two standard
+1. *The repair works* by the rule set above, just at its threshold and largely because of the tie explained below: nowhere worse than either policy, and better than fixed prices by more than two standard
    errors in three of the four data cases with n = 10 (not in `fast`). It is better than rule D by more than two in all ten cases. Against
    fixed prices with n = 20 only `base` is clear.
 2. *Seeing the fleet matters* in `data`, `slow`, `calm` and `base` with n = 10 and in `base` with n = 20; not shown in the other five.
@@ -457,7 +470,7 @@ trucks than refuge villages, some must go elsewhere whatever the policy thinks.
 **Known limits, noted before the run.** (a) With seven trucks and the usual food, food is the bottleneck: trucks are rarely all in use after period 0 and their fixed price is
 zero in `data`. A small b(7) is then close to automatic, so test 2 alone says little more than that spare trucks make losses harmless. The series with twice the food, where trucks stay
 scarce for longer, shows whether the pattern needs a shift from truck to food shortage. (b) The search for fixed prices stops with a small remaining gap for M = 2 and 3
-(0.004 and 0.009 in `data`; tolerance 0.001) and none for M = 5 and 7. A slightly weaker comparison policy at small M would favour the claim.
+(relative gap 0.004 and 0.009 in `data`; tolerance 0.001) and none for M = 5 and 7. A slightly weaker comparison policy at small M would favour the claim.
 
 **Results** (`results/fleet_size.txt`; averages over the four cases, bootstrap standard errors in brackets).
 
@@ -475,14 +488,13 @@ Twice the food gives the same shape: 1.3, 4.5, 0.7 and -0.8%.
 ### Why three trucks: a tie (found after the results, `results/tie_break.txt`)
 
 With three trucks the fixed prices value "all trucks to exposed villages" and "all trucks to refuge villages" in period 0 within 0.001 of each other (of 35 to 59) in all four cases. The policy
-picks one arbitrarily, and it is the bad one. Such ties are to be expected when prices are optimal, and more exact prices do not remove them: with a gap below 0.00001 the choice in
-the four cases is still the bad one, while in `data` with twice the food it flips from the good to the bad one.
+picks one arbitrarily, and it is the bad one. Such ties are to be expected when prices are optimal (Brown and Smith, 2020), so more exact prices do not remove them.
 
 *Fixed prices with a tie-break*: 0.02 times the chance that the truck is cut off is added to each option, which is small next to the priced costs and settles mainly ties. On the same paths:
 
 | M | tie-break against fixed prices | look-ahead against tie-break |
 |---|---|---|
-| 2 | 0.1% (0.0) | 1.5% (0.4) |
+| 2 | 0.0% (0.0) | 1.5% (0.4) |
 | 3 | 10.2% (1.3) | 2.1% (0.4) |
 | 5 | -0.1% (0.0) | 1.9% (0.4) |
 | 7 | 0.0% (0.0) | -0.5% (0.4) |
@@ -496,8 +508,8 @@ evidence for the value of seeing the fleet.
 
 **What remains.** (a) Prices alone do not distinguish sending all trucks into danger from sending them to safety, although the simulated costs differ by about 10%; a tie-break toward safety removes most of
 that loss at no computing cost. (b) Beyond that, the look-ahead saves about 2% with two to five trucks and nothing with seven. Against the tie-break policy the rule of test 1 would be met (2.0 points (0.6)
-between two and seven trucks), but savings with two, three and five trucks cannot be told apart, and this comparison was chosen after seeing the results. Both points needed new paths before they could
-be claimed; these follow in the next part. With n = 10 there are three refuge and three exposed villages, and whether the tie at three trucks depends on that mix is not known.
+between two and seven trucks), but savings with two, three and five trucks cannot be told apart, and this comparison was chosen after seeing the results. Point (a) and the average of point (b) over
+two to five trucks are tested on new paths in the next part; the result with seven trucks is not, and is taken up again in the last part. With n = 10 there are three refuge and three exposed villages, and whether the tie at three trucks depends on that mix is not known.
 
 ### Are such ties common, and does breaking them toward safety help? (written before running it)
 
@@ -526,34 +538,78 @@ The weight 0.02 is kept from the runs above and not tuned. Ties by M, by mix and
 | 4. Looking ahead adds something | 1.8% (0.3) saved against the safe tie-break | holds |
 
 *What the averages hide (description, not tested).*
-* Ties sit at particular fleet sizes: 5, 20, 4 and 0 of 24 cases with 2, 3, 4 and 5 trucks. The four parameter sets share the same mixes, so the 96 cases are not 96 independent pieces of evidence.
+* Test 1 holds only because of three trucks, the fleet size at which the tie was first found: 5, 20, 4 and 0 of 24 cases with 2, 3, 4 and 5 trucks have one. Without three trucks it is 9 of 72, below a quarter. So
+  *ties are common with three trucks in this design*, no more. Tests 2 to 4 hold without them too: 10.9% (0.9), 0.5% (0.1) and 1.6% (0.3). The four parameter sets share the same mixes, so the 96 cases are not 96 independent pieces of evidence.
 * The 0.8% of test 3 comes from few cases. In 13 of the 29 ties plain fixed prices already take the bad side, and there the rule saves 5.6% (1.0), between 1.6 and 15.8%. In the other 16 they
   happen to take the good side and the rule changes nothing (0.0%), nor does it in the 67 cases without a tie (0.0%; at worst 0.3% more cost, in one case). The rule is a cheap protection against
   an occasional large loss, not a steady gain.
 * The look-ahead beats the safe tie-break by more than two standard errors in 11 of 24 cases and is never worse by that much; single savings run from -1.1 to 5.9%.
 
-*Limits.* All cases have ten villages, seven drones and the same food. The weight 0.02, the threshold 0.01 and the thresholds of the tests were chosen by us before the run. The fixed prices are found to
-a tolerance of 0.001; with a tighter one (0.00001) some comparisons of the previous experiment moved by up to 1.4 in mean cost at two and five trucks (seven was not finished), and the side taken in a tie
-can flip. Which side plain fixed prices take in a tie is thus an accident of the computation. This experiment was not rerun with tighter prices.
+*Limits.* All cases have ten villages, seven drones and the same food. The weight 0.02, the threshold 0.01 and the thresholds of the tests were chosen by us before the run. The search for
+fixed prices aims at a gap of 0.001 but stops after 400 steps: in 7 of the 28 `data` cases (5 with two trucks, 2 with three) the gap is larger, up to 0.009. In a tie, which side plain fixed prices
+take is thus an accident of the computation.
+
+### Confirmation with exact prices (written before running it)
+
+A review of everything above found four weak points. (a) Plain fixed prices were compared with rule D before the ties were known. On the old paths, fixed prices with the safe
+tie-break are 2 to 4 percent cheaper than rule D with 10 villages, where plain fixed prices were up to 12 percent dearer, so the conclusion "not better than rule D with 10 villages" may be wrong.
+(b) The search for fixed prices often stopped before reaching its tolerance (7 of the 28 `data` cases of the last experiment; largest gap 0.9%). (c) Breaking ties at random or by a hand-made
+rule is not the known remedy. Brown and Smith (2020) break them with the optimal *mixed* solution of the price problem. (d) The seven-truck result of the look-ahead has not been tested on new paths.
+
+**Prices.** For all policies the prices are computed to a relative gap of 0.00001. A case that does not reach it is reported as such.
+
+**Mixed tie-break.** At the optimal prices each village has several best plans, and a weighted mixture of them uses the shared resources exactly as allowed on average. The weights are the multipliers of the cutting planes in
+the final linear program. In every period each village draws an action from the mixture, given its own information state; a bonus of 0.01 is given to the drawn action, and the usual small integer program
+chooses. The draws are fixed per path, village and period.
+
+**Policies.** Plain fixed prices; safe (0.02) and risky (-0.02) tie-break; mixed tie-break; rule D with the parameters tuned earlier for the case; look-ahead.
+
+**Part A.** The 96 new-mix cases of the last experiment, 1,000 new paths: plain, safe, risky, mixed. **Part B.** The ten cases of the first look-ahead experiment (n = 10 and 20; four data variants
+and `base`), 2,000 new paths: plain, safe, mixed, rule D, and with n = 10 the look-ahead. **Part C.** n = 10, four data variants, M in {2, 5, 7}, 2,000 new paths: safe, mixed, look-ahead. All paths use seed SEED + 9.
+
+**Tests** (average relative savings over the cases named; "clear" means beyond two bootstrap standard errors).
+1. *With ties settled, prices beat rule D also with 10 villages:* safe against rule D over the four data cases with n = 10 is clearly positive, and in none of the four clearly negative. The same is asked for n = 20.
+2. *Safety is the right side, with exact prices:* tests 2 and 3 of the last experiment, repeated on Part A. The number of ties is counted again, in all and by M; since the last experiment showed them mostly at
+   M = 3, no claim that ties are common in general will be made whatever the count.
+3. *Is the simple rule as good as the known remedy?* Safe against mixed over all 96 cases of Part A, and over its tie cases. If clearly positive the simple rule is better, if clearly negative the known remedy is better;
+   otherwise no difference is shown.
+4. *Looking ahead adds something at a given fleet size:* look-ahead against safe, over the four data cases, for M = 2, 3, 5 and 7 separately. Four tests, so a value must exceed 2.5 standard errors (Bonferroni, two-sided 5%).
 
 ## 7. Closest work found so far
 
-* Van Steenbergen, Van Heeswijk and Mes, "The stochastic dynamic post-disaster inventory allocation problem with trucks
-  and UAVs" (Transportation Science; arXiv:2312.00140, read in full): multi-period allocation of scarce relief with
-  deprivation costs. Deliveries always arrive, vehicles are not limited, past demand and stocks are known, demand varies
-  around a mean. Infrastructure disruption is named as future work.
-* Li, Song and Li (2026), Discover Artificial Intelligence, doi:10.1007/s44163-026-02033-1 (abstract and a news report
-  only, publisher site down): drones choose between inspecting flooded roads and delivering; roads only recover.
-* Neugebauer, Otto and Schmidt (2026), arXiv:2603.23135 (partly read): drones find which villages need supplies; roads
-  are not damaged.
-* Escribano Macias et al. (2020), OR Spectrum, doi:10.1007/s00291-020-00602-z (abstract only): UAV survey of damaged
-  roads and vehicle routing.
-* Hurricane relief models with a Markov storm state (e.g. arXiv:2207.14779; search summary only): demand depends on the
-  storm. No joint treatment of road closure was seen.
+* Van Steenbergen, Van Heeswijk and Mes (2025; read in full in the arXiv version): multi-period allocation of scarce relief with trucks and drones,
+  uncertain supply and demand, and deprivation costs. Deliveries always arrive, vehicles are not limited, past demand and stocks are known, demand varies
+  around a mean or a known curve. Disruption of the infrastructure is named as future work.
+* Li, Song and Li (2026; only the title, the start of the introduction and a news report could be read): trucks and drones, with a decision which
+  lifeline roads to verify. How the state of a road changes over time could not be checked.
+* Neugebauer, Otto and Schmidt (2026; partly read): drones find which villages need supplies; roads are not damaged.
+* Escribano Macias et al. (2020; abstract only): drones survey damaged roads, combined with vehicle routing.
+* Castro, Bodur and Song (2022; model part read): hurricane relief before landfall with a Markov storm state; demand, production cost and transport cost depend on the
+  storm state. Roads do not close and vehicles are not lost.
 
 No paper found combines a common water process for headcounts and roads that can flood again, old news, and vehicles
 that are cut off or lost. This is a search result, not a proof of novelty. The papers above that were not read in full and
 the scenario-based literature, where dependence can enter through the scenarios, must be read before any claim.
+
+**What can be claimed.** The method consists of known parts (Section 5). The candidates for a contribution are the model, the prices of the two kinds of vehicle loss, Proposition 1, and what the
+experiments show about when these matter. They rest on parameters that are partly assumed, six periods and at most 20 villages, and the distance to optimal is only
+bounded (12 to 29 percent). A referee can hold all of this against the work.
+
+### References
+
+* Adelman, D. and Mersereau, A. J. (2008). Relaxations of weakly coupled stochastic dynamic programs. *Operations Research* 56(3), 712-727.
+* Bertsekas, D. P. and Castañon, D. A. (1999). Rollout algorithms for stochastic scheduling problems. *Journal of Heuristics* 5(1), 89 ff. doi:10.1023/A:1009634810396.
+* Brown, D. B. and Smith, J. E. (2020). Index policies and performance bounds for dynamic selection problems. *Management Science* 66(7), 3029-3050. doi:10.1287/mnsc.2019.3342.
+* Brown, D. B. and Zhang, J. (2022). Dynamic programs with shared resources and signals: dynamic fluid policies and asymptotic optimality. *Operations Research* 70(5), 3015-3033. doi:10.1287/opre.2021.2181.
+* Castro, M. P., Bodur, M. and Song, Y. (2022). Markov chain-based policies for multi-stage stochastic integer linear programming with an application to disaster relief logistics. arXiv:2207.14779.
+* Chang, H. S., Givan, R. and Chong, E. K. P. (2004). Parallel rollout for online solution of partially observable Markov decision processes. *Discrete Event Dynamic Systems* 14(3), 309-341.
+* Escribano Macias, J., Goldbeck, N., Hsu, P.-Y., Angeloudis, P. and Ochieng, W. (2020). Endogenous stochastic optimisation for relief distribution assisted with unmanned aerial vehicles. *OR Spectrum* 42(4), 1089-1125. doi:10.1007/s00291-020-00602-z.
+* Esary, J. D., Proschan, F. and Walkup, D. W. (1967). Association of random variables, with applications. *Annals of Mathematical Statistics* 38(5), 1466-1474.
+* Gast, N., Gaujal, B. and Yan, C. (2022). Reoptimization nearly solves weakly coupled Markov decision processes. arXiv:2211.01961.
+* Hawkins, J. T. (2003). A Langrangian decomposition approach to weakly coupled dynamic optimization problems and its applications. PhD thesis, MIT. (The spelling is that of the title.)
+* Li, H., Song, X. and Li, Y. (2026). Bayesian active verification of lifeline roads for risk aware emergency logistics with trucks and drones. *Discover Artificial Intelligence* 6, 962. doi:10.1007/s44163-026-02033-1.
+* Neugebauer, A., Otto, A. and Schmidt, M. (2026). The relief distribution problem with trucks and drones under incomplete demand information. arXiv:2603.23135.
+* Van Steenbergen, R. M., Van Heeswijk, W. J. A. and Mes, M. R. K. (2025). The stochastic dynamic postdisaster inventory allocation problem with trucks and UAVs. *Transportation Science* 59(2), 360-390. doi:10.1287/trsc.2023.0438. arXiv:2312.00140.
 
 ## 8. Not in the model yet
 

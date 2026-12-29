@@ -11,7 +11,9 @@ kept here. One model period is taken as one day (one ration feeds one person for
 | IOM DTM, sites after Cyclone Idai, daily tracking 2019 (Humanitarian Data Exchange) | site sizes and day-to-day jumps, as a check on g | licence "Other", not checked for redistribution | starts 39 days after landfall, so the first arrivals are missing; 88% of daily figures repeat the day before, and some jumps look like corrections |
 | Virginia DOT, HB 1217 report, January 2022, p. 6 | check on b: mean closure 88 hours for flood incidents at places closed more than four times, 2008-2019 | public report | the report itself warns about the quality of the records |
 
-The loss rate of about 1 in 1,000 flights in calm weather is a parachute-landing figure that Zipline's chief executive gave to IEEE Spectrum
-in 2019; it was seen in search summaries only and must be read at the source before it is quoted.
+The loss rate of about 1 in 1,000 flights is a parachute-landing figure: "Today in Rwanda, it's around one in a thousand flights" (K. Rinaudo, chief
+executive of Zipline, in E. Ackerman, "Zipline emphasizes safety with its delivery drones in preparation for U.S. operations", IEEE Spectrum,
+1 March 2019, https://spectrum.ieee.org/zipline-emphasizes-safety-with-its-delivery-drones-in-preparation-for-us-operations). The article does not count lost drones and does not mention weather;
+taking the figure as the loss rate in calm weather is our reading.
 
 Not found: a loss rate per flight for relief drones in storms, and headcounts per site in the first days of a flood.

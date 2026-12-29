@@ -17,6 +17,8 @@
 
 This repository contains the complete data-processing pipelines, mathematical optimization models, constrained second-order Semismooth Newton Augmented Lagrangian solver (`PPERM-SSNAL`), computational benchmarks, and figure scripts for **`PPERM-DRO`** and **`PPERM-SSNAL`**.
 
+The folder [`flood_relief/`](flood_relief/) is separate work, not part of the food-bank papers above. It studies food distribution in a flood by truck and drone, with the model, proofs, plans and results in [`flood_relief/MODEL.md`](flood_relief/MODEL.md), and its scripts and results in `flood_relief/src/` and `flood_relief/results/`.
+
 Key methodological and computational components:
 1. **$m$-Invariant Rényi-DP Accounting & Store-Level Clipped-Deviation Donor DP:** Weekly event-level $(\varepsilon, \delta)$-DP composition across $m = 3$ sub-weekly updates, with explicit store-level $L_2$-clipped surplus deviations ($C_{\text{dev}} = 15.0$, $\Delta_{\text{sup}} = 30.0$ cases) around public contractual baselines across 405 commercial retail donors.
 2. **Known-Noise Variance Deconvolution & One-Sided Cantelli Hub Capacity ($c_{\text{sup}} = 1.0$):** Separates known exogenous DP variance from latent demand/supply volatility via a single shared predictive-moment estimator (`compute_predictive_moments` in `src/models/pperm_dro.py`).

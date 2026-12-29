@@ -52,7 +52,8 @@ from run_large import SEED                               # noqa: E402
 from village import VillageGraph                         # noqa: E402
 
 FLEET_SEED = 7                 # seed of the simulated futures (fixed; never the test paths)
-R_FUTURES = 200
+R_FUTURES = 200                # futures per decision in periods 1..; the one decision of period 0 uses R0
+R0_FUTURES = 10000
 K1 = (0, 1, 2, 4, 8)
 K2 = (0, 10, 30, 100)
 INF = np.inf
@@ -494,19 +495,21 @@ def tables_of(pl: Planner) -> FleetTables:
 class FleetPolicy(CasePolicy):
     """Fleet look-ahead (see the module docstring). Decisions are memoised on (t, nodes, Z, D, lost)."""
 
-    def __init__(self, pl: Planner, h: int, x, R=R_FUTURES, margin=1.0, blind=False, seed=FLEET_SEED):
+    def __init__(self, pl: Planner, h: int, x, R=R_FUTURES, margin=1.0, blind=False, seed=FLEET_SEED,
+                 R0=R0_FUTURES):
         super().__init__(pl, "fixed_price")
         self.tb = tables_of(pl)
         self.h, self.x = h, tuple(x)
-        self.R, self.margin, self.blind, self.seed = R, margin, blind, seed
+        self.R, self.R0, self.margin, self.blind, self.seed = R, R0, margin, blind, seed
         self.memo, self.rng_cache = {}, {}
         self.n, self.T = pl.n, pl.T
         self.decisions = []       # per computed decision: (t, chosen label, moved)
 
     def _draws(self, t):
         if t not in self.rng_cache:
+            R = self.R0 if t == 0 else self.R
             rng = np.random.default_rng([self.seed, t])
-            self.rng_cache[t] = (rng.uniform(size=(self.R, self.T)), rng.uniform(size=(self.R, self.T, self.n)))
+            self.rng_cache[t] = (rng.uniform(size=(R, self.T)), rng.uniform(size=(R, self.T, self.n)))
         return self.rng_cache[t]
 
     def act(self, t, W, Z, D, lost):
@@ -524,17 +527,14 @@ class FleetPolicy(CasePolicy):
         cnt = tb.nopt[g]
         C_F = tb.ffix[t, W][OG]
         C_B = tb.obase[OG]
-        cX, cT, cD, cF = self.x
-        ld, cut, lo = tb.oload[OG], tb.ocut[OG], tb.ocLost[OG]
-        C_D = tb.qh(self.h)[OG] + cT * cut + cD * lo + cF * ld - cX * ld * cut
-        return OG, A, cnt, C_F, C_B, C_D
+        return OG, A, cnt, C_F, C_B
 
     def _decide(self, t, W, Z, D, lost):
         pl, tb, n, T = self.pl, self.tb, self.n, self.T
         g = np.array([tb.gid(i, self.nodes[i], t) for i in range(n)], dtype=np.int64)
         Mav = pl.p.M - int(sum(Z))
         Kav = pl.p.K - lost
-        OG, A, cnt, C_F, C_B, C_D = self._mats(g, t, W)
+        OG, A, cnt, C_F, C_B = self._mats(g, t, W)
         ar = np.arange(n)
         if t == T - 1:
             k = knap(C_B, A, cnt, Mav, Kav, D)
@@ -543,11 +543,15 @@ class FleetPolicy(CasePolicy):
             return [int(tb.oact[o]) for o in og]
         kF = knap(C_F, A, cnt, Mav, Kav, D)
         perm = tb.ord_rd
-        kp = knap(C_D[perm], A[perm], cnt[perm], Mav, Kav, D)
+        OGr = tb.optg_rd[g]                            # rule D's own option order: larger load first
+        cX, cT, cD, cF = self.x
+        ld, cut, lo = tb.oload[OGr], tb.ocut[OGr], tb.ocLost[OGr]
+        C_D = tb.qh(self.h)[OGr] + cT * cut + cD * lo + cF * ld - cX * ld * cut
+        kp = knap(C_D[perm], tb.oact[OGr][perm], cnt[perm], Mav, Kav, D)
         kD = np.empty(n, dtype=np.int64)
         kD[perm] = kp
         og_F = OG[ar, kF]
-        og_D = OG[ar, kD]
+        og_D = OGr[ar, kD]
         # penalties of the candidates: p_i = P(truck cut off next period) of the larger truck option of village i
         truck = ((A == 1) | (A == 2)) & (np.arange(4)[None, :] < cnt[:, None])
         p = np.zeros(n)
@@ -580,11 +584,11 @@ class FleetPolicy(CasePolicy):
                 if tup not in seen:
                     seen.add(tup)
                     cands.append(tup)
-        t_, (Uw, Ue) = t, self._draws(t)
+        Uw, Ue = self._draws(t)
         res = []
         for tup in cands:
-            c0 = tb.sim(self.R, t, W, g, D, lost, Mav, np.array(tup), 0, self.blind, Uw, Ue, self.h, self.x)
-            c1 = tb.sim(self.R, t, W, g, D, lost, Mav, np.array(tup), 1, self.blind, Uw, Ue, self.h, self.x)
+            c0 = tb.sim(len(Uw), t, W, g, D, lost, Mav, np.array(tup), 0, self.blind, Uw, Ue, self.h, self.x)
+            c1 = tb.sim(len(Uw), t, W, g, D, lost, Mav, np.array(tup), 1, self.blind, Uw, Ue, self.h, self.x)
             res.append((c0, c1))
         i_F, i_D = cands.index(tuple(int(o) for o in og_F)), cands.index(tuple(int(o) for o in og_D))
         # start: the base policy whose own continuation is cheaper

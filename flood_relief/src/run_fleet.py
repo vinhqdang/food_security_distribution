@@ -1,11 +1,11 @@
 """Experiment of MODEL.md section 6, "Looking ahead with the whole fleet": FleetPolicy (fleet.py) against fixed prices and
-rule D, and the fleet-blind version, on new paths (seed SEED + 5).
+rule D, and the fleet-blind version, on new paths (seed SEED + 6).
 
 Cases: n = 10 and n = 20 villages, each with data, data_slow, data_fast, data_calm (data_setting, parameters of
 data_cases.csv; rule D parameters from data_cases.csv) and base (make_setting(n, "base"), rule D parameters from
 urgent_rule.csv). Paths: 2,000 for n = 10 and 1,000 for n = 20 (--paths, --paths-large).
 
-Policies on the same paths: fleet (FleetPolicy, R = 200 futures), fleet_blind (blind=True), fixed_price, rule_d.
+Policies on the same paths: fleet (FleetPolicy, 10,000 futures in period 0, 200 later), fleet_blind (blind=True), fixed_price, rule_d.
 Paired differences use the same paths: fleet minus fixed_price, fleet minus rule_d, fleet_blind minus fleet, with
 standard errors of the paired differences. Percent: of fixed_price, of rule_d and of fleet_blind respectively.
 Also reported: trucks sent in period 0 to exposed, refuge and safe villages for each policy. The state at t = 0 is the
@@ -17,9 +17,9 @@ Outputs: <out>/fleet.txt, fleet.csv, large_parts/<case>_fleet.npz (keys fleet, f
 
 Usage (from the src directory):
   python run_fleet.py --work <scratch folder>                    # full run, writes ../results/ (not started here)
-  python run_fleet.py --work <scratch> --paths 8 --paths-large 4 --seed-offset -1 --cases n10_data --out <scratch>/t
+  python run_fleet.py --work <scratch> --paths 8 --paths-large 4 --seed-offset -2 --cases n10_data --out <scratch>/t
 A run with --paths, --paths-large, --seed-offset or --cases other than the defaults is a trial and may not write
-into results/. Development and timing use --seed-offset -1 (seed SEED + 4); the defaults use SEED + 5.
+into results/. Development and timing use --seed-offset -2 (seed SEED + 4); the defaults use SEED + 6.
 """
 from __future__ import annotations
 
@@ -182,7 +182,7 @@ def main():
     ap.add_argument("--procs", type=int, default=4)
     ap.add_argument("--paths", type=int, default=DEFAULT_PATHS, help="paths for n = 10 (default 2000)")
     ap.add_argument("--paths-large", type=int, default=DEFAULT_PATHS_LARGE, help="paths for n = 20 (default 1000)")
-    ap.add_argument("--seed-offset", type=int, default=0, help="seed = SEED + 5 + offset (default 0)")
+    ap.add_argument("--seed-offset", type=int, default=0, help="seed = SEED + 6 + offset (default 0)")
     ap.add_argument("--cases", default="", help="comma list, e.g. n10_data,n20_base (default all ten)")
     ap.add_argument("--out", default=RESULTS, help="output folder (default ../results)")
     ap.add_argument("--work", default=None, help="scratch folder for chunk files (required; keep it outside the repo)")
@@ -196,7 +196,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     os.makedirs(os.path.join(out, "large_parts"), exist_ok=True)
     os.makedirs(a.work, exist_ok=True)
-    seed = SEED + 5 + a.seed_offset
+    seed = SEED + 6 + a.seed_offset
     wanted = [case_name(n, v) for n, v in CASES]
     if a.cases:
         wanted = [s.strip() for s in a.cases.split(",")]

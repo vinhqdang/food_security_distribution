@@ -393,6 +393,11 @@ of the earlier experiment as a check outside the cases in which the fault was fo
 R, the grids and the one-standard-error margin are set here and are not tuned. They may be changed only for speed, before any test path is used, and
 the change will be stated.
 
+**Changed before any result was seen.** A first run on seed SEED + 5 was stopped and deleted unread, because a review of the code found two faults.
+(a) The candidate called rule D broke ties between loads differently from rule D. (b) The decision of period 0 is the same on every
+path, so with 200 futures one lucky draw would decide a whole case, and the standard errors over paths would not show it. Period 0 now uses 10,000
+futures, the later periods 200 as before. The tests below use seed SEED + 6.
+
 ## 7. Closest work found so far
 
 * Van Steenbergen, Van Heeswijk and Mes, "The stochastic dynamic post-disaster inventory allocation problem with trucks

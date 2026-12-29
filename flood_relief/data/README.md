@@ -1,6 +1,6 @@
 # Public data behind the parameter values
 
-`fetch.py FOLDER` downloads the raw files, `estimate.py FOLDER` writes the numbers in `estimates.txt`. Raw files are not
+`fetch.py FOLDER` downloads the raw files, `estimate.py FOLDER` prints the numbers (saved as `estimates.txt`). Raw files are not
 kept here. One model period is taken as one day (one ration feeds one person for one day).
 
 | Source | Used for | Terms | Main weakness |

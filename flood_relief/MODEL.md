@@ -669,7 +669,7 @@ Average relative savings, bootstrap standard errors in brackets.
 * *Pricing vehicle loss matters much with few trucks.* It saves on average about 20 percent with two and three trucks for 10 villages and 13 percent with seven for 20, also when ties are settled. The safe tie-break does not replace it: added to prices without
   loss it changes nothing (0.0%). With five trucks the average saving is under 1 percent, and in `slow` pricing the loss costs 5.1 percent more than not pricing it. With seven trucks for 10 villages it makes no difference.
 * *The safe rule is better than both forms of mixing where there are ties and few trucks, not everywhere.* (The splits in this paragraph were made after the run.) By fleet size in the 96 cases, safe against proportional: 1.9% (0.3), 3.3% (0.7), 0.4% (0.4) and -0.8% (0.4) with 2, 3, 4 and 5 trucks. In
-  the 67 cases without a tie in period 0 there is no difference on average (-0.3% (0.3)). Single cases go the other way, by up to 9.8 percent. In the four data cases with five trucks both forms of mixing are cheaper than the safe rule, by 1.7% (0.7) and 1.9% (0.7);
+  the 67 cases without a tie in period 0 there is no difference on average (-0.3% (0.3)). Single cases go the other way, by up to 9.8 percent. Averaged over the four data cases with five trucks both forms of mixing are cheaper than the safe rule, by 1.7% (0.7) and 1.9% (0.7) (in `calm` the proportional form is not);
   on the paths of the previous part the average difference to the mixed form was small there.
 * *Proportional against mixed:* 0.4% (0.3) over the 96 cases (computed after the run), no difference shown.
 * *Following the mixture:* where a village has a named action, the integer program follows it in about 75 percent of cases with both forms. In the mixed form about 6 percent of villages on average (up to 17 percent in a case, averaged over the periods)
@@ -695,7 +695,7 @@ that are cut off or lost. This is a search result, not a proof of novelty. The p
 the scenario-based literature, where dependence can enter through the scenarios, must be read before any claim.
 
 **What can be claimed.** The method consists of known parts (Section 5). The candidates for a contribution are the model, the prices of the two kinds of vehicle loss, Proposition 1, and what the
-experiments show about when these matter: in the data cases pricing vehicle loss saves on average 13 to 21 percent (8 to 24 in single cases) when trucks are scarce, and with more trucks under 1 percent (-5 to 5 in single cases); when trucks are scarce, price ties should go to the side that keeps trucks. They rest on parameters that are partly assumed, six periods and at most 20 villages, and the distance to optimal is only
+experiments show about when these matter: in the four data cases tested pricing vehicle loss saves on average 13 to 21 percent (8 to 24 in single cases) when trucks are scarce (two or three for 10 villages, seven for 20), and under 1 percent (-5 to 5 in single cases) with five or seven trucks for 10 villages; when trucks are scarce, price ties should go to the side that keeps trucks. They rest on parameters that are partly assumed, six periods and at most 20 villages, and the distance to optimal is only
 bounded (at most 12 to 36 percent). A referee can hold all of this against the work.
 
 ### References

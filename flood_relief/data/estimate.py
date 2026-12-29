@@ -91,9 +91,10 @@ def headcounts():
     x = pd.DataFrame(rows, columns=["id", "date", "n"]).dropna().groupby(["id", "date"]).n.max().reset_index()
     x["p"], x["gap"] = x.groupby("id").n.shift(), (x.date - x.groupby("id").date.shift()).dt.days
     y = x[(x.gap == 1) & (x.p > 0) & (x.n > 0)]
-    print("  site sizes 10/50/90%%: %s; consecutive-day pairs %d at %d sites; at least doubled %d (%.3f); at most half %d" % (
+    print("  site sizes 10/50/90%%: %s; consecutive-day pairs %d at %d sites; at least doubled %d (%.3f); at most half %d; "
+          "unchanged %.3f" % (
         x[x.n > 0].groupby("id").n.median().quantile([.1, .5, .9]).round().tolist(), len(y), y.id.nunique(),
-        (y.n >= 2 * y.p).sum(), (y.n >= 2 * y.p).mean(), (y.n <= y.p / 2).sum()))
+        (y.n >= 2 * y.p).sum(), (y.n >= 2 * y.p).mean(), (y.n <= y.p / 2).sum(), (y.n == y.p).mean()))
 
 
 for title, fn in (("Rural road reopening, Western Australia 2016-2019", rural_reopening),

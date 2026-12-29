@@ -15,4 +15,4 @@ Rising and falling water, modelled daily discharge of seven floods
   Kabul-Indus, Pakistan 2022: P(rising | falling) 0.12, P(rising | rising) 0.81
   pooled: 0.20 and 0.68, 297 day pairs
 Displacement sites after Cyclone Idai, 23 April to 8 November 2019
-  site sizes 10/50/90%: [114.0, 709.0, 2136.0]; consecutive-day pairs 790 at 122 sites; at least doubled 10 (0.013); at most half 14
+  site sizes 10/50/90%: [114.0, 709.0, 2136.0]; consecutive-day pairs 790 at 122 sites; at least doubled 10 (0.013); at most half 14; unchanged 0.878

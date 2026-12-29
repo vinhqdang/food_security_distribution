@@ -557,6 +557,8 @@ tie-break are 2 to 4 percent cheaper than rule D with 10 villages, where plain f
 rule is not the known remedy. Brown and Smith (2020) break them with the optimal *mixed* solution of the price problem. (d) The seven-truck result of the look-ahead has not been tested on new paths.
 
 **Prices.** For all policies the prices are computed to a relative gap of 0.00001. A case that does not reach it is reported as such.
+*Added before the run:* the search then continues until the value at the solution of the final linear program agrees with that program, because the weights below belong to that solution and not to
+any other near-optimal prices.
 
 **Mixed tie-break.** At the optimal prices each village has several best plans, and a weighted mixture of them uses the shared resources exactly as allowed on average. The weights are the multipliers of the cutting planes in
 the final linear program. In every period each village draws an action from the mixture, given its own information state; a bonus of 0.01 is given to the drawn action, and the usual small integer program

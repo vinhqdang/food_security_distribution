@@ -1,0 +1,18 @@
+Rural road reopening, Western Australia 2016-2019
+  city: n 176, median 0.2 days, mean 0.3; P(over within day k | not before), k = 1, 2, 3: 0.96, 0.71, 0.00; first three days together 0.94; constant daily probability 0.92 (95% 0.83 to 0.98)
+  rural: n 140, median 2.7 days, mean 10.4; P(over within day k | not before), k = 1, 2, 3: 0.24, 0.24, 0.22; first three days together 0.24; constant daily probability 0.09 (95% 0.07 to 0.13)
+  rural, text mentions a closure: n 19, median 11.0 days, mean 23.8; P(over within day k | not before), k = 1, 2, 3: 0.05, 0.00, 0.22; first three days together 0.09; constant daily probability 0.04 (95% 0.03 to 0.08)
+Street closing on flood days, Charleston 2015-2026
+  2108 closures, 345 streets, 108 days with at least 5 streets closed; hours closed 10/50/90%: [1.3, 4.6, 18.6]
+  share of those days a street is closed: ten worst 0.32 to 0.58; mean of these 0.44; quantiles 50/90/95%: [0.01, 0.08, 0.21]
+Rising and falling water, modelled daily discharge of seven floods
+  Taquari-Jacui, Brazil 2024: P(rising | falling) 0.16, P(rising | rising) 0.67
+  Buzi-Pungwe, Mozambique 2019: P(rising | falling) 0.07, P(rising | rising) 0.60
+  Vu Gia-Thu Bon, Viet Nam 2020: P(rising | falling) 0.32, P(rising | rising) 0.67
+  Huong, Viet Nam 2020: P(rising | falling) 0.43, P(rising | rising) 0.58
+  Gianh, Viet Nam 2020: P(rising | falling) 0.14, P(rising | rising) 0.76
+  Red River, Viet Nam 2024: P(rising | falling) 0.24, P(rising | rising) 0.43
+  Kabul-Indus, Pakistan 2022: P(rising | falling) 0.12, P(rising | rising) 0.81
+  pooled: 0.20 and 0.68, 297 day pairs
+Displacement sites after Cyclone Idai, 23 April to 8 November 2019
+  site sizes 10/50/90%: [114.0, 709.0, 2136.0]; consecutive-day pairs 790 at 122 sites; at least doubled 10 (0.013); at most half 14

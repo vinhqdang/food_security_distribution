@@ -291,6 +291,39 @@ safe villages. Grids: c_X in {0, 0.025, 0.05, 0.1, 0.2, 0.4, 0.8}, c_T and c_D i
 Limits: the order exposed, refuge, safe is set by hand from the true parameters; all parameters are invented; the
 stronger rules were found by looking for weaknesses, so a still stronger one may exist.
 
+### Parameters from public flood data (written before running it)
+
+Sources, code and weaknesses are in `data/README.md`, the numbers in `data/estimates.txt`. One period is one day.
+
+| Parameter | Used so far | Data | Used in this test |
+|---|---|---|---|
+| Water, u and v | 0.3, 0.7 | 0.20, 0.68 (seven floods pooled; 0.07 to 0.43 and 0.43 to 0.81) | 0.20, 0.68 |
+| Road closes while water rises, a(1), by village type | 0.15, 0.35, 0.5 | share of flood days a street is closed: 0.08 and 0.21 at the 90% and 95% quantiles, 0.32 to 0.58 (mean 0.44) for the ten worst | safe 0.08, refuge 0.21, exposed 0.44 |
+| Road reopens, b | 0.4 falling, 0.1 rising | rural flood records: 0.24 per day in the first three days, 0.09 as a constant rate; the 19 that mention a closure: 0.09 and 0.04; Virginia: mean 88 hours, about 0.27 | 0.25, 0.10 |
+| Drone lost, l | 0.05, 0.25 | calm: about 1 in 1,000 flights end by parachute, an operator's own figure known here from search summaries only, and not every such landing loses the drone; storm: nothing found | 0.001, 0.25 |
+| Headcount rises, g | 0.05, 0.35 (refuge 0.1, 0.5) | first days not recorded; from day 39 on a site at least doubles on 1.3% of days | unchanged |
+
+**Still assumed:** a(0) (0.02, 0.05, 0.05), the split of b by water, l(1), and g. No source records water and roads together.
+The values of a(1) are a choice guided by the data, not an estimate: the source gives how often a street is closed on a
+flood day, for hours, and not the chance that an open road is cut in a day of rising water. Half of the streets in it are closed on
+about 1% of flood days, so even "safe" here means a street that floods more often than most.
+
+The first draft of this table was corrected after a check and before any run: the road records had been counted once per
+road segment, and street names spelled differently had been counted as different streets.
+
+**Cases**, each with n = 10 and n = 20 and the resources of the base case:
+* `data`: the last column;
+* `data_slow`: roads reopen slowly, b = (0.09, 0.04); `data_fast`: b = (0.40, 0.20);
+* `data_calm`: drones are hardly ever lost, l = (0.001, 0.01);
+* `data_few`: few arrivals, g = 0.013 for all types and both water states.
+
+**Tests**, as for rule D: tuning on 500 paths, then 2,000 new paths with a new seed (SEED + 3).
+1. Correct against permanent road beliefs, rule without charges, h in {1, 2, 5}. The earlier saving was 5 to 8 percent.
+2. Urgent-first against the same rule with ties given to safe villages first and no credit c_X. Both without other charges.
+3. Tuned rule D against fixed prices. The earlier saving was 0 to 9 percent.
+
+A lesson is said to hold in a case if its saving is positive by more than two standard errors.
+
 ## 7. Closest work found so far
 
 * Van Steenbergen, Van Heeswijk and Mes, "The stochastic dynamic post-disaster inventory allocation problem with trucks

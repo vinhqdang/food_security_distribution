@@ -358,6 +358,41 @@ With few arrivals the cost is about 0.3 to 1.3 in all, nobody is hungry for long
 
 The fixed prices stop at the iteration cap with a gap of 0.9 percent (n = 10, data); converged prices give 41.91 instead of 41.86.
 
+### Looking ahead with the whole fleet (written before running it)
+
+**Diagnosis** (400 paths, seed SEED + 4, not used again for tests; n = 10, data). With at most 0, 1, 2 or 3 trucks sent to exposed villages in
+period 0, the price policy costs 36.5, 37.2, 39.4 and 42.9: each further truck does more harm than the one before. Taking
+one, two or three trucks away in periods 1 and 2 adds 3.3, 2.6 and 2.0, so already the first is worth more than its price
+(at most 1.2 and 2.3 a period while water rises, 0 while it falls). With 20 villages one to five missing trucks add 1.7, 2.5, 3.9, 4.7 and 4.0. So
+the fault is not only that the loss of many trucks at once is undercharged; prices that depend on the water alone do not see how many trucks are left.
+
+**Repair: fleet look-ahead (a parallel rollout).** In period t the depot compares joint actions by simulating the rest of the horizon with the
+true fleet, drone and food limits, so a truck that is cut off is missing for every village.
+
+1. *Candidates.* The price policy's choice after adding to each truck option k1 p_i + k2 p_i (sum of p_j over villages j ranked before i),
+   where p_i is the probability that the truck is cut off next period and villages are ranked by what a truck gains there at
+   the prices. The second term counts pairs of trucks cut off together. k1 in {0, 1, 2, 4, 8}, k2 in {0, 10, 30, 100}. Also rule D's choice. Duplicates are dropped.
+2. *Simulation.* From the depot's information state, R = 200 futures, the same random numbers for all candidates. After period t the
+   actions follow a base policy: once fixed prices, once tuned rule D (parameters of `data_cases.csv`). A candidate's value is the lower of its two means.
+3. *Choice.* Start from the base policy whose own continuation is cheaper. Move to the best candidate only if the mean paired saving exceeds
+   one standard error. In the last period the choice is exact and needs no simulation.
+
+With exact means, a policy of this kind costs no more than the better base policy (known result on parallel rollout). With 200 futures
+this is not guaranteed, hence the test. The method is known; its use to price the joint loss of vehicles is what is examined here.
+
+**Fleet-blind version**, to see what matters: the same, but in the simulated futures a truck that is cut off is replaced at once.
+Everything else, including the hunger in the cut-off village, stays.
+
+**Tests** on new paths, seed SEED + 5: 2,000 paths with n = 10, 1,000 with n = 20; the cases `data`, `data_slow`, `data_fast`, `data_calm`, and `base`
+of the earlier experiment as a check outside the cases in which the fault was found.
+1. Look-ahead against fixed prices and against rule D. *The repair works* if it is nowhere worse than either by more than two standard
+   errors and better than fixed prices by more than two in at least three of the four data cases with n = 10.
+2. Fleet-blind against look-ahead. *Seeing the fleet matters* in a case if this difference exceeds two standard errors.
+3. Description: trucks sent to exposed villages in period 0, by policy.
+
+R, the grids and the one-standard-error margin are set here and are not tuned. They may be changed only for speed, before any test path is used, and
+the change will be stated.
+
 ## 7. Closest work found so far
 
 * Van Steenbergen, Van Heeswijk and Mes, "The stochastic dynamic post-disaster inventory allocation problem with trucks

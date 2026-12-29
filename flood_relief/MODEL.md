@@ -617,7 +617,7 @@ Mean cost in the four data cases with three trucks (n = 10) and seven trucks (n 
   end up clearly on the wrong side or between, and there safe saves 8.3% (1.3); in the other ten and in the 67 cases without a tie it changes the average by less than 0.1%. (This split was made after the run.) One of the 67
   (`fast`, mix 6-2-2, four trucks) gains 4.3% although the first period is the same, so ties later in the horizon can matter too.
 * *The mixed tie-break, in the form tested, is not enough with few trucks and 10 villages.* Tested was "Markov random mixing": each village draws for itself in every period. Brown and Smith (2020) name two more forms and use
-  another, proportional assignment, in their own examples; the next part tests it. With three trucks and data values the mixed form is better than plain prices (4.6% (0.9)) but dearer than the safe rule (7.5% (1.4)); with 20 villages
+  another, proportional assignment, in their own examples; the next part tests it. With three trucks and data values the mixed form saves 4.6% (0.9) against plain prices, and the safe rule saves 7.5% (1.4) against the mixed form; with 20 villages
   no difference between mixed and safe is shown (1.3% (1.0)). These three figures were computed after the run. A likely reason, not tested: the mixture uses the vehicles as allowed *on average*, and at a tie it still sends trucks where they may be
   cut off together. This does not contradict Brown and Smith, whose result is for a growing number of items, one shared resource and no loss of it.
 * *The safe rule does not always win* (more on this in the next part). Against mixed it is clearly worse in 1 of the 96 cases (2.8% (1.4)) and, outside Part A, in `slow` with five trucks (3.5% (1.0)) and with seven (0.7% (0.3)).

@@ -359,8 +359,8 @@ With few arrivals the cost is about 0.3 to 1.3 in all, nobody is hungry for long
 * **Lesson 2 (urgent first) holds with 20 villages at every horizon.** With 10 villages the gain is at most 2.4 percent and exceeds two
   standard errors at one or two horizons out of three, and at none when roads reopen slowly.
 * **The price policy is not reliably better.** It costs 5 to 8 percent less than rule D with 20 villages and 2 to 12 percent more with 10
-  (three of the four differences are beyond two standard errors). The saving of 0 to 9 percent above does not carry over. *In doubt since the ties were found:* with 10 villages these fixed prices lose to a price tie
-  broken the wrong way; see "Confirmation with exact prices".
+  (three of the four differences are beyond two standard errors). The saving of 0 to 9 percent above does not carry over. *Later corrected:* with 10 villages these fixed prices lose because a price tie
+  is broken the wrong way; with ties broken toward safety they are 3.2 to 5.5 percent cheaper than rule D ("Confirmation with exact prices").
 
 **Follow-up, decided after seeing these results** (`results/data_followup.txt`), so to be read as explanation, not as a test.
 * *Why the price policy loses with 10 villages:* its first move. With the data values it sends all three trucks to the exposed villages in
@@ -577,6 +577,55 @@ and `base`), 2,000 new paths: plain, safe, mixed, rule D, and with n = 10 the lo
    otherwise no difference is shown.
 4. *Looking ahead adds something at a given fleet size:* look-ahead against safe, over the four data cases, for M = 2, 3, 5 and 7 separately. Four tests, so a value must exceed 2.5 standard errors (Bonferroni, two-sided 5%).
 
+#### Results (`results/confirm.txt`; all 118 price searches reached the tolerance)
+
+Average relative savings, bootstrap standard errors in brackets.
+
+| Test | Comparison | Result | Holds |
+|---|---|---|---|
+| 1 | safe against rule D, n = 10 | 4.6% (0.8); each of the four cases clearly positive, 3.2 to 5.5% | yes |
+| 1 | safe against rule D, n = 20 | 6.5% (0.7); each of the four cases clearly positive, 5.0 to 8.0% | yes |
+| 2 | safe against risky, 29 tie cases | 8.8% (1.3); clearly worse in none | yes |
+| 2 | the same without M = 3, 9 tie cases | 11.6% (1.3); clearly worse in none | yes |
+| 2 | safe against plain, 96 cases | 1.7% (0.3); without M = 3: 0.7% (0.1) | yes |
+| 3 | safe against mixed, 96 cases | 1.5% (0.4) | simple rule better |
+| 3 | safe against mixed, 29 tie cases | 4.3% (1.0) | simple rule better |
+| 4 | look-ahead against safe, M = 2 | 1.0% (0.5), below 2.5 standard errors | no |
+| 4 | look-ahead against safe, M = 3 | 1.6% (0.4) | yes |
+| 4 | look-ahead against safe, M = 5 | 4.0% (0.5) | yes |
+| 4 | look-ahead against safe, M = 7 | 0.1% (0.5) | no |
+
+Mean cost in the four data cases with three trucks (n = 10) and seven trucks (n = 20):
+
+| Case | plain | mixed | safe | rule D | look-ahead | lower bound |
+|---|---|---|---|---|---|---|
+| n10 data | 42.4 | 40.5 | 37.6 | 39.5 | 37.1 | 26.6 |
+| n10 slow | 50.2 | 47.3 | 41.9 | 44.3 | 41.0 | 31.4 |
+| n10 fast | 33.8 | 32.7 | 31.4 | 33.1 | 31.0 | 20.7 |
+| n10 calm | 30.6 | 28.9 | 26.8 | 27.7 | 26.4 | 20.5 |
+| n20 data | 69.2 | 68.0 | 66.8 | 71.7 | | 52.9 |
+| n20 slow | 77.8 | 79.4 | 77.8 | 81.9 | | 63.1 |
+| n20 fast | 55.7 | 54.5 | 54.4 | 57.9 | | 40.4 |
+| n20 calm | 49.5 | 49.0 | 48.4 | 52.6 | | 41.8 |
+
+**Reading (this replaces the earlier conclusions about fixed prices).**
+* *Prices beat the best simple rule we know of also with 10 villages, once ties go to the safe side.* The finding "not better than rule D with 10 villages" was an effect of the tie:
+  plain fixed prices are again dearer than rule D there. Rule D was tuned on 500 paths per case; the safe rule has one number, 0.02, fixed before this run for all cases.
+* *Ties:* the same 29 of the 96 cases as before, now with exact prices: 5, 20, 4 and 0 of 24 with 2, 3, 4 and 5 trucks. They are a matter of three trucks in this design. In 19 of the 29 plain fixed prices
+  end up clearly on the wrong side or between, and there safe saves 8.3% (1.3); in the other ten and in the 67 cases without a tie it changes the average by less than 0.1%. (This split was made after the run.)
+* *The mixed tie-break is not enough here.* With three trucks and data values it is better than plain prices (4.6% (0.9)) but dearer than the safe rule (7.5% (1.4), both described after the run). A likely reason, not tested: the mixture uses
+  the vehicles as allowed *on average*, and at a tie it still sends trucks where they may be cut off together. This does not contradict Brown and Smith (2020), whose result is for a growing number of
+  items, one shared resource and no loss of it. Two cautions: the mixture says nothing about states that it never reaches (up to about a sixth of the villages in the last period in two cases checked), and the
+  integer program often cannot follow the draws.
+* *The safe rule does not always win.* Against mixed it is clearly worse in 1 of the 96 cases (2.8% (1.4)) and, outside Part A, in `slow` with five trucks (3.5% (1.0)) and with seven (0.7% (0.3)).
+* *Looking ahead* adds 2 to 4 percent with three and five trucks. With seven trucks nothing is found. With two trucks the 1.0% is not beyond the threshold, so the earlier "about 2 percent with two to five trucks" is supported for
+  three and five trucks and for the average only. In no case is it clearly worse than the safe rule. No trend in the fleet size is claimed.
+* *Distance to optimal:* in the 22 cases of Parts B and C at most 12 to 36 percent of the cost of the best policy tested could still be saved (cost minus bound, divided by cost; largest with two trucks). How much of that is the bound's looseness is unknown.
+
+*Limits.* All of this holds for this family of parameters, partly assumed, with six periods, 10 or 20 villages of three types and one starting state. Standard errors cover the random paths,
+not the choice of cases; the look-ahead uses one seed for its simulated futures, and another seed moved mean costs by up to 1.1 in an earlier check. Tests 1 to 3 carry no allowance for multiple testing. The cases of Parts A to C are
+those of earlier experiments, on new paths: this confirms the findings for those cases and does not extend them.
+
 ## 7. Closest work found so far
 
 * Van Steenbergen, Van Heeswijk and Mes (2025; read in full in the arXiv version): multi-period allocation of scarce relief with trucks and drones,
@@ -595,7 +644,7 @@ the scenario-based literature, where dependence can enter through the scenarios,
 
 **What can be claimed.** The method consists of known parts (Section 5). The candidates for a contribution are the model, the prices of the two kinds of vehicle loss, Proposition 1, and what the
 experiments show about when these matter. They rest on parameters that are partly assumed, six periods and at most 20 villages, and the distance to optimal is only
-bounded (12 to 29 percent). A referee can hold all of this against the work.
+bounded (at most 12 to 36 percent). A referee can hold all of this against the work.
 
 ### References
 

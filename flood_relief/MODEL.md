@@ -496,8 +496,8 @@ evidence for the value of seeing the fleet.
 
 **What remains.** (a) Prices alone do not distinguish sending all trucks into danger from sending them to safety, although the simulated costs differ by about 10%; a tie-break toward safety removes most of
 that loss at no computing cost. (b) Beyond that, the look-ahead saves about 2% with two to five trucks and nothing with seven. Against the tie-break policy the rule of test 1 would be met (2.0 points (0.6)
-between two and seven trucks), but savings with two, three and five trucks cannot be told apart, and this comparison was chosen after seeing the results. Both points need new paths before they are
-claimed. With n = 10 there are three refuge and three exposed villages, and whether the tie at three trucks depends on that mix is not known.
+between two and seven trucks), but savings with two, three and five trucks cannot be told apart, and this comparison was chosen after seeing the results. Both points needed new paths before they could
+be claimed; these follow in the next part. With n = 10 there are three refuge and three exposed villages, and whether the tie at three trucks depends on that mix is not known.
 
 ### Are such ties common, and does breaking them toward safety help? (written before running it)
 
@@ -515,6 +515,26 @@ Policies: fixed prices; fixed prices with the tie-break toward safety (0.02) and
 4. *Looking ahead adds something* if its relative saving against the safe tie-break, averaged over the 24 `data` cases, exceeds two standard errors.
 
 The weight 0.02 is kept from the runs above and not tuned. Ties by M, by mix and by parameters are reported as description.
+
+**Results** (`results/tie_cases.txt`; bootstrap standard errors in brackets, which cover the simulated paths, not the choice of cases). All four tests hold.
+
+| Test | Result | Verdict |
+|---|---|---|
+| 1. Ties are common | 29 of 96 cases (24 needed) | holds |
+| 2. Safety is the right side | 8.0% (0.8) saved against the risky side; worse in 0 of 29 | holds |
+| 3. The rule is worth adding | 0.8% (0.1) saved against fixed prices | holds |
+| 4. Looking ahead adds something | 1.8% (0.3) saved against the safe tie-break | holds |
+
+*What the averages hide (description, not tested).*
+* Ties sit at particular fleet sizes: 5, 20, 4 and 0 of 24 cases with 2, 3, 4 and 5 trucks. The four parameter sets share the same mixes, so the 96 cases are not 96 independent pieces of evidence.
+* The 0.8% of test 3 comes from few cases. In 13 of the 29 ties plain fixed prices already take the bad side, and there the rule saves 5.6% (1.0), between 1.6 and 15.8%. In the other 16 they
+  happen to take the good side and the rule changes nothing (0.0%), nor does it in the 67 cases without a tie (0.0%; at worst 0.3% more cost, in one case). The rule is a cheap protection against
+  an occasional large loss, not a steady gain.
+* The look-ahead beats the safe tie-break by more than two standard errors in 11 of 24 cases and is never worse by that much; single savings run from -1.1 to 5.9%.
+
+*Limits.* All cases have ten villages, seven drones and the same food. The weight 0.02, the threshold 0.01 and the thresholds of the tests were chosen by us before the run. The fixed prices are found to
+a tolerance of 0.001; with a tighter one (0.00001) some comparisons of the previous experiment moved by up to 1.4 in mean cost at two and five trucks (seven was not finished), and the side taken in a tie
+can flip. Which side plain fixed prices take in a tie is thus an accident of the computation. This experiment was not rerun with tighter prices.
 
 ## 7. Closest work found so far
 

@@ -200,8 +200,8 @@ total hunger cost. "Saving" is how much less the re-priced policy costs.
   ahead, and when a load of 6 and a load of 12 cost the same over that horizon it takes 6. This was found after the
   results were known. Six simple rules were then run (horizon 1, 2 or to the end; ties to the smaller or the larger load), all listed
   in `large_lookahead.txt`. The table shows the best of the six in each case, chosen on the same paths, which favours the
-  simple rules. **Against these the saving is 4 to 19 percent**, more than four standard errors in every case. This is the
-  comparison to quote.
+  simple rules. Against these the saving is 4 to 19 percent. **Do not quote either
+  figure**: these six rules share a second weakness, and the valid comparison is with rule D at the end of this section.
 * **Re-pricing itself adds little.** Fixed prices are within 2 percent in seven cases, with differences below two standard
   errors. The clear exception is n = 20, base (3.2, standard error 0.9). The gain comes from pricing trucks, drones and
   food at all, not from repeating the calculation.
@@ -216,9 +216,9 @@ total hunger cost. "Saving" is how much less the re-priced policy costs.
 Limits. Some re-pricing decisions missed the price tolerance (0.2 to 10 percent of them per case); this can only make the
 re-priced policy differ from its ideal version, not invalidate its cost. Two comparison cells are recomputed with
 a longer optimisation: n = 20 with twice the food and wrong road beliefs (120.3 becomes 120.5, 18 decisions still above
-tolerance), and n = 10 with strong water and no vehicle-loss prices (still running; `large_retry.txt`). A re-pricing decision takes 2 to 5 seconds. All parameters are invented.
+tolerance), and n = 10 with strong water and no vehicle-loss prices (unchanged at 137.1). See `large_retry.txt`. A re-pricing decision takes 2 to 5 seconds. All parameters are invented.
 
-Open: real flood data; why the gain is largest when trucks are plentiful.
+Open: real flood data.
 
 ### Next comparison: simple rules that charge for risk (written before running it)
 
@@ -261,6 +261,35 @@ safe villages. Grids: c_X in {0, 0.025, 0.05, 0.1, 0.2, 0.4, 0.8}, c_T and c_D i
   Fixed prices stand in for the re-priced policy, which is too slow for 2,000 paths and costs about the same or less.
 * **Second comparison:** tuned rule D against the re-priced policy on the 500 earlier paths.
 * **Changing roads, measured again:** rule D without charges, with correct and with permanent road beliefs, on the new paths.
+
+**Results of rule D** (`results/urgent_rule.txt`). Standard errors in brackets. This is the comparison to quote.
+
+| Case | Fixed prices | Rule D | Difference, 2,000 new paths | Saving of fixed prices | Saving of re-priced policy, 500 earlier paths |
+|---|---|---|---|---|---|
+| n = 10, base | 50.2 | 52.6 | 2.34 (0.47) | 4.5% | 7.8% (4.37, 0.89) |
+| n = 10, twice the trucks | 32.8 | 33.0 | 0.10 (0.31) | 0.3% | 0.4% (0.15, 0.63) |
+| n = 10, twice the food | 45.5 | 49.6 | 4.16 (0.38) | 8.4% | 8.9% (4.69, 0.82) |
+| n = 10, strong water | 124.6 | 132.5 | 7.87 (0.66) | 5.9% | 4.1% (5.63, 1.20) |
+| n = 20, base | 87.9 | 92.4 | 4.50 (0.62) | 4.9% | 6.1% (6.17, 1.14) |
+| n = 20, twice the trucks | 59.5 | 65.5 | 5.95 (0.48) | 9.1% | 8.6% (6.10, 0.99) |
+| n = 20, twice the food | 80.5 | 85.1 | 4.57 (0.57) | 5.4% | 6.2% (5.91, 1.15) |
+| n = 20, strong water | 230.7 | 238.9 | 8.16 (0.85) | 3.4% | 4.8% (12.15, 1.74) |
+
+* **The price policy costs 3 to 9 percent less in seven of eight cases, and is level in one** (n = 10 with twice the trucks). The
+  seven differences are at least 4.9 standard errors. The former gains of 16 and 19 percent with twice the trucks were
+  mostly the tie rule; 0.3 and 9 percent remain.
+* **Serving threatened villages first is most of what matters when trucks are plentiful.** It is one line of advice: before
+  the water rises, send food where the road is about to close, not where it stays open. The price policy finds this
+  without being told.
+* **Changing roads matter.** For the same rule, correct instead of permanent road beliefs save 5 to 8 percent, in all
+  eight cases and at every horizon. This replaces the 3 to 10 percent above.
+* **Charging a simple rule for vehicle risk does not help it.** Tuning set c_T and c_D to zero in all eight cases. The price
+  policies do lose from ignoring vehicle loss (above), so this holds for the simple rules only.
+* Tuning is itself noisy: with n = 10 and strong water the rule without charges did slightly better on the new paths than the tuned
+  one. Taking the best of rule D and its no-charge versions on the test paths leaves savings of 0.3 to 9.1 percent.
+
+Limits: the order exposed, refuge, safe is set by hand from the true parameters; all parameters are invented; the
+stronger rules were found by looking for weaknesses, so a still stronger one may exist.
 
 ## 7. Closest work found so far
 

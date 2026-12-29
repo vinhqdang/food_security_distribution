@@ -1,0 +1,58 @@
+Rule D of MODEL.md section 6 ("Urgent villages first"): a simple rule that serves threatened villages first.
+
+Option cost = expected hunger of this period and the next h with no later deliveries + c_T P(truck cut off next period)
++ c_D P(drone lost) + c_F load - c_X load P(road open and closed next period) for trucks. Ties between villages go to
+exposed, then refuge, then safe villages; ties within a village to the larger load. Joint choice exact, true limits.
+Tuning: 500 paths, seed SEED + 1. Final test: 2,000 new paths, seed SEED + 2, against fixed_price run on the same paths;
+and the 500 paths of run_large.py against the stored re-priced costs. Also on the new paths: the same rule without
+charges, with correct and with permanent-road beliefs, for each h.
+Writes ../results/urgent_rule.txt, .csv, urgent_rule_tuning.csv and large_parts/<case>_urgent_rule.npz.
+
+n10_base: h=1 c_X=0 c_T=0 c_D=0 c_F=0, tuning mean 50.974
+   new paths: rule D 52.578, fixed_price 50.235, D minus fixed 2.344 (0.473), fixed lower by 4.5%
+   old paths: rule D 56.258, reprice 51.892, D minus reprice 4.366 (0.886), reprice lower by 7.8%
+   no charges, h=1: correct road belief 52.578, permanent roads 57.111, difference 4.532 (0.461)
+   no charges, h=2: correct road belief 52.495, permanent roads 56.672, difference 4.178 (0.459)
+   no charges, h=5: correct road belief 52.869, permanent roads 56.582, difference 3.713 (0.464)
+n10_trucks2: h=5 c_X=0.4 c_T=0 c_D=0 c_F=0, tuning mean 32.978
+   new paths: rule D 32.953, fixed_price 32.849, D minus fixed 0.104 (0.309), fixed lower by 0.3%
+   old paths: rule D 34.934, reprice 34.786, D minus reprice 0.148 (0.633), reprice lower by 0.4%
+   no charges, h=1: correct road belief 33.472, permanent roads 36.384, difference 2.912 (0.267)
+   no charges, h=2: correct road belief 33.601, permanent roads 35.757, difference 2.156 (0.273)
+   no charges, h=5: correct road belief 33.014, permanent roads 35.474, difference 2.461 (0.268)
+n10_food2: h=2 c_X=0.2 c_T=0 c_D=0 c_F=0.002, tuning mean 47.734
+   new paths: rule D 49.629, fixed_price 45.468, D minus fixed 4.160 (0.383), fixed lower by 8.4%
+   old paths: rule D 52.998, reprice 48.306, D minus reprice 4.692 (0.824), reprice lower by 8.9%
+   no charges, h=1: correct road belief 50.090, permanent roads 54.686, difference 4.596 (0.484)
+   no charges, h=2: correct road belief 49.688, permanent roads 53.995, difference 4.308 (0.479)
+   no charges, h=5: correct road belief 49.905, permanent roads 53.957, difference 4.052 (0.480)
+n10_strong: h=5 c_X=0.4 c_T=0 c_D=0 c_F=0, tuning mean 127.352
+   new paths: rule D 132.472, fixed_price 124.600, D minus fixed 7.873 (0.662), fixed lower by 5.9%
+   old paths: rule D 136.930, reprice 131.296, D minus reprice 5.634 (1.198), reprice lower by 4.1%
+   no charges, h=1: correct road belief 131.554, permanent roads 139.538, difference 7.985 (0.646)
+   no charges, h=2: correct road belief 132.246, permanent roads 139.141, difference 6.894 (0.668)
+   no charges, h=5: correct road belief 132.204, permanent roads 139.393, difference 7.188 (0.643)
+n20_base: h=2 c_X=0.1 c_T=0 c_D=0 c_F=0.03, tuning mean 88.752
+   new paths: rule D 92.408, fixed_price 87.912, D minus fixed 4.495 (0.619), fixed lower by 4.9%
+   old paths: rule D 101.316, reprice 95.148, D minus reprice 6.168 (1.141), reprice lower by 6.1%
+   no charges, h=1: correct road belief 92.441, permanent roads 99.846, difference 7.404 (0.599)
+   no charges, h=2: correct road belief 92.762, permanent roads 99.555, difference 6.793 (0.623)
+   no charges, h=5: correct road belief 95.460, permanent roads 100.261, difference 4.801 (0.680)
+n20_trucks2: h=2 c_X=0.05 c_T=0 c_D=0 c_F=0.002, tuning mean 63.468
+   new paths: rule D 65.466, fixed_price 59.518, D minus fixed 5.949 (0.480), fixed lower by 9.1%
+   old paths: rule D 70.968, reprice 64.872, D minus reprice 6.096 (0.994), reprice lower by 8.6%
+   no charges, h=1: correct road belief 65.641, permanent roads 70.429, difference 4.787 (0.396)
+   no charges, h=2: correct road belief 65.755, permanent roads 69.684, difference 3.929 (0.398)
+   no charges, h=5: correct road belief 66.342, permanent roads 69.975, difference 3.633 (0.416)
+n20_food2: h=2 c_X=0.1 c_T=0 c_D=0 c_F=0, tuning mean 82.112
+   new paths: rule D 85.088, fixed_price 80.523, D minus fixed 4.565 (0.570), fixed lower by 5.4%
+   old paths: rule D 94.892, reprice 88.984, D minus reprice 5.908 (1.153), reprice lower by 6.2%
+   no charges, h=1: correct road belief 86.413, permanent roads 93.593, difference 7.179 (0.622)
+   no charges, h=2: correct road belief 85.498, permanent roads 93.272, difference 7.774 (0.654)
+   no charges, h=5: correct road belief 86.170, permanent roads 93.228, difference 7.058 (0.659)
+n20_strong: h=2 c_X=0.1 c_T=0 c_D=0 c_F=0.03, tuning mean 233.266
+   new paths: rule D 238.856, fixed_price 230.698, D minus fixed 8.157 (0.846), fixed lower by 3.4%
+   old paths: rule D 252.742, reprice 240.594, D minus reprice 12.148 (1.743), reprice lower by 4.8%
+   no charges, h=1: correct road belief 238.932, permanent roads 256.921, difference 17.989 (0.907)
+   no charges, h=2: correct road belief 238.740, permanent roads 256.264, difference 17.524 (0.934)
+   no charges, h=5: correct road belief 240.395, permanent roads 257.246, difference 16.851 (0.957)

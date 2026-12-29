@@ -430,6 +430,33 @@ confirmations. That a small fleet gains more than a large one is not shown: n = 
 fleet-aware prices and penalties and changes every decision; in `base` with n = 10 it is worse than fixed prices, so there its loss shows a bad policy rather than a gain of the
 look-ahead. Avoiding exposed villages in period 0 is not the whole story either: rule D does so too with n = 10 and still costs more.
 
+### Does a smaller fleet gain more? (written before running it)
+
+**Question.** Is looking ahead with the whole fleet worth more when there are fewer trucks? The comparison of n = 10 with n = 20 above cannot tell, since more
+than the fleet differs there.
+
+**Setup.** n = 10; cases `data`, `data_slow`, `data_fast`, `data_calm`; only the number of trucks changes, M in {2, 3, 5, 7}. Drones, food, villages, chances and the random
+numbers of a path stay the same. The fixed prices are computed again and rule D is tuned again for every M (500 paths, seed SEED + 1, procedure of `run_data_cases.py`).
+3,000 new paths, seed SEED + 7, common to all cases and all M. Policies: look-ahead, fleet-blind look-ahead, fixed prices, rule D, all as above.
+A second series repeats `data` with twice the food (F0 and F), because with more trucks food may become the bottleneck instead of trucks.
+
+**Measures.** For each M, the relative saving s(M) = 1 - mean cost of look-ahead / mean cost of fixed prices, averaged over the four cases, and in the same way
+b(M) = 1 - mean cost of look-ahead / mean cost of fleet-blind. Standard errors by bootstrap over paths (2,000 draws), one draw of paths being used for all cases, policies and M together.
+
+**Tests.**
+1. *A smaller fleet gains more* if s(2) - s(7) exceeds two standard errors and no step from one M to the next larger one raises s by more than two standard errors.
+2. *The reason is the loss of trucks* if the same holds for b.
+3. If s(7) - s(2) exceeds two standard errors, the opposite holds. In every other case the question stays open.
+
+Absolute savings, each case alone and the series with twice the food are reported as description. If the absolute savings point the other way from s, the claim must
+name the relative saving. Trucks sent to exposed villages in period 0 are reported next to the number of refuge villages, but are not evidence for the claim: once there are more
+trucks than refuge villages, some must go elsewhere whatever the policy thinks.
+
+**Known limits, noted before the run.** (a) With seven trucks and the usual food, food is the bottleneck: trucks are rarely all in use after period 0 and their fixed price is
+zero in `data`. A small b(7) is then close to automatic, so test 2 alone says little more than that spare trucks make losses harmless. The series with twice the food, where trucks stay
+scarce for longer, shows whether the pattern needs a shift from truck to food shortage. (b) The search for fixed prices stops with a small remaining gap for M = 2 and 3
+(0.004 and 0.009 in `data`; tolerance 0.001) and none for M = 5 and 7. A slightly weaker comparison policy at small M would favour the claim.
+
 ## 7. Closest work found so far
 
 * Van Steenbergen, Van Heeswijk and Mes, "The stochastic dynamic post-disaster inventory allocation problem with trucks

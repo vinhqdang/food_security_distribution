@@ -413,6 +413,8 @@ futures, the later periods 200 as before. The tests use seed SEED + 6.
 | n = 20 calm | -0.67 (0.90), -1.4% | -4.95 (0.60), -9.6% | 0.88 (0.90) | 1 / 7 / 7 / 1 |
 | n = 20 base | -1.46 (0.55), -1.6% | -6.12 (0.78), -6.5% | 1.59 (0.53) | 1 / 1 / 1 / 1 |
 
+*Read with the correction under "Why three trucks: a tie" below: most of the saving against fixed prices with n = 10 comes from a tie in the fixed prices, not from the look-ahead.*
+
 1. *The repair works* by the rule set above, just at its threshold: nowhere worse than either policy, and better than fixed prices by more than two standard
    errors in three of the four data cases with n = 10 (not in `fast`). It is better than rule D by more than two in all ten cases. Against
    fixed prices with n = 20 only `base` is clear.
@@ -456,6 +458,46 @@ trucks than refuge villages, some must go elsewhere whatever the policy thinks.
 zero in `data`. A small b(7) is then close to automatic, so test 2 alone says little more than that spare trucks make losses harmless. The series with twice the food, where trucks stay
 scarce for longer, shows whether the pattern needs a shift from truck to food shortage. (b) The search for fixed prices stops with a small remaining gap for M = 2 and 3
 (0.004 and 0.009 in `data`; tolerance 0.001) and none for M = 5 and 7. A slightly weaker comparison policy at small M would favour the claim.
+
+**Results** (`results/fleet_size.txt`; averages over the four cases, bootstrap standard errors in brackets).
+
+| M | s: saving against fixed prices | b: saving against fleet-blind | fixed prices minus look-ahead |
+|---|---|---|---|
+| 2 | 1.6% (0.4) | 1.4% (0.4) | 0.78 (0.18) |
+| 3 | 12.1% (1.3) | 11.7% (1.3) | 4.74 (0.53) |
+| 5 | 1.8% (0.4) | 1.2% (0.3) | 0.46 (0.09) |
+| 7 | -0.5% (0.4) | -0.1% (0.1) | -0.13 (0.09) |
+
+s(2) - s(7) is 2.1 points (0.6), but s rises by 10.5 points (1.3) from two trucks to three, and b does the same. Tests 1, 2 and 3 all fail: *the question stays open*, and the claim that a
+smaller fleet gains more may not be made. In `data` with seven trucks the look-ahead is worse than fixed prices by 0.57 (0.15), 2.4%, so it is not "never worse".
+Twice the food gives the same shape: 1.3, 4.5, 0.7 and -0.8%.
+
+### Why three trucks: a tie (found after the results, `results/tie_break.txt`)
+
+With three trucks the fixed prices value "all trucks to exposed villages" and "all trucks to refuge villages" in period 0 within 0.001 of each other (of 35 to 59) in all four cases. The policy
+picks one arbitrarily, and it is the bad one. Such ties are to be expected when prices are optimal, and more exact prices do not remove them: with a gap below 0.00001 the choice in
+the four cases is still the bad one, while in `data` with twice the food it flips from the good to the bad one.
+
+*Fixed prices with a tie-break*: 0.02 times the chance that the truck is cut off is added to each option, which is small next to the priced costs and settles mainly ties. On the same paths:
+
+| M | tie-break against fixed prices | look-ahead against tie-break |
+|---|---|---|
+| 2 | 0.1% (0.0) | 1.5% (0.4) |
+| 3 | 10.2% (1.3) | 2.1% (0.4) |
+| 5 | -0.1% (0.0) | 1.9% (0.4) |
+| 7 | 0.0% (0.0) | -0.5% (0.4) |
+
+A weight of 0.1 gives nearly the same. A tie-break toward risk (-0.02) with two trucks in `calm` costs 8.0 (0.7) more, 24%.
+
+**Correction of the look-ahead results above.** The savings of 9 to 12% with n = 10 were measured correctly but are mostly not due to looking ahead with the whole fleet. On the same paths, against fixed
+prices with the tie-break, the look-ahead saves 2.9% (`data`, difference 1.14 (0.27)), 2.4% (`slow`, 1.05 (0.29)), 0.1% (`fast`, 0.04 (0.20)) and 2.1% (`calm`, 0.58 (0.15)), and in `base` it is 0.8% worse
+(0.38 (0.32)). With n = 20 no difference reaches two standard errors in either direction. The fleet-blind version starts from the same fixed prices, so its loss at three trucks is not clean
+evidence for the value of seeing the fleet.
+
+**What remains.** (a) Prices alone do not distinguish sending all trucks into danger from sending them to safety, although the simulated costs differ by about 10%; a tie-break toward safety removes most of
+that loss at no computing cost. (b) Beyond that, the look-ahead saves about 2% with two to five trucks and nothing with seven. Against the tie-break policy the rule of test 1 would be met (2.0 points (0.6)
+between two and seven trucks), but savings with two, three and five trucks cannot be told apart, and this comparison was chosen after seeing the results. Both points need new paths before they are
+claimed. With n = 10 there are three refuge and three exposed villages, and whether the tie at three trucks depends on that mix is not known.
 
 ## 7. Closest work found so far
 

@@ -155,7 +155,7 @@ the new prices for the decision of period t only, and repeats the step in the ne
 ## 6. Experiments
 
 This section is a log in the order in which things were done, so that it stays visible what was planned before a run and what was found after it. Later parts correct
-earlier ones. *Standing results* are in "Confirmation with exact prices" at the end; every earlier comparison with "fixed prices" uses prices that leave ties to chance and were
+earlier ones. *Standing results* are in the last two parts, "Confirmation with exact prices" and "Two open points"; every earlier comparison with "fixed prices" uses prices that leave ties to chance and were
 sometimes not fully optimised. The same holds for the re-priced policies, and so for what they say about pricing vehicle loss. All of these must be read with that in mind. "Gap" of a price search always means (upper value - best value) / best value.
 
 ### First numbers: three villages
@@ -590,7 +590,7 @@ Average relative savings, bootstrap standard errors in brackets.
 | 2 | safe against risky, 29 tie cases | 8.8% (1.3); clearly worse in none | yes |
 | 2 | the same without M = 3, 9 tie cases | 11.6% (1.3); clearly worse in none | yes |
 | 2 | safe against plain, 96 cases | 1.7% (0.3); without M = 3: 0.7% (0.1) | yes |
-| 3 | safe against mixed, 96 cases | 1.5% (0.4) | simple rule better than this form of mixing |
+| 3 | safe against mixed, 96 cases | 1.5% (0.4) | simple rule better than this form of mixing (see also the next part) |
 | 3 | safe against mixed, 29 tie cases | 4.3% (1.0) | simple rule better |
 | 4 | look-ahead against safe, M = 2 | 1.0% (0.5), below 2.5 standard errors | no |
 | 4 | look-ahead against safe, M = 3 | 1.6% (0.4) | yes |
@@ -617,13 +617,13 @@ Mean cost in the four data cases with three trucks (n = 10) and seven trucks (n 
   end up clearly on the wrong side or between, and there safe saves 8.3% (1.3); in the other ten and in the 67 cases without a tie it changes the average by less than 0.1%. (This split was made after the run.) One of the 67
   (`fast`, mix 6-2-2, four trucks) gains 4.3% although the first period is the same, so ties later in the horizon can matter too.
 * *The mixed tie-break, in the form tested, is not enough with few trucks and 10 villages.* Tested was "Markov random mixing": each village draws for itself in every period. Brown and Smith (2020) name two more forms and use
-  another, proportional assignment, in their own examples; see the next part. With three trucks and data values the mixed form is better than plain prices (4.6% (0.9)) but dearer than the safe rule (7.5% (1.4)); with 20 villages
+  another, proportional assignment, in their own examples; the next part tests it. With three trucks and data values the mixed form is better than plain prices (4.6% (0.9)) but dearer than the safe rule (7.5% (1.4)); with 20 villages
   no difference between mixed and safe is shown (1.3% (1.0)). These three figures were computed after the run. A likely reason, not tested: the mixture uses the vehicles as allowed *on average*, and at a tie it still sends trucks where they may be
   cut off together. This does not contradict Brown and Smith, whose result is for a growing number of items, one shared resource and no loss of it.
-* *The safe rule does not always win.* Against mixed it is clearly worse in 1 of the 96 cases (2.8% (1.4)) and, outside Part A, in `slow` with five trucks (3.5% (1.0)) and with seven (0.7% (0.3)).
+* *The safe rule does not always win* (more on this in the next part). Against mixed it is clearly worse in 1 of the 96 cases (2.8% (1.4)) and, outside Part A, in `slow` with five trucks (3.5% (1.0)) and with seven (0.7% (0.3)).
 * *Looking ahead* adds 1.6 percent with three trucks and 4.0 percent with five. With seven trucks nothing is found. With two trucks the 1.0% is not beyond the threshold, so the earlier "about 2 percent with two to five trucks"
   is supported for three and five trucks only. In no case is it clearly worse than the safe rule. No trend in the fleet size is claimed.
-* *Distance to optimal:* in the 22 cases of Parts B and C at most 12 to 36 percent of the cost of the best policy tested could still be saved (cost minus bound, divided by cost; largest with two trucks). How much of that is the bound's looseness is unknown.
+* *Distance to optimal:* in the 22 cases of Parts B and C at most 12 to 36 percent of the cost of the best policy tested could still be saved (cost minus bound, divided by cost; largest with two trucks; bounds in `results/open_points.csv`). How much of that is the bound's looseness is unknown.
 
 *Limits.* All of this holds for this family of parameters, partly assumed, with six periods, 10 or 20 villages of three types and one starting state. Standard errors cover the random paths,
 not the choice of cases; the look-ahead uses one seed for its simulated futures, and another seed moved mean costs by up to 1.1 in an earlier check. Tests 1 to 3 carry no allowance for multiple testing. The cases of Parts A to C are
@@ -649,6 +649,33 @@ without a price for loss. The output also gives the lower bound of each case, ho
 6. *Pricing vehicle loss still saves once ties are settled:* safe against the safe version without a price for loss, over the four data cases, for n = 10 with M = 2, 3, 5 and 7 and for n = 20. Five tests, 2.6 standard errors. Where it
    fails, no saving from pricing loss is claimed for that fleet size.
 
+#### Results (`results/open_points.txt`; all price searches reached the tolerance)
+
+Average relative savings, bootstrap standard errors in brackets.
+
+| Test | Comparison | Result | Verdict |
+|---|---|---|---|
+| 5 | safe against proportional, 96 cases | 1.2% (0.3) | safe better |
+| 5 | safe against proportional, 29 tie cases | 4.7% (0.7) | safe better |
+| 5 | safe against proportional, n = 20, four data cases | 0.2% (0.8) | no difference shown |
+| 6 | loss priced against not, both with safe tie-break, n = 10, M = 2 | 20.1% (1.4) | pricing saves |
+| 6 | the same, M = 3 | 20.7% (1.4) | pricing saves |
+| 6 | the same, M = 5 | 0.9% (0.3); from -5.1 to 4.5% over the four cases | pricing saves, little |
+| 6 | the same, M = 7 | -0.1% (0.1) | no saving claimed |
+| 6 | the same, n = 20 | 13.1% (0.8) | pricing saves |
+
+**Reading.**
+* *Pricing vehicle loss is what matters most with few trucks.* It saves about 20 percent with two and three trucks for 10 villages and 13 percent with seven for 20, also when ties are settled. The safe tie-break does not replace it: added to prices without
+  loss it changes nothing (0.0%). With five trucks the average saving is under 1 percent, and in `slow` not pricing the loss is 5.1 percent cheaper. With seven trucks for 10 villages it makes no difference.
+* *The safe rule is better than both forms of mixing where there are ties and few trucks, not everywhere.* (The splits in this paragraph were made after the run.) By fleet size in the 96 cases, safe against proportional: 1.9% (0.3), 3.3% (0.7), 0.4% (0.4) and -0.8% (0.4) with 2, 3, 4 and 5 trucks. In
+  the 67 cases without a tie in period 0 there is no difference on average (-0.3% (0.3)). Single cases go the other way, by up to 9.8 percent. In the four data cases with five trucks both forms of mixing are cheaper than the safe rule, by 1.7% (0.7) and 1.9% (0.7);
+  on the paths of the previous part the average difference to the mixed form was small there.
+* *Proportional against mixed:* 0.4% (0.3) over the 96 cases (computed after the run), no difference shown.
+* *Following the mixture:* the integer program follows the named action for about 75 percent of villages and periods (proportional) and 71 percent (mixed). On average 6 percent of villages, and up to 17 percent in a case, are in states that the mixture never reaches.
+* *Rule to keep:* prices that include vehicle loss, with ties broken toward safety, when trucks are scarce. With many trucks neither the loss price nor the way to break ties matters much, and the safe rule can cost a little.
+
+*Limits.* As in the previous part. Trucks per village and the number of villages were not varied separately.
+
 ## 7. Closest work found so far
 
 * Van Steenbergen, Van Heeswijk and Mes (2025; read in full in the arXiv version): multi-period allocation of scarce relief with trucks and drones,
@@ -666,7 +693,7 @@ that are cut off or lost. This is a search result, not a proof of novelty. The p
 the scenario-based literature, where dependence can enter through the scenarios, must be read before any claim.
 
 **What can be claimed.** The method consists of known parts (Section 5). The candidates for a contribution are the model, the prices of the two kinds of vehicle loss, Proposition 1, and what the
-experiments show about when these matter. They rest on parameters that are partly assumed, six periods and at most 20 villages, and the distance to optimal is only
+experiments show about when these matter: pricing vehicle loss saves 13 to 21 percent when trucks are scarce and next to nothing when they are not, and price ties should then go to the side that keeps trucks. They rest on parameters that are partly assumed, six periods and at most 20 villages, and the distance to optimal is only
 bounded (at most 12 to 36 percent). A referee can hold all of this against the work.
 
 ### References

@@ -54,12 +54,13 @@ generate the paths of the run; "tuning" paths are used only to choose charges or
 | `run_tie_break.py` | Post hoc tie-break check of fixed prices: epsilon 0, 0.02, -0.02 and 0.1 added to each option's cut-off probability, on all 30 cases of `run_fleet` and `run_fleet_size`. Needs `--work` | `results/tie_break.txt`, `tie_break.csv`, `large_parts/<name>_tie_break.npz` | `large_parts/<case>_fleet.npz` and `<case>_fleet_size.npz` (epsilon 0 must reproduce the stored fixed-price costs, asserted) | 20266 (fleet cases); 20267 (fleet_size cases) | not recorded |
 | `run_tie_cases.py` | Are such ties common, and does breaking them toward safety help? 112 cases: n = 10, four variants, six new village mixes and the reference mix, M = 2 to 5. Needs `--work` | `results/tie_cases.txt`, `tie_cases.csv`, `tie_cases_tuning.csv`, `large_parts/tie_cases.npz` | `results/data_cases.csv` (reference case) | tuning 20261; paths 20268 (SEED + 8) | not recorded |
 | `run_confirm.py` | Confirmation with exact prices: plain, safe, risky and mixed tie-breaks, rule D and the look-ahead on 118 cases. Needs `--work` | `results/confirm.txt`, `confirm.csv`, `large_parts/confirm.npz` | rule D parameters: `results/data_cases.csv`, `urgent_rule.csv`, `fleet_size_tuning.csv` | paths 20269 (SEED + 9) | 6,504 s in all |
+| `run_open_points.py` | Proportional against safe and mixed tie-breaks; prices with and without vehicle loss once ties are settled; lower bounds of the 118 cases. Needs `--work`; `--prices <work folder of run_confirm.py>` reuses its exact prices | `results/open_points.txt`, `open_points.csv`, `large_parts/open_points.npz` | nothing in `results/` | paths 20270 (SEED + 10) | 2,427 s in all with `--prices` |
 | `run_diagnosis.py` | Diagnosis paragraph of MODEL.md section 6: fixed prices with at most j trucks to exposed villages in period 0 (j = 0 to M); trucks missing in periods 1 and 2; four cases | `results/diagnosis.txt` | nothing | 20264 (SEED + 4), 400 paths | not recorded |
 
 Library modules, with no output of their own: `model.py` (section 3, the model and simulator), `village.py` (single
 village on information states), `policy.py` (simple policies on the simulator), `bound.py` (Proposition 2 bound),
 `checks.py` and `exact.py` (checks and exact tiny instances), `large.py` (price policy for many villages, joint choice,
-simulator), `large_checks.py` (checks of `large.py`), `fleet.py` (fleet look-ahead; see its `--check` option), `exact_prices.py` (exact fixed prices and the mixed tie-break).
+simulator), `large_checks.py` (checks of `large.py`), `fleet.py` (fleet look-ahead; see its `--check` option), `exact_prices.py` (exact fixed prices and the mixed tie-break), `open_points.py` (proportional tie-break and prices without vehicle loss).
 
 ## Run order
 
@@ -74,6 +75,7 @@ simulator), `large_checks.py` (checks of `large.py`), `fleet.py` (fleet look-ahe
 9. After steps 6 and 7: `run_tie_break.py --work <scratch folder>` (needs `large_parts` from steps 6 and 7).
 10. `run_diagnosis.py` (independent).
 11. After steps 4 and 6: `run_confirm.py --work <scratch folder>` (about 2 hours with four processes).
+12. After step 11: `run_open_points.py --work <scratch folder> --prices <work folder of step 11>`.
 
 ## Checks
 
@@ -112,4 +114,5 @@ cases) that would write into `results/`.
 | Does a smaller fleet gain more? | `results/fleet_size.txt` |
 | Why three trucks: a tie | `results/tie_break.txt` |
 | Are such ties common, and does breaking them toward safety help? | `results/tie_cases.txt` |
-| Confirmation with exact prices | `results/confirm.txt` |
+| Confirmation with exact prices | `results/confirm.txt`; lower bounds in `results/open_points.csv` |
+| Two open points | `results/open_points.txt` |

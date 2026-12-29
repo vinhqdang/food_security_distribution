@@ -1,0 +1,310 @@
+Does a smaller fleet gain more? (MODEL.md section 6, "Does a smaller fleet gain more? (written before running it)")
+
+Question: is looking ahead with the whole fleet worth more when there are fewer trucks? Policies on the same paths, as
+in run_fleet.py: look-ahead with the whole fleet (fleet), fleet-blind look-ahead (fleet_blind), fixed prices
+(fixed_price) and rule D (rule_d).
+
+Cases: n = 10 villages, M in (2, 3, 5, 7) trucks, in five series: data, data_slow, data_fast, data_calm (the
+data_setting(10, variant) of run_data_cases.py) and data_food2 (data with twice the food: F0 and F doubled). Names:
+n10_<variant>_M<M> and n10_data_food2_M<M>; 20 cases. M replaces M in the common parameters and in the parameters of
+every village type; drones, food (apart from data_food2), villages, chances and the random numbers stay the same.
+The fixed prices are computed again and rule D is tuned again for every case: 500 paths, seed SEED + 1, the coordinate
+search and tie rule of run_data_cases.py, true-belief graphs only. For M = 3 without food2 the setting must equal
+data_setting, and the tuned rule D parameters must equal those of results/data_cases.csv (asserted when --tune is the
+default).
+
+Paths: --paths new paths (default 3,000) with seed SEED + 7 + seed offset, drawn once for the full number of paths and
+sliced, the same slice in every case. Chunks of 50 paths (run_fleet.CHUNK) are saved to --work as they are computed; a
+rerun skips finished chunks. File names of chunks and tuning results contain the seed and the path count.
+
+Measures: s(M) = 1 - mean cost of fleet / mean cost of fixed_price, and b(M) = 1 - mean cost of fleet / mean cost of
+fleet_blind, each averaged over the four data cases (data, data_slow, data_fast, data_calm). Absolute savings are
+fixed_price minus fleet and fleet_blind minus fleet. Standard errors by bootstrap over paths: 2,000 draws with a fixed
+seed, the same path indices for all cases, policies and M.
+
+Tests (MODEL.md):
+ 1. A smaller fleet gains more if s(2) - s(7) exceeds two standard errors and no step from one M to the next larger one
+    raises s by more than two standard errors.
+ 2. The reason is the loss of trucks if the same holds for b.
+ 3. If s(7) - s(2) exceeds two standard errors, the opposite holds. In every other case the question stays open.
+The series with twice the food and the absolute savings are reported as description. Trucks sent to exposed villages
+in period 0 are reported next to the number of refuge villages, but are not evidence for the claim.
+
+Outputs in <out>: fleet_size.txt (this docstring, then the tables), fleet_size.csv (one row per case),
+fleet_size_tuning.csv (tuned rule D parameters per case), large_parts/<case>_fleet_size.npz (per case: fleet,
+fleet_blind, fixed_price, rule_d, counts).
+
+Usage (from the src directory):
+  python run_fleet_size.py --work <scratch folder>                    # full run, writes ../results/
+  python run_fleet_size.py --work <scratch> --paths 20 --tune 20 --seed-offset -3 --out <scratch>/trial
+A run with --paths, --tune, --seed-offset or --cases other than the defaults is a trial and may not write into
+results/. Trials use --seed-offset -3 (seed SEED + 4).
+
+
+n10_data_M2: M=2, villages refuge 3, exposed 3, safe 4; h=1 c_X=0 c_T=0 c_D=0 c_F=0, 3000 paths
+   means: fleet 50.385 (1.146), fleet_blind 51.054 (1.155), fixed_price 51.392 (1.172), rule_d 52.625 (1.176)
+   fleet minus fixed_price: -1.007 (0.315), -2.0% of fixed_price
+   fleet minus rule_d: -2.240 (0.348), -4.3% of rule_d
+   fleet_blind minus fleet: 0.669 (0.299), 1.3% of fleet_blind
+   period 0 trucks to exposed, refuge, safe villages, fleet: 0, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, fleet_blind: 0, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, fixed_price: 0, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, rule_d: 0, 2, 0
+   relative saving s = 0.0196, b = 0.0131; absolute saving fixed minus fleet 1.007, blind minus fleet 0.669
+n10_data_M3: M=3, villages refuge 3, exposed 3, safe 4; h=2 c_X=0.2 c_T=0 c_D=0.5 c_F=0, 3000 paths
+   means: fleet 36.859 (0.893), fleet_blind 41.349 (1.036), fixed_price 41.576 (1.044), rule_d 39.604 (0.939)
+   fleet minus fixed_price: -4.717 (0.631), -11.3% of fixed_price
+   fleet minus rule_d: -2.745 (0.311), -6.9% of rule_d
+   fleet_blind minus fleet: 4.490 (0.628), 10.9% of fleet_blind
+   period 0 trucks to exposed, refuge, safe villages, fleet: 0, 3, 0
+   period 0 trucks to exposed, refuge, safe villages, fleet_blind: 3, 0, 0
+   period 0 trucks to exposed, refuge, safe villages, fixed_price: 3, 0, 0
+   period 0 trucks to exposed, refuge, safe villages, rule_d: 0, 3, 0
+   relative saving s = 0.1134, b = 0.1086; absolute saving fixed minus fleet 4.717, blind minus fleet 4.490
+n10_data_M5: M=5, villages refuge 3, exposed 3, safe 4; h=1 c_X=0.05 c_T=0 c_D=0 c_F=0.002, 3000 paths
+   means: fleet 26.579 (0.696), fleet_blind 26.966 (0.709), fixed_price 27.172 (0.714), rule_d 28.022 (0.721)
+   fleet minus fixed_price: -0.593 (0.163), -2.2% of fixed_price
+   fleet minus rule_d: -1.443 (0.241), -5.1% of rule_d
+   fleet_blind minus fleet: 0.387 (0.147), 1.4% of fleet_blind
+   period 0 trucks to exposed, refuge, safe villages, fleet: 3, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, fleet_blind: 3, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, fixed_price: 3, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, rule_d: 3, 2, 0
+   relative saving s = 0.0218, b = 0.0144; absolute saving fixed minus fleet 0.593, blind minus fleet 0.387
+n10_data_M7: M=7, villages refuge 3, exposed 3, safe 4; h=1 c_X=0 c_T=0 c_D=0 c_F=0, 3000 paths
+   means: fleet 24.060 (0.631), fleet_blind 23.940 (0.628), fixed_price 23.485 (0.613), rule_d 25.608 (0.667)
+   fleet minus fixed_price: 0.574 (0.149), 2.4% of fixed_price
+   fleet minus rule_d: -1.548 (0.201), -6.0% of rule_d
+   fleet_blind minus fleet: -0.119 (0.061), -0.5% of fleet_blind
+   period 0 trucks to exposed, refuge, safe villages, fleet: 3, 3, 0
+   period 0 trucks to exposed, refuge, safe villages, fleet_blind: 3, 3, 0
+   period 0 trucks to exposed, refuge, safe villages, fixed_price: 3, 3, 0
+   period 0 trucks to exposed, refuge, safe villages, rule_d: 3, 3, 0
+   relative saving s = -0.0245, b = -0.0050; absolute saving fixed minus fleet -0.574, blind minus fleet -0.119
+n10_data_slow_M2: M=2, villages refuge 3, exposed 3, safe 4; h=2 c_X=0 c_T=2 c_D=0 c_F=0.002, 3000 paths
+   means: fleet 56.539 (1.210), fleet_blind 57.808 (1.240), fixed_price 57.651 (1.239), rule_d 57.808 (1.223)
+   fleet minus fixed_price: -1.113 (0.300), -1.9% of fixed_price
+   fleet minus rule_d: -1.269 (0.342), -2.2% of rule_d
+   fleet_blind minus fleet: 1.269 (0.305), 2.2% of fleet_blind
+   period 0 trucks to exposed, refuge, safe villages, fleet: 0, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, fleet_blind: 0, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, fixed_price: 0, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, rule_d: 0, 2, 0
+   relative saving s = 0.0193, b = 0.0220; absolute saving fixed minus fleet 1.113, blind minus fleet 1.269
+n10_data_slow_M3: M=3, villages refuge 3, exposed 3, safe 4; h=2 c_X=0.2 c_T=0 c_D=0 c_F=0.002, 3000 paths
+   means: fleet 41.221 (0.940), fleet_blind 48.460 (1.135), fixed_price 48.567 (1.140), rule_d 44.482 (0.990)
+   fleet minus fixed_price: -7.346 (0.707), -15.1% of fixed_price
+   fleet minus rule_d: -3.261 (0.322), -7.3% of rule_d
+   fleet_blind minus fleet: 7.239 (0.702), 14.9% of fleet_blind
+   period 0 trucks to exposed, refuge, safe villages, fleet: 0, 3, 0
+   period 0 trucks to exposed, refuge, safe villages, fleet_blind: 3, 0, 0
+   period 0 trucks to exposed, refuge, safe villages, fixed_price: 3, 0, 0
+   period 0 trucks to exposed, refuge, safe villages, rule_d: 0, 3, 0
+   relative saving s = 0.1513, b = 0.1494; absolute saving fixed minus fleet 7.346, blind minus fleet 7.239
+n10_data_slow_M5: M=5, villages refuge 3, exposed 3, safe 4; h=2 c_X=0.8 c_T=0.5 c_D=0 c_F=0.01, 3000 paths
+   means: fleet 31.533 (0.773), fleet_blind 31.976 (0.788), fixed_price 31.940 (0.791), rule_d 32.786 (0.775)
+   fleet minus fixed_price: -0.407 (0.173), -1.3% of fixed_price
+   fleet minus rule_d: -1.253 (0.228), -3.8% of rule_d
+   fleet_blind minus fleet: 0.443 (0.165), 1.4% of fleet_blind
+   period 0 trucks to exposed, refuge, safe villages, fleet: 3, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, fleet_blind: 3, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, fixed_price: 3, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, rule_d: 3, 2, 0
+   relative saving s = 0.0127, b = 0.0139; absolute saving fixed minus fleet 0.407, blind minus fleet 0.443
+n10_data_slow_M7: M=7, villages refuge 3, exposed 3, safe 4; h=5 c_X=0.8 c_T=0.5 c_D=0 c_F=0, 3000 paths
+   means: fleet 27.806 (0.689), fleet_blind 27.769 (0.687), fixed_price 27.726 (0.681), rule_d 29.486 (0.719)
+   fleet minus fixed_price: 0.080 (0.133), 0.3% of fixed_price
+   fleet minus rule_d: -1.680 (0.193), -5.7% of rule_d
+   fleet_blind minus fleet: -0.037 (0.035), -0.1% of fleet_blind
+   period 0 trucks to exposed, refuge, safe villages, fleet: 3, 3, 0
+   period 0 trucks to exposed, refuge, safe villages, fleet_blind: 3, 3, 0
+   period 0 trucks to exposed, refuge, safe villages, fixed_price: 3, 3, 0
+   period 0 trucks to exposed, refuge, safe villages, rule_d: 3, 3, 0
+   relative saving s = -0.0029, b = -0.0013; absolute saving fixed minus fleet -0.080, blind minus fleet -0.037
+n10_data_fast_M2: M=2, villages refuge 3, exposed 3, safe 4; h=2 c_X=0 c_T=4 c_D=1 c_F=0.002, 3000 paths
+   means: fleet 43.839 (1.054), fleet_blind 44.803 (1.072), fixed_price 44.690 (1.071), rule_d 47.021 (1.087)
+   fleet minus fixed_price: -0.851 (0.274), -1.9% of fixed_price
+   fleet minus rule_d: -3.182 (0.344), -6.8% of rule_d
+   fleet_blind minus fleet: 0.964 (0.251), 2.2% of fleet_blind
+   period 0 trucks to exposed, refuge, safe villages, fleet: 0, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, fleet_blind: 0, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, fixed_price: 0, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, rule_d: 0, 2, 0
+   relative saving s = 0.0190, b = 0.0215; absolute saving fixed minus fleet 0.851, blind minus fleet 0.964
+n10_data_fast_M3: M=3, villages refuge 3, exposed 3, safe 4; h=2 c_X=0.2 c_T=0 c_D=0 c_F=0.03, 3000 paths
+   means: fleet 30.771 (0.798), fleet_blind 33.421 (0.887), fixed_price 33.611 (0.890), rule_d 32.889 (0.829)
+   fleet minus fixed_price: -2.841 (0.529), -8.5% of fixed_price
+   fleet minus rule_d: -2.118 (0.309), -6.4% of rule_d
+   fleet_blind minus fleet: 2.651 (0.528), 7.9% of fleet_blind
+   period 0 trucks to exposed, refuge, safe villages, fleet: 0, 3, 0
+   period 0 trucks to exposed, refuge, safe villages, fleet_blind: 3, 0, 0
+   period 0 trucks to exposed, refuge, safe villages, fixed_price: 3, 0, 0
+   period 0 trucks to exposed, refuge, safe villages, rule_d: 0, 3, 0
+   relative saving s = 0.0845, b = 0.0793; absolute saving fixed minus fleet 2.841, blind minus fleet 2.651
+n10_data_fast_M5: M=5, villages refuge 3, exposed 3, safe 4; h=1 c_X=0.05 c_T=0 c_D=0 c_F=0.01, 3000 paths
+   means: fleet 21.129 (0.600), fleet_blind 21.396 (0.600), fixed_price 21.822 (0.605), rule_d 22.427 (0.613)
+   fleet minus fixed_price: -0.693 (0.164), -3.2% of fixed_price
+   fleet minus rule_d: -1.298 (0.170), -5.8% of rule_d
+   fleet_blind minus fleet: 0.267 (0.142), 1.2% of fleet_blind
+   period 0 trucks to exposed, refuge, safe villages, fleet: 3, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, fleet_blind: 3, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, fixed_price: 3, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, rule_d: 3, 2, 0
+   relative saving s = 0.0317, b = 0.0125; absolute saving fixed minus fleet 0.693, blind minus fleet 0.267
+n10_data_fast_M7: M=7, villages refuge 3, exposed 3, safe 4; h=1 c_X=0 c_T=0 c_D=0 c_F=0, 3000 paths
+   means: fleet 19.004 (0.531), fleet_blind 19.063 (0.533), fixed_price 18.968 (0.523), rule_d 20.504 (0.571)
+   fleet minus fixed_price: 0.036 (0.152), 0.2% of fixed_price
+   fleet minus rule_d: -1.501 (0.185), -7.3% of rule_d
+   fleet_blind minus fleet: 0.059 (0.063), 0.3% of fleet_blind
+   period 0 trucks to exposed, refuge, safe villages, fleet: 3, 3, 0
+   period 0 trucks to exposed, refuge, safe villages, fleet_blind: 3, 3, 0
+   period 0 trucks to exposed, refuge, safe villages, fixed_price: 3, 3, 0
+   period 0 trucks to exposed, refuge, safe villages, rule_d: 3, 3, 0
+   relative saving s = -0.0019, b = 0.0031; absolute saving fixed minus fleet -0.036, blind minus fleet 0.059
+n10_data_calm_M2: M=2, villages refuge 3, exposed 3, safe 4; h=1 c_X=0 c_T=0 c_D=0.5 c_F=0, 3000 paths
+   means: fleet 33.597 (0.810), fleet_blind 33.568 (0.811), fixed_price 33.741 (0.814), rule_d 34.701 (0.835)
+   fleet minus fixed_price: -0.144 (0.166), -0.4% of fixed_price
+   fleet minus rule_d: -1.104 (0.203), -3.2% of rule_d
+   fleet_blind minus fleet: -0.030 (0.169), -0.1% of fleet_blind
+   period 0 trucks to exposed, refuge, safe villages, fleet: 0, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, fleet_blind: 0, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, fixed_price: 0, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, rule_d: 0, 2, 0
+   relative saving s = 0.0043, b = -0.0009; absolute saving fixed minus fleet 0.144, blind minus fleet -0.030
+n10_data_calm_M3: M=3, villages refuge 3, exposed 3, safe 4; h=2 c_X=0.1 c_T=0 c_D=0.5 c_F=0, 3000 paths
+   means: fleet 26.186 (0.651), fleet_blind 30.173 (0.785), fixed_price 30.249 (0.784), rule_d 28.183 (0.695)
+   fleet minus fixed_price: -4.062 (0.513), -13.4% of fixed_price
+   fleet minus rule_d: -1.997 (0.251), -7.1% of rule_d
+   fleet_blind minus fleet: 3.986 (0.513), 13.2% of fleet_blind
+   period 0 trucks to exposed, refuge, safe villages, fleet: 0, 3, 0
+   period 0 trucks to exposed, refuge, safe villages, fleet_blind: 3, 0, 0
+   period 0 trucks to exposed, refuge, safe villages, fixed_price: 3, 0, 0
+   period 0 trucks to exposed, refuge, safe villages, rule_d: 0, 3, 0
+   relative saving s = 0.1343, b = 0.1321; absolute saving fixed minus fleet 4.062, blind minus fleet 3.986
+n10_data_calm_M5: M=5, villages refuge 3, exposed 3, safe 4; h=1 c_X=0 c_T=0 c_D=0 c_F=0, 3000 paths
+   means: fleet 19.486 (0.519), fleet_blind 19.608 (0.525), fixed_price 19.616 (0.524), rule_d 21.986 (0.570)
+   fleet minus fixed_price: -0.130 (0.073), -0.7% of fixed_price
+   fleet minus rule_d: -2.501 (0.249), -11.4% of rule_d
+   fleet_blind minus fleet: 0.122 (0.062), 0.6% of fleet_blind
+   period 0 trucks to exposed, refuge, safe villages, fleet: 3, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, fleet_blind: 3, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, fixed_price: 3, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, rule_d: 2, 3, 0
+   relative saving s = 0.0066, b = 0.0062; absolute saving fixed minus fleet 0.130, blind minus fleet 0.122
+n10_data_calm_M7: M=7, villages refuge 3, exposed 3, safe 4; h=2 c_X=0.1 c_T=0 c_D=0 c_F=0, 3000 paths
+   means: fleet 17.987 (0.483), fleet_blind 17.968 (0.482), fixed_price 18.144 (0.480), rule_d 19.827 (0.519)
+   fleet minus fixed_price: -0.158 (0.137), -0.9% of fixed_price
+   fleet minus rule_d: -1.840 (0.162), -9.3% of rule_d
+   fleet_blind minus fleet: -0.019 (0.017), -0.1% of fleet_blind
+   period 0 trucks to exposed, refuge, safe villages, fleet: 3, 3, 0
+   period 0 trucks to exposed, refuge, safe villages, fleet_blind: 3, 3, 0
+   period 0 trucks to exposed, refuge, safe villages, fixed_price: 3, 3, 0
+   period 0 trucks to exposed, refuge, safe villages, rule_d: 3, 3, 0
+   relative saving s = 0.0087, b = -0.0010; absolute saving fixed minus fleet 0.158, blind minus fleet -0.019
+n10_data_food2_M2: M=2, villages refuge 3, exposed 3, safe 4; h=2 c_X=0.025 c_T=1 c_D=0 c_F=0, 3000 paths
+   means: fleet 50.394 (1.154), fleet_blind 50.791 (1.157), fixed_price 51.074 (1.173), rule_d 51.507 (1.167)
+   fleet minus fixed_price: -0.680 (0.285), -1.3% of fixed_price
+   fleet minus rule_d: -1.113 (0.323), -2.2% of rule_d
+   fleet_blind minus fleet: 0.397 (0.287), 0.8% of fleet_blind
+   period 0 trucks to exposed, refuge, safe villages, fleet: 0, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, fleet_blind: 0, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, fixed_price: 0, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, rule_d: 0, 2, 0
+   relative saving s = 0.0133, b = 0.0078; absolute saving fixed minus fleet 0.680, blind minus fleet 0.397
+n10_data_food2_M3: M=3, villages refuge 3, exposed 3, safe 4; h=5 c_X=0.8 c_T=2 c_D=0 c_F=0, 3000 paths
+   means: fleet 33.585 (0.856), fleet_blind 35.525 (0.939), fixed_price 35.155 (0.903), rule_d 34.649 (0.875)
+   fleet minus fixed_price: -1.570 (0.283), -4.5% of fixed_price
+   fleet minus rule_d: -1.065 (0.269), -3.1% of rule_d
+   fleet_blind minus fleet: 1.940 (0.511), 5.5% of fleet_blind
+   period 0 trucks to exposed, refuge, safe villages, fleet: 0, 3, 0
+   period 0 trucks to exposed, refuge, safe villages, fleet_blind: 2, 1, 0
+   period 0 trucks to exposed, refuge, safe villages, fixed_price: 0, 3, 0
+   period 0 trucks to exposed, refuge, safe villages, rule_d: 0, 3, 0
+   relative saving s = 0.0447, b = 0.0546; absolute saving fixed minus fleet 1.570, blind minus fleet 1.940
+n10_data_food2_M5: M=5, villages refuge 3, exposed 3, safe 4; h=1 c_X=0.05 c_T=0 c_D=0 c_F=0.002, 3000 paths
+   means: fleet 16.304 (0.491), fleet_blind 16.304 (0.496), fixed_price 16.416 (0.494), rule_d 16.945 (0.509)
+   fleet minus fixed_price: -0.112 (0.089), -0.7% of fixed_price
+   fleet minus rule_d: -0.642 (0.107), -3.8% of rule_d
+   fleet_blind minus fleet: 0.000 (0.080), 0.0% of fleet_blind
+   period 0 trucks to exposed, refuge, safe villages, fleet: 3, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, fleet_blind: 3, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, fixed_price: 3, 2, 0
+   period 0 trucks to exposed, refuge, safe villages, rule_d: 3, 2, 0
+   relative saving s = 0.0068, b = 0.0000; absolute saving fixed minus fleet 0.112, blind minus fleet 0.000
+n10_data_food2_M7: M=7, villages refuge 3, exposed 3, safe 4; h=5 c_X=0 c_T=0 c_D=0 c_F=0.01, 3000 paths
+   means: fleet 11.506 (0.372), fleet_blind 11.495 (0.372), fixed_price 11.415 (0.369), rule_d 11.894 (0.378)
+   fleet minus fixed_price: 0.091 (0.061), 0.8% of fixed_price
+   fleet minus rule_d: -0.388 (0.147), -3.3% of rule_d
+   fleet_blind minus fleet: -0.011 (0.044), -0.1% of fleet_blind
+   period 0 trucks to exposed, refuge, safe villages, fleet: 3, 3, 1
+   period 0 trucks to exposed, refuge, safe villages, fleet_blind: 3, 3, 1
+   period 0 trucks to exposed, refuge, safe villages, fixed_price: 3, 3, 1
+   period 0 trucks to exposed, refuge, safe villages, rule_d: 3, 3, 1
+   relative saving s = -0.0080, b = -0.0009; absolute saving fixed minus fleet -0.091, blind minus fleet -0.011
+
+Averages over the four data cases (data, data_slow, data_fast, data_calm): present cases per M: M=2: 4 of 4, M=3: 4 of 4, M=5: 4 of 4, M=7: 4 of 4
+Series data_food2 (twice the food): present per M: M=2: 1 of 1, M=3: 1 of 1, M=5: 1 of 1, M=7: 1 of 1
+
+Group main, bootstrap over paths (2000 draws; SE in brackets):
+   M  cases     s(M)            b(M)           abs fixed-fleet      abs blind-fleet
+   2  4      0.0155 (0.0037)   0.0139 (0.0035)   0.779 (0.182)   0.718 (0.174)
+   3  4      0.1209 (0.0126)   0.1174 (0.0127)   4.741 (0.532)   4.592 (0.530)
+   5  4      0.0182 (0.0035)   0.0117 (0.0030)   0.456 (0.092)   0.305 (0.079)
+   7  4      -0.0051 (0.0042)   -0.0011 (0.0011)   -0.133 (0.091)   -0.029 (0.024)
+   differences M=2 minus M=7 and adjacent steps, point (SE):
+   s(2)-s(7): 0.0207 (0.0056)
+   s(3)-s(2): 0.1053 (0.0129)
+   s(5)-s(3): -0.1026 (0.0127)
+   s(7)-s(5): -0.0234 (0.0047)
+   b(2)-b(7): 0.0150 (0.0037)
+   b(3)-b(2): 0.1034 (0.0130)
+   b(5)-b(3): -0.1056 (0.0128)
+   b(7)-b(5): -0.0128 (0.0032)
+   a(2)-a(7): 0.9116 (0.2027)
+   a(3)-a(2): 3.9628 (0.5505)
+   a(5)-a(3): -4.2857 (0.5266)
+   a(7)-a(5): -0.5888 (0.1131)
+   ab(2)-ab(7): 0.7471 (0.1755)
+   ab(3)-ab(2): 3.8734 (0.5476)
+   ab(5)-ab(3): -4.2868 (0.5278)
+   ab(7)-ab(5): -0.3338 (0.0833)
+
+Group food2, bootstrap over paths (2000 draws; SE in brackets):
+   M  cases     s(M)            b(M)           abs fixed-fleet      abs blind-fleet
+   2  1      0.0133 (0.0055)   0.0078 (0.0057)   0.680 (0.284)   0.397 (0.290)
+   3  1      0.0447 (0.0077)   0.0546 (0.0138)   1.570 (0.282)   1.940 (0.509)
+   5  1      0.0068 (0.0055)   0.0000 (0.0050)   0.112 (0.090)   0.000 (0.081)
+   7  1      -0.0080 (0.0054)   -0.0009 (0.0038)   -0.091 (0.061)   -0.011 (0.043)
+   differences M=2 minus M=7 and adjacent steps, point (SE):
+   s(2)-s(7): 0.0213 (0.0077)
+   s(3)-s(2): 0.0313 (0.0091)
+   s(5)-s(3): -0.0378 (0.0092)
+   s(7)-s(5): -0.0148 (0.0078)
+   b(2)-b(7): 0.0087 (0.0067)
+   b(3)-b(2): 0.0468 (0.0147)
+   b(5)-b(3): -0.0546 (0.0150)
+   b(7)-b(5): -0.0009 (0.0063)
+   a(2)-a(7): 0.7713 (0.2906)
+   a(3)-a(2): 0.8897 (0.3826)
+   a(5)-a(3): -1.4577 (0.2918)
+   a(7)-a(5): -0.2033 (0.1109)
+   ab(2)-ab(7): 0.4077 (0.2910)
+   ab(3)-ab(2): 1.5430 (0.5765)
+   ab(5)-ab(3): -1.9400 (0.5215)
+   ab(7)-ab(5): -0.0107 (0.0929)
+
+Verdicts (four data cases, relative saving s; the same rule for b):
+  test 1, smaller fleet gains more (s):
+   s(2) - s(7) = 0.0207 (0.0056)
+   step s(3) - s(2) = 0.1053 (0.0129)  raises by more than 2 SE
+   step s(5) - s(3) = -0.1026 (0.0127)  lowers by more than 2 SE
+   step s(7) - s(5) = -0.0234 (0.0047)  lowers by more than 2 SE
+  test 2, loss of trucks (b):
+   b(2) - b(7) = 0.0150 (0.0037)
+   step b(3) - b(2) = 0.1034 (0.0130)  raises by more than 2 SE
+   step b(5) - b(3) = -0.1056 (0.0128)  lowers by more than 2 SE
+   step b(7) - b(5) = -0.0128 (0.0032)  lowers by more than 2 SE
+  test 1: does not hold
+  test 2: does not hold
+  test 3: does not hold
+  overall: open

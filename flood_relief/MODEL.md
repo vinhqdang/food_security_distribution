@@ -396,7 +396,39 @@ the change will be stated.
 **Changed before any result was seen.** A first run on seed SEED + 5 was stopped and deleted unread, because a review of the code found two faults.
 (a) The candidate called rule D broke ties between loads differently from rule D. (b) The decision of period 0 is the same on every
 path, so with 200 futures one lucky draw would decide a whole case, and the standard errors over paths would not show it. Period 0 now uses 10,000
-futures, the later periods 200 as before. The tests below use seed SEED + 6.
+futures, the later periods 200 as before. The tests use seed SEED + 6.
+
+**Results** (`results/fleet.txt`; paired differences on the same paths, standard errors in brackets, negative = look-ahead is cheaper).
+
+| case | look-ahead minus fixed prices | look-ahead minus rule D | fleet-blind minus look-ahead | trucks to exposed villages in period 0: look-ahead / blind / fixed prices / rule D |
+|---|---|---|---|---|
+| n = 10 data | -3.91 (0.80), -9.3% | -2.01 (0.38), -5.0% | 3.49 (0.79) | 0 / 3 / 3 / 0 of 3 |
+| n = 10 slow | -6.06 (0.88), -12.2% | -1.85 (0.41), -4.1% | 5.78 (0.88) | 0 / 3 / 3 / 0 |
+| n = 10 fast | -1.05 (0.67), -3.1% | -1.34 (0.40), -3.9% | 0.99 (0.67) | 0 / 3 / 3 / 0 |
+| n = 10 calm | -3.42 (0.64), -11.2% | -1.51 (0.31), -5.3% | 3.31 (0.64) | 0 / 3 / 3 / 0 |
+| n = 10 base | -0.24 (0.31), -0.5% | -2.66 (0.42), -5.0% | 3.00 (0.45) | 0 / 0 / 0 / 0 |
+| n = 20 data | -0.92 (1.11), -1.4% | -3.65 (0.94), -5.3% | 1.04 (1.11) | 1 / 7 / 7 / 4 of 7 |
+| n = 20 slow | -0.43 (0.35), -0.6% | -4.39 (0.90), -5.6% | 0.21 (0.33) | 2 / 2 / 2 / 4 |
+| n = 20 fast | -0.50 (0.41), -0.9% | -3.92 (0.82), -6.8% | 0.99 (0.81) | 2 / 4 / 2 / 4 |
+| n = 20 calm | -0.67 (0.90), -1.4% | -4.95 (0.60), -9.6% | 0.88 (0.90) | 1 / 7 / 7 / 1 |
+| n = 20 base | -1.46 (0.55), -1.6% | -6.12 (0.78), -6.5% | 1.59 (0.53) | 1 / 1 / 1 / 1 |
+
+1. *The repair works* by the rule set above, just at its threshold: nowhere worse than either policy, and better than fixed prices by more than two standard
+   errors in three of the four data cases with n = 10 (not in `fast`). It is better than rule D by more than two in all ten cases. Against
+   fixed prices with n = 20 only `base` is clear.
+2. *Seeing the fleet matters* in `data`, `slow`, `calm` and `base` with n = 10 and in `base` with n = 20; not shown in the other five.
+
+**Follow-up, chosen after seeing these results** (`results/fleet_followup.txt`; n = 10, first 1,000 of the same paths).
+* *Seed of the simulated futures.* With another seed the saving against fixed prices is 4.05 (1.17), 7.30 (1.27), 2.16 (0.96) and 2.68 (0.92) in `data`, `slow`, `fast`,
+  `calm`, so the finding is not luck of that seed. The seed alone moves the mean cost by 0.0 to 1.1, though, which the standard errors above leave out.
+  The numbers of trucks per village type in period 0 are the same for four seeds in all ten cases.
+* *Where the saving comes from.* Look-ahead in period 0 and fixed prices afterwards saves 2.37 (1.20), 5.28 (1.32), 1.15 (0.96) and 2.24 (0.93); fixed prices in period 0 and
+  look-ahead afterwards saves 0.79 (0.33), 0.77 (0.34), 0.45 (0.30) and 0.27 (0.23). Most of it is the first decision.
+
+**What this does not show.** The cases share random numbers and related parameters, and the fault was found in `data` with n = 10, so three cases are not three independent
+confirmations. That a small fleet gains more than a large one is not shown: n = 10 and 20 differ in more than the fleet and were not compared by a test. The blind version keeps the
+fleet-aware prices and penalties and changes every decision; in `base` with n = 10 it is worse than fixed prices, so there its loss shows a bad policy rather than a gain of the
+look-ahead. Avoiding exposed villages in period 0 is not the whole story either: rule D does so too with n = 10 and still costs more.
 
 ## 7. Closest work found so far
 

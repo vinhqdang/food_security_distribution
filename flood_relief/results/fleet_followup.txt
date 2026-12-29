@@ -1,0 +1,141 @@
+Post hoc follow-up of run_fleet.py (fleet look-ahead), on the same test paths.
+
+These runs are post hoc: they were chosen after the results of run_fleet.py had been seen. They use the same test
+paths as run_fleet.py (uniforms of seed SEED + 6 drawn for 2,000 paths; Part A uses the first 1,000 of them for the
+n = 10 cases).
+
+Part A (the five n = 10 cases, first 1,000 paths). Two questions:
+  - Is the gain of FleetPolicy a matter of the seed of its simulated futures? fleet_seed8 is FleetPolicy with seed 8
+    instead of 7 (FleetPolicy seed 7 is the policy of run_fleet.py).
+  - How much comes from the first period's decision and how much from the later ones? first_only uses FleetPolicy
+    (seed 7) in period 0 and fixed prices afterwards. later_only uses fixed prices in period 0 and FleetPolicy
+    (seed 7) afterwards. When the period-0 decisions of FleetPolicy (seed 7) and of fixed prices are identical,
+    later_only is the same policy as FleetPolicy (seed 7) on every path, so it is not run again and the stored fleet
+    array is used.
+
+Part B (all ten cases). Trucks sent in period 0 to exposed, refuge and safe villages for FleetPolicy with seeds 7, 8,
+9 and 10, and whether the full period-0 action list equals that of seed 7 (with the number of villages whose action
+differs). The state at t = 0 is the same on every path, so these are decisions, not path averages.
+
+Sanity checks (asserted): on the first 20 paths, fixed prices and FleetPolicy (seed 7) reproduce the stored arrays
+(fixed_price and fleet in results/large_parts/<case>_fleet.npz) exactly.
+
+Paired differences are on the same paths, with standard errors of the paired differences.
+
+Outputs: results/fleet_followup.txt (this docstring, then the tables). Intermediate results are kept in the work
+folder WORK (environment variable FLEET_WORK), outside the repository. Jobs run in a pool of four processes, one job per (case, policy) or per
+(case, seed).
+
+Usage (from the src directory):
+  python run_fleet_followup.py                                   # full run, writes ../results/fleet_followup.txt
+  python run_fleet_followup.py --paths 20 --cases n10_data --out <scratch>/t.txt   # trial, may not write results/
+
+
+n10_data: first 1000 of 2000 test paths
+   means (se): fleet 38.909 (1.610), fleet_seed8 38.444 (1.606), first_only 40.122 (1.683), later_only 41.696 (1.772), fixed_price 42.490 (1.813), rule_d 40.987 (1.638)
+   fleet_seed8 - fleet: -0.465 (0.408)
+   fleet_seed8 - fixed_price: -4.046 (1.167)
+   fleet_seed8 - rule_d: -2.543 (0.496)
+   first_only - fixed_price: -2.368 (1.201)
+   later_only - fixed_price: -0.794 (0.330)
+   fleet - first_only: -1.213 (0.393)
+   fleet - later_only: -2.787 (1.154)
+   fleet - fixed_price: -3.581 (1.190)
+   period-0 actions of fleet (seed 7) and fixed prices identical: no; later_only: run
+   sanity, first 20 paths, exact equality with stored arrays: fixed_price OK, fleet (seed 7) OK
+
+n10_data_slow: first 1000 of 2000 test paths
+   means (se): fleet 43.689 (1.707), fleet_seed8 42.575 (1.658), first_only 44.596 (1.761), later_only 49.102 (1.947), fixed_price 49.875 (1.978), rule_d 45.678 (1.733)
+   fleet_seed8 - fleet: -1.114 (0.397)
+   fleet_seed8 - fixed_price: -7.300 (1.268)
+   fleet_seed8 - rule_d: -3.103 (0.496)
+   first_only - fixed_price: -5.279 (1.323)
+   later_only - fixed_price: -0.773 (0.344)
+   fleet - first_only: -0.907 (0.403)
+   fleet - later_only: -5.413 (1.269)
+   fleet - fixed_price: -6.186 (1.292)
+   period-0 actions of fleet (seed 7) and fixed prices identical: no; later_only: run
+   sanity, first 20 paths, exact equality with stored arrays: fixed_price OK, fleet (seed 7) OK
+
+n10_data_fast: first 1000 of 2000 test paths
+   means (se): fleet 32.912 (1.450), fleet_seed8 31.976 (1.405), first_only 32.979 (1.458), later_only 33.684 (1.465), fixed_price 34.133 (1.484), rule_d 34.743 (1.477)
+   fleet_seed8 - fleet: -0.936 (0.434)
+   fleet_seed8 - fixed_price: -2.157 (0.961)
+   fleet_seed8 - rule_d: -2.767 (0.529)
+   first_only - fixed_price: -1.154 (0.958)
+   later_only - fixed_price: -0.449 (0.303)
+   fleet - first_only: -0.067 (0.261)
+   fleet - later_only: -0.772 (0.965)
+   fleet - fixed_price: -1.221 (0.980)
+   period-0 actions of fleet (seed 7) and fixed prices identical: no; later_only: run
+   sanity, first 20 paths, exact equality with stored arrays: fixed_price OK, fleet (seed 7) OK
+
+n10_data_calm: first 1000 of 2000 test paths
+   means (se): fleet 27.641 (1.186), fleet_seed8 27.592 (1.164), first_only 28.034 (1.196), later_only 30.000 (1.334), fixed_price 30.273 (1.342), rule_d 29.346 (1.232)
+   fleet_seed8 - fleet: -0.049 (0.238)
+   fleet_seed8 - fixed_price: -2.681 (0.922)
+   fleet_seed8 - rule_d: -1.754 (0.437)
+   first_only - fixed_price: -2.239 (0.927)
+   later_only - fixed_price: -0.273 (0.228)
+   fleet - first_only: -0.393 (0.190)
+   fleet - later_only: -2.359 (0.918)
+   fleet - fixed_price: -2.632 (0.929)
+   period-0 actions of fleet (seed 7) and fixed prices identical: no; later_only: run
+   sanity, first 20 paths, exact equality with stored arrays: fixed_price OK, fleet (seed 7) OK
+
+n10_base: first 1000 of 2000 test paths
+   means (se): fleet 51.589 (1.955), fleet_seed8 51.258 (1.950), first_only 51.247 (1.933), later_only 51.589 (1.955), fixed_price 51.247 (1.933), rule_d 55.014 (2.036)
+   fleet_seed8 - fleet: -0.331 (0.425)
+   fleet_seed8 - fixed_price: 0.011 (0.457)
+   fleet_seed8 - rule_d: -3.756 (0.597)
+   first_only - fixed_price: 0.000 (0.000)
+   later_only - fixed_price: 0.342 (0.400)
+   fleet - first_only: 0.342 (0.400)
+   fleet - later_only: 0.000 (0.000)
+   fleet - fixed_price: 0.342 (0.400)
+   period-0 actions of fleet (seed 7) and fixed prices identical: yes; later_only: not re-run: period-0 decisions of fleet (seed 7) and fixed prices are identical; equals fleet
+   sanity, first 20 paths, exact equality with stored arrays: fixed_price OK, fleet (seed 7) OK
+
+Period-0 decisions of FleetPolicy by seed (trucks to exposed, refuge, safe villages; whether the full
+period-0 action list equals that of seed 7, and the number of villages whose action differs)
+case           seed    exposed refuge   safe  identical to seed 7    villages differing
+n10_data       7             0      3      0  yes                    0
+n10_data       8             0      3      0  yes                    0
+n10_data       9             0      3      0  yes                    0
+n10_data       10            0      3      0  yes                    0
+n10_data_slow  7             0      3      0  yes                    0
+n10_data_slow  8             0      3      0  yes                    0
+n10_data_slow  9             0      3      0  yes                    0
+n10_data_slow  10            0      3      0  yes                    0
+n10_data_fast  7             0      3      0  yes                    0
+n10_data_fast  8             0      3      0  yes                    0
+n10_data_fast  9             0      3      0  yes                    0
+n10_data_fast  10            0      3      0  yes                    0
+n10_data_calm  7             0      3      0  yes                    0
+n10_data_calm  8             0      3      0  yes                    0
+n10_data_calm  9             0      3      0  no                     4
+n10_data_calm  10            0      3      0  yes                    0
+n10_base       7             0      3      0  yes                    0
+n10_base       8             0      3      0  yes                    0
+n10_base       9             0      3      0  yes                    0
+n10_base       10            0      3      0  yes                    0
+n20_data       7             1      6      0  yes                    0
+n20_data       8             1      6      0  yes                    0
+n20_data       9             1      6      0  yes                    0
+n20_data       10            1      6      0  yes                    0
+n20_data_slow  7             2      5      0  yes                    0
+n20_data_slow  8             2      5      0  yes                    0
+n20_data_slow  9             2      5      0  yes                    0
+n20_data_slow  10            2      5      0  yes                    0
+n20_data_fast  7             2      5      0  yes                    0
+n20_data_fast  8             2      5      0  yes                    0
+n20_data_fast  9             2      5      0  yes                    0
+n20_data_fast  10            2      5      0  yes                    0
+n20_data_calm  7             1      6      0  yes                    0
+n20_data_calm  8             1      6      0  no                     10
+n20_data_calm  9             1      6      0  no                     10
+n20_data_calm  10            1      6      0  yes                    0
+n20_base       7             1      6      0  yes                    0
+n20_base       8             1      6      0  yes                    0
+n20_base       9             1      6      0  yes                    0
+n20_base       10            1      6      0  yes                    0

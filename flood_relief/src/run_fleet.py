@@ -16,7 +16,7 @@ a rerun skips finished chunks. Uniforms are drawn once per case and sliced; the 
 Outputs: <out>/fleet.txt, fleet.csv, large_parts/<case>_fleet.npz (keys fleet, fleet_blind, fixed_price, rule_d).
 
 Usage (from the src directory):
-  python run_fleet.py --work <scratch folder>                    # full run, writes ../results/ (not started here)
+  python run_fleet.py --work <scratch folder>                    # full run, writes ../results/
   python run_fleet.py --work <scratch> --paths 8 --paths-large 4 --seed-offset -2 --cases n10_data --out <scratch>/t
 A run with --paths, --paths-large, --seed-offset or --cases other than the defaults is a trial and may not write
 into results/. Development and timing use --seed-offset -2 (seed SEED + 4); the defaults use SEED + 6.

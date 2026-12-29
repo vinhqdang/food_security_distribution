@@ -224,7 +224,7 @@ total hunger cost. "Saving" is how much less the re-priced policy costs.
   percent. The re-priced policy with the wrong road belief is far worse (up to 2.4 times the cost), but part of that is harm from
   looking far ahead with a wrong model, so it is not the measure to quote.
 * **Pricing vehicle loss** saves 4 to 18 percent in six cases. With twice the trucks it saves 2 percent or less, which is not
-  clearly different from zero. Both policies compared leave ties to chance; the question is taken up again in the last part of this section.
+  clearly different from zero. Both policies compared leave ties to chance; the question is taken up again in "Two open points".
 * **Distance to optimal:** the cost is at most 12 to 29 percent above the water-history bound (as a share of the bound). The true distance is unknown: the
   optimisation of that bound had not converged (remaining gap 1 to 20 percent of the bound).
 
@@ -511,7 +511,7 @@ evidence for the value of seeing the fleet.
 **What remains.** (a) Prices alone do not distinguish sending all trucks into danger from sending them to safety, although the simulated costs differ by about 10%; a tie-break toward safety removes most of
 that loss at no computing cost. (b) Beyond that, the look-ahead saves about 2% with two to five trucks and nothing with seven. Against the tie-break policy the rule of test 1 would be met (2.0 points (0.6)
 between two and seven trucks), but savings with two, three and five trucks cannot be told apart, and this comparison was chosen after seeing the results. Point (a) and the average of point (b) over
-two to five trucks are tested on new paths in the next part; the result with seven trucks is not, and is taken up again in the last part. With n = 10 there are three refuge and three exposed villages, and whether the tie at three trucks depends on that mix is not known.
+two to five trucks are tested on new paths in the next part; the result with seven trucks is not, and is tested in "Confirmation with exact prices". With n = 10 there are three refuge and three exposed villages, and whether the tie at three trucks depends on that mix is not known.
 
 ### Are such ties common, and does breaking them toward safety help? (written before running it)
 
@@ -640,6 +640,7 @@ bonus 0.01 and the usual integer program chooses. The assignment is drawn anew f
 
 **No price for loss.** Prices and option costs are computed, to the same tolerance, without counting cut-off trucks and lost drones as used capacity (no charge for either). All else is as before: the true state is seen, and the real limits on trucks and
 drones hold. Two versions: ties left to chance, and the safe tie-break (0.02 times the true chance that the truck is cut off).
+*Correction, added after the run:* "the true state is seen" was worded wrongly. These policies see the same information as all the others (Section 3: headcounts, stocks and roads are hidden except for the news received) and plan with the correct chances that roads change. Only the charges are left out.
 
 **Cases and paths.** The same 118 cases with exact prices; 1,000 paths in the 96 new-mix cases and 2,000 in the other 22; new paths, seed SEED + 10. In all cases: safe, mixed and proportional. In the 22 also: plain, and the two versions
 without a price for loss. The output also gives the lower bound of each case, how many villages are in states that the mixture never reaches, and how often the program follows the named action.
@@ -665,13 +666,14 @@ Average relative savings, bootstrap standard errors in brackets.
 | 6 | the same, n = 20 | 13.1% (0.8) | pricing saves |
 
 **Reading.**
-* *Pricing vehicle loss is what matters most with few trucks.* It saves about 20 percent with two and three trucks for 10 villages and 13 percent with seven for 20, also when ties are settled. The safe tie-break does not replace it: added to prices without
-  loss it changes nothing (0.0%). With five trucks the average saving is under 1 percent, and in `slow` not pricing the loss is 5.1 percent cheaper. With seven trucks for 10 villages it makes no difference.
+* *Pricing vehicle loss matters much with few trucks.* It saves on average about 20 percent with two and three trucks for 10 villages and 13 percent with seven for 20, also when ties are settled. The safe tie-break does not replace it: added to prices without
+  loss it changes nothing (0.0%). With five trucks the average saving is under 1 percent, and in `slow` pricing the loss costs 5.1 percent more than not pricing it. With seven trucks for 10 villages it makes no difference.
 * *The safe rule is better than both forms of mixing where there are ties and few trucks, not everywhere.* (The splits in this paragraph were made after the run.) By fleet size in the 96 cases, safe against proportional: 1.9% (0.3), 3.3% (0.7), 0.4% (0.4) and -0.8% (0.4) with 2, 3, 4 and 5 trucks. In
   the 67 cases without a tie in period 0 there is no difference on average (-0.3% (0.3)). Single cases go the other way, by up to 9.8 percent. In the four data cases with five trucks both forms of mixing are cheaper than the safe rule, by 1.7% (0.7) and 1.9% (0.7);
   on the paths of the previous part the average difference to the mixed form was small there.
 * *Proportional against mixed:* 0.4% (0.3) over the 96 cases (computed after the run), no difference shown.
-* *Following the mixture:* the integer program follows the named action for about 75 percent of villages and periods (proportional) and 71 percent (mixed). On average 6 percent of villages, and up to 17 percent in a case, are in states that the mixture never reaches.
+* *Following the mixture:* where a village has a named action, the integer program follows it in about 75 percent of cases with both forms. In the mixed form about 6 percent of villages on average (up to 17 percent in a case, averaged over the periods)
+  are in states that the mixture never reaches and have no named action.
 * *Rule to keep:* prices that include vehicle loss, with ties broken toward safety, when trucks are scarce. With many trucks neither the loss price nor the way to break ties matters much, and the safe rule can cost a little.
 
 *Limits.* As in the previous part. Trucks per village and the number of villages were not varied separately.
@@ -693,7 +695,7 @@ that are cut off or lost. This is a search result, not a proof of novelty. The p
 the scenario-based literature, where dependence can enter through the scenarios, must be read before any claim.
 
 **What can be claimed.** The method consists of known parts (Section 5). The candidates for a contribution are the model, the prices of the two kinds of vehicle loss, Proposition 1, and what the
-experiments show about when these matter: pricing vehicle loss saves 13 to 21 percent when trucks are scarce and next to nothing when they are not, and price ties should then go to the side that keeps trucks. They rest on parameters that are partly assumed, six periods and at most 20 villages, and the distance to optimal is only
+experiments show about when these matter: in the data cases pricing vehicle loss saves on average 13 to 21 percent (8 to 24 in single cases) when trucks are scarce, and with more trucks under 1 percent (-5 to 5 in single cases); when trucks are scarce, price ties should go to the side that keeps trucks. They rest on parameters that are partly assumed, six periods and at most 20 villages, and the distance to optimal is only
 bounded (at most 12 to 36 percent). A referee can hold all of this against the work.
 
 ### References

@@ -2,7 +2,8 @@
 
 Writes tables/*.tex and figures/*.pdf next to this file. Bootstrap: 2,000 draws of path indices, the same draw for all
 cases of a group. The revision tables read large_parts/revision.npz and revision.csv (written by run_revision.py --pack
-and --report) from the folder in the environment variable REVISION_RESULTS (default ../results). Usage: python make_tables.py"""
+and --report) from the folder in the environment variable REVISION_RESULTS (default ../results). The simple rule is the one tuned
+on the wider grids (large_parts/round3.npz and round3.csv, written by run_round3.py --pack and --report). Usage: python make_tables.py"""
 import csv
 import math
 import os
@@ -16,6 +17,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "..", "results")
 REV = os.environ.get("REVISION_RESULTS") or RES
 Z1 = np.load(os.path.join(RES, "large_parts", "confirm.npz"), allow_pickle=False)
+Y3 = np.load(os.path.join(RES, "large_parts", "round3.npz"), allow_pickle=False)
+with open(os.path.join(RES, "round3.csv")) as f:
+    ROWS3 = list(csv.DictReader(f))
 Z2 = np.load(os.path.join(RES, "large_parts", "open_points.npz"), allow_pickle=False)
 with open(os.path.join(RES, "open_points.csv")) as f:
     ROWS = list(csv.DictReader(f))
@@ -63,7 +67,7 @@ def table_costs():
     for n in (10, 20):
         for v, lab in VAR + [("base", "Assumed")]:
             c = case(n, v)
-            m = [Z1[f"{c}__{p}"].mean() for p in ("rule_d", "plain", "mixed", "safe")]
+            m = [Y3[f"G2c__{c}__rule_w"].mean()] + [Z1[f"{c}__{p}"].mean() for p in ("plain", "mixed", "safe")]
             look = f"{Z1[c + '__look'].mean():.1f}" if n == 10 else "--"
             out.append(f"{n} & {lab} & " + " & ".join(f"{x:.1f}" for x in m) + f" & {look} & {BOUND[c]:.1f} \\\\")
         if n == 10:
@@ -187,7 +191,7 @@ def table_delta(Z, meta):
         part = saving(Z, diff, a, b) if diff else None
         out.append(f"{lab} & {len(diff)} & {cell(whole)} & " + (cell(part) if part else "--") + " & "
                    + (single_range(part[2]) if part else "--") + " \\\\")
-    put("delta.tex", "\n".join(out) + "\n")
+    print("exact tie-break by tolerance:", *out, sep="\n")
 
 
 def load_round2():
@@ -212,8 +216,9 @@ def table_rule(Z, meta, Y):
             continue
         lab, cs = g
         D = {f"{c}__{p}": Z[f"{c}__{p}"] for c in cs for p in ("p00", "p11")}
-        D.update({f"{c}__{p}": Y[f"S1__{c}__{p}"] for c in cs for p in ("rule_d", "prop")})
-        a, b, q = saving(D, cs, "p11", "rule_d"), saving(D, cs, "p00", "rule_d"), saving(D, cs, "p11", "prop")
+        D.update({f"{c}__prop": Y[f"S1__{c}__prop"] for c in cs})
+        D.update({f"{c}__rule_w": Y3[f"G1__{c}__rule_w"] for c in cs})
+        a, b, q = saving(D, cs, "p11", "rule_w"), saving(D, cs, "p00", "rule_w"), saving(D, cs, "p11", "prop")
         out.append(f"{lab} & {len(cs)} & {cell(a)} & {single_range(a[2])} & {int((a[2] > 0).sum())} & {cell(b)} & "
                    f"{int((b[2] > 0).sum())} & {cell(q)} & {single_range(q[2])} \\\\")
         print(f"simple rule: {lab}: safe {a[0]:.2f} ({a[1]:.2f}), no charge {b[0]:.2f} ({b[1]:.2f}), prop {q[0]:.2f} ({q[1]:.2f})")
@@ -346,31 +351,38 @@ def print_numbers(Z, rows, meta):
     spread("R4b (mean - bound) / mean, p11", [r for r in p11 if r["run"] == "R4b"])
 
 
-def figure():
+def figure_tradeoff(rows, rows2):
+    """Mean total cost against the mean cost of exposed villages for the simple rule, prices without loss charges, and
+    prices with loss charges at several weights on exposed villages."""
+    few = lambda r: float(r["M"]) in (2, 3)
+    groups = (("(a) Villages start alike (8 cases)", 8, "G2r", lambda r: r["run"] == "R1" and float(r["n"]) == 10 and few(r)),
+              ("(b) Different starts (40 cases)", 40, "G1", lambda r: r["run"] == "R3"))
     plt.rcParams.update({"font.size": 9, "font.family": "serif", "axes.spines.top": False, "axes.spines.right": False,
                          "pdf.fonttype": 42})
-    fig, ax = plt.subplots(1, 2, figsize=(6.6, 2.7), constrained_layout=True)
-    Ms, mk = (2, 3, 5, 7), "osv^"
-    vals = [saving(Z2, [case(10, v, M) for v, _ in VAR], "safe", "noloss_safe") for M in Ms]
-    ax[0].axhline(0, color="0.6", lw=.8)
-    for j, (_, lab) in enumerate(VAR):
-        ax[0].plot(np.arange(4) + (j - 1.5) * .09, [v[2][j] for v in vals], mk[j], ms=4.5, mfc="white", mec="0.35",
-                   ls="none", label=lab)
-    ax[0].plot(range(4), [v[0] for v in vals], "-", color="#1f5a99", lw=1.6, label="Average")
-    ax[0].set_xticks(range(4), Ms)
-    ax[0].set(xlabel="Trucks (10 villages)", ylabel="Cost saved (%)", title="(a) Pricing vehicle loss")
+    fig, ax = plt.subplots(1, 2, figsize=(6.6, 2.5), constrained_layout=True)
+    for a, (title, size, part, keep) in zip(ax, groups):
+        first = [r for r in rows if keep(r)]
+        cs = sorted({r["case"] for r in first})
+        assert len(cs) == size
+        mean = lambda rs, x, y: (np.mean([float(r[x]) for r in rs]), np.mean([float(r[y]) for r in rs]))
+        old = lambda pol: mean([r for r in first if r["policy"] == pol], "mean", "vcost_exposed")
+        two = lambda w: [r for r in rows2 if r["part"] == "S2" and r["policy"] == "w" + w and r["case"][4:] in cs]
+        assert all(len(two(w)) == size for w in WEIGHTS)
+        pts = [old("p11")] + [mean(two(w), "mean", "vk_exposed") for w in WEIGHTS]
+        rule = [r for r in ROWS3 if r["part"] == part and r["policy"] == "rule_w" and r["case"] in cs]
+        assert len(rule) == size
+        x, y = zip(*pts)
+        a.plot(x, y, "o-", color="#1f5a99", ms=4.5, lw=1.4, label="Loss priced, by weight")
+        for w, p in zip(("1",) + WEIGHTS, pts):
+            a.annotate(w, p, xytext=(5, 4), textcoords="offset points", fontsize=7.5)
+        a.plot(*old("p00"), "s", mfc="white", mec="0.25", ms=5.5, ls="none", label="Loss not priced")
+        a.plot(*mean(rule, "mean", "vk_exposed"), "^", color="#c2571a", ms=6, ls="none", label="Simple rule")
+        print("trade-off", title, "rule", mean(rule, "mean", "vk_exposed"), "no charge", old("p00"), "weights", pts)
+        a.margins(.12)
+        a.set(xlabel="Hunger cost, all villages", ylabel="Hunger cost, exposed", title=title)
     ax[0].legend(frameon=False, fontsize=7.5)
-    ax[1].axhline(0, color="0.6", lw=.8)
-    for k, (b, lab, col, m) in enumerate((("mixed", "against Markov mixing", "#1f5a99", "o"),
-                                          ("proportional", "against proportional", "#c2571a", "s"))):
-        r = [saving(Z2, [c for c, x in MIX if x == M], "safe", b) for M in (2, 3, 4, 5)]
-        ax[1].errorbar(np.arange(4) + (k - .5) * .1, [x[0] for x in r], yerr=[2 * x[1] for x in r], fmt=m + "-",
-                       color=col, ms=4.5, lw=1.2, capsize=2.5, label=lab)
-    ax[1].set_xticks(range(4), (2, 3, 4, 5))
-    ax[1].set(xlabel="Trucks (10 villages, 24 cases each)", ylabel="Cost saved (%)", title="(b) Safe tie-break")
-    ax[1].legend(frameon=False, fontsize=7.5)
-    fig.savefig(os.path.join(HERE, "figures", "savings.pdf"), metadata={"Creator": None, "Producer": None,
-                                                                    "CreationDate": None})
+    fig.savefig(os.path.join(HERE, "figures", "tradeoff.pdf"), metadata={"Creator": None, "Producer": None,
+                                                                     "CreationDate": None})
 
 
 if __name__ == "__main__":
@@ -388,14 +400,16 @@ if __name__ == "__main__":
     table_bear(Z3, REV_ROWS, R2COSTS, R2ROWS)
     table_exact()
     table_joint()
-    figure()
+    figure_tradeoff(REV_ROWS, R2ROWS)
     cs3 = [case(10, v) for v, _ in VAR]
-    for lab, Z, cs, a, b in [("safe/rule D n10", Z1, cs3, "safe", "rule_d"),
-                             ("safe/rule D n20", Z1, [case(20, v) for v, _ in VAR], "safe", "rule_d"),
-                             ("plain/rule D n10", Z1, cs3, "plain", "rule_d"),
+    ZW = {k: Z1[k] for k in Z1.files if k.endswith(("__safe", "__plain"))}
+    ZW.update({k[len("G2c__"):]: Y3[k] for k in Y3.files if k.startswith("G2c__") and k.endswith("__rule_w")})
+    for lab, Z, cs, a, b in [("safe/rule n10", ZW, cs3, "safe", "rule_w"),
+                             ("safe/rule n20", ZW, [case(20, v) for v, _ in VAR], "safe", "rule_w"),
+                             ("plain/rule n10", ZW, cs3, "plain", "rule_w"),
                              ("safe/plain n10", Z1, cs3, "safe", "plain"),
-                             ("safe/rule D base10", Z1, ["n10_base"], "safe", "rule_d"),
-                             ("safe/rule D base20", Z1, ["n20_base"], "safe", "rule_d"),
+                             ("safe/rule base10", ZW, ["n10_base"], "safe", "rule_w"),
+                             ("safe/rule base20", ZW, ["n20_base"], "safe", "rule_w"),
                              ("noloss base10", Z2, ["n10_base"], "safe", "noloss_safe"),
                              ("noloss base20", Z2, ["n20_base"], "safe", "noloss_safe")] + \
             [(f"look/safe M{M}", Z1, [case(10, v, M) for v, _ in VAR], "look", "safe") for M in (2, 3, 5, 7)]:

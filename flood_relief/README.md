@@ -57,6 +57,7 @@ generate the paths of the run; "tuning" paths are used only to choose charges or
 | `run_open_points.py` | Proportional against safe and mixed tie-breaks; prices with and without vehicle loss once ties are settled; lower bounds of the 118 cases. Needs `--work`; `--prices <work folder of run_confirm.py>` reuses its exact prices | `results/open_points.txt`, `open_points.csv`, `large_parts/open_points.npz` | nothing in `results/` | paths 20270 (SEED + 10) | 2,427 s in all with `--prices` |
 | `run_revision.py` | Runs R1 to R5 and R7 of `REVISION.md` with the engine `revision.py`; `--report` writes the tests, `--pack` the costs of every path. Needs `--work` and `--prices` (work folder of `run_confirm.py`) | `results/revision.txt`, `revision.csv`, `large_parts/revision.npz` |
 | `run_round2.py` | Runs S1 to S4 of the second round in `REVISION.md`; `--check` runs its checks, `--report` writes the tests, `--pack` the costs of every path. Needs `--work` and `--stored` (work folder of `run_revision.py`) | `results/round2.txt`, `round2.csv`, `large_parts/round2.npz` |
+| `run_round3.py` | Tunes the simple rule again on wider grids (third round in `REVISION.md`) and runs it on the evaluation paths; `--report` writes the tests, `--pack` the costs of every path. Needs `--work`, `--stored` and `--stored2` (work folders of `run_revision.py` and `run_round2.py`) | `results/round3.txt`, `round3.csv`, `large_parts/round3.npz` |
 | `run_exact_small.py` | Exact optimum and exact cost of the price policies for 2 to 4 villages (the largest instance needs about 9 GB of memory) | `results/exact_small.txt`, `exact_small.csv` |
 | `run_diagnosis.py` | Diagnosis paragraph of MODEL.md section 6: fixed prices with at most j trucks to exposed villages in period 0 (j = 0 to M); trucks missing in periods 1 and 2; four cases | `results/diagnosis.txt` | nothing | 20264 (SEED + 4), 400 paths | not recorded |
 
@@ -81,6 +82,7 @@ simulator), `large_checks.py` (checks of `large.py`), `fleet.py` (fleet look-ahe
 12. After step 11: `run_open_points.py --work <scratch folder> --prices <work folder of step 11>`.
 13. After step 11: `run_revision.py --work <scratch folder> --prices <work folder of step 11> --bounds needed`, then the same with `--report` and with `--pack`; `run_exact_small.py`. About 8 hours of one core for the first, one hour for the second.
 14. After step 13: `run_round2.py --work <scratch folder> --stored <work folder of run_revision.py>`, then the same with `--report` and with `--pack`. About 6 hours with four processes, of which S4 took nearly 4.
+15. After steps 11, 13 and 14: `run_round3.py --work <scratch folder> --stored <work folder of run_revision.py> --stored2 <work folder of run_round2.py>`, then the same with `--report` and with `--pack`. About 3.5 hours with four processes.
 
 ## Checks
 
@@ -123,6 +125,7 @@ cases) that would write into `results/`.
 | Two open points | `results/open_points.txt` |
 | Revision: separate charges, exact tie-breaks, different starts, joint variation, other price policies | `results/revision.txt`, `revision.csv`; plan and summary in `REVISION.md` |
 | Second round: simple rule on villages that differ, weights on exposed villages, crossing closure chances | `results/round2.txt`, `round2.csv`; plan and summary in `REVISION.md` |
+| Third round: simple rule tuned on wider grids | `results/round3.txt`, `round3.csv`; plan and summary in `REVISION.md` |
 | Exact optimum of small instances | `results/exact_small.txt`, `exact_small.csv` |
 
 ## Manuscript

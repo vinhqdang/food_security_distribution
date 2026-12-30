@@ -133,3 +133,49 @@ Expected from theory: with statewise ordered closure chances lex and fleet choos
 | 15 weight on exposed villages, 48 cases, total and exposed cost against no charge | 1.25: -8.5% and +1.2%; 1.5: -6.5% and -6.3%; 2: -2.1% and -20.2%; 3: +2.5% and -28.9% |
 | 16 fleet against lex, crossing chances (q = 0.05 is ordered and a control) | first day differs in 5, 6, 8 of 24 cases (delta 1e-6, 1e-2, 1e-1); saving 0.3% (0.2), 0.5% (0.2), 0.7% (0.3), not clear |
 | 17 prices computed anew every day against prices computed once, 1,000 further paths | 3.3% (0.7), cheaper in all 6 cases, 2.2% to 5.3% |
+
+# Third round: plan written before the runs
+
+Written after a further review of the manuscript. The review noted that the food charge of the simple rule sits at the upper end of its grid in 32 of the
+100 cases of S1. The other grids have the same problem: c_T is at its upper end in 14 cases, c_D in 2, c_X in 5, and h is at its lower end in 88.
+
+| Run | Cases | Policy |
+|---|---|---|
+| G1 | the 40 cases of R3 and the 60 of R4b, same paths as S1 | simple rule tuned again on the same 500 tuning paths with wider grids |
+| G2 | the ten main cases on the paths of the first run (`confirm`), and the eight cases of R1 with n = 10, M = 2 and 3 on the paths of R1 | the same |
+
+Wider grids: h in {0, 1, 2, 3, 5}; c_X in {0, .025, .05, .1, .2, .4, .8, 1.6, 3.2}; c_T and c_D in {0, .5, 1, 2, 4, 8, 16}; c_F in {0, .002, .01, .03, .05, .1, .2, .4}.
+For every h the coordinate search starts from zero and from the parameters found before, and takes the point with the lowest mean cost on the tuning paths.
+The earlier parameters are among the points compared, so the tuning mean cannot get worse. All cases are tuned again and not only those at an end of the grid.
+The new rule replaces the old one in the manuscript whatever the result.
+
+Tests, clear beyond 2.5 standard errors. 18. Safe prices against the rule with the wider grids, same groups as test 12, and the ten main cases one by one and by
+size. 19. Prices without loss charges against that rule, same groups. Reported besides: how often each parameter is at an end of the wider grids; old against new rule.
+
+Exploratory, from case means: in how many cases the safe prices lower the total cost, the cost of exposed villages, and both, against the new rule;
+the cost by type of village under the rule in the eight cases that start alike and in the 100 that do not. The counts for the old rule in the 100 cases
+were known when this was written (exposed cost lower in 38 of 40 and 56 of 60, both lower in 33 and 52); the cases that start alike had not been looked at.
+
+# Notes and results of the third round
+
+All 118 jobs ran (`src/run_round3.py`, `results/round3.txt`, `round3.csv`, `large_parts/round3.npz`). The old parameters were run again and give the stored costs exactly.
+
+The wider search changed the parameters in 40 of the 118 cases (38 of the 100, one of the eight, one of the ten). On the evaluation paths the new rule is cheaper in 23 of
+these and more expensive in 17: 500 tuning paths are not enough to rank rules that are close. The largest loss that matters for the text is the Slow case with n = 10,
+where the new rule costs 2.6% more than the old one. As planned, the new rule is used everywhere.
+
+| Test | Result (average saving, standard error) | Old rule |
+|---|---|---|
+| 18. Safe prices against the rule, different starts (40) | 2.6% (0.2), positive in 35: clear | 2.5% (0.2), 35 |
+| 18. The same, all varied (60) | 4.1% (0.2), positive in 54: clear | 4.4% (0.2), 55 |
+| 18. Main data cases, n = 10 / n = 20 | 5.2% (0.8) / 6.5% (0.6): clear; each of the ten cases clear | 4.6% (0.8) / 6.5% (0.6) |
+| 19. No loss charge against the rule, different starts | -5.9% (0.3): clearly worse | -6.0% (0.3) |
+| 19. The same, all varied, 2-3 trucks / 4-5 trucks | -2.5% (0.3) / +4.8% (0.2): clear | -2.3% (0.3) / +5.1% (0.2) |
+
+Upper ends of the wider grids: h in 2 of the 100 cases, c_T in 2, c_F in 3, none for c_X and c_D; 6 cases have at least one.
+
+Exploratory, from case means. Safe prices against the new rule lower the cost of exposed villages in 39 of 40, 55 of 60 and 8 of 8 (alike), and both that and the total in 34,
+50 and 8. The cost of safe villages is higher by 11%, 11% and 28%. A weight of 1.25 on exposed villages lowers both in 32 of 40 (total 1.6% below the rule), but with
+alike starts in only 3 of 8, and the total is then 3.9% above the rule.
+
+The look-ahead uses the simple rule among its candidates. It was not run again and keeps the values of the earlier search.

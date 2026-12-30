@@ -80,7 +80,7 @@ simulator), `large_checks.py` (checks of `large.py`), `fleet.py` (fleet look-ahe
 11. After steps 4 and 6: `run_confirm.py --work <scratch folder>` (about 2 hours with four processes).
 12. After step 11: `run_open_points.py --work <scratch folder> --prices <work folder of step 11>`.
 13. After step 11: `run_revision.py --work <scratch folder> --prices <work folder of step 11> --bounds needed`, then the same with `--report` and with `--pack`; `run_exact_small.py`. About 8 hours of one core for the first, one hour for the second.
-14. After step 13: `run_round2.py --work <scratch folder> --stored <work folder of run_revision.py>`, then the same with `--report` and with `--pack`. S1 to S3 took 2.2 hours with four processes; S4 takes longer.
+14. After step 13: `run_round2.py --work <scratch folder> --stored <work folder of run_revision.py>`, then the same with `--report` and with `--pack`. About 6 hours with four processes, of which S4 took nearly 4.
 
 ## Checks
 

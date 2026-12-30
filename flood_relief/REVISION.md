@@ -67,3 +67,30 @@ the number of the trucks sent today that are cut off tomorrow, computed with the
 
 10. `fleet(1e-6)` against `lex(1e-6)` safe, and `fleet(1e-2)` against `lex(1e-2)` safe, over the 96 mix cases.
 11. Two-day example with exact numbers: equal expected loss, different contrast.
+
+## Notes written after the runs
+
+* R6 was extended: n = 2 up to T = 6, n = 4 with T = 3, five sets of random starts per size. Eight of the 84 instances (n = 3, T = 4) did not fit into memory and were skipped.
+* R2 also ran `lex(1e-2)` on the safe side, needed for test 10. R7b (`reopt`) used 200 paths, because it computes prices on every day.
+* c0: a village of ten that uses its last unit on a day is not counted as hungry on that day.
+* The bounds of the price problems not used by a policy were not computed in R2, R3, R5 and R7.
+* Test 3 takes the single charge with the lower mean cost of each case. The risky side with c0 = 0 in test 8 is the reference case only.
+* Test 11 is Table "Three trucks sent on a day of rising water" of the manuscript.
+
+Results: `results/revision.txt` and `revision.csv` (costs of every path in `results/large_parts/revision.npz`), `results/exact_small.txt`.
+
+| Test | Result (saving, standard error) |
+|---|---|
+| 1 trucks alone | 20.5% (1.1) |
+| 2 drones alone | 3.8% (0.3) |
+| 3 both against the better single charge | 2.6% (0.4) |
+| 4 exact tie-break, safe against risky | 2.8% (0.3) over 96 cases; 9.2% (1.0) over the 29 that differ on the first day |
+| 5 the same with different starts | 0.6% (0.1); 7 of 40 cases differ on the first day, 18 on some day |
+| 6 charges with different starts | 7.9% (0.2), positive in all 40 cases |
+| 7 all varied | charges 2.9% (0.1), positive in 47 of 60; safe against risky 0.5% (0.1) |
+| 8 small consumption | charges 25.5% (1.2) against 23.9% (1.3); safe against risky 14.5% (1.5) |
+| 9 other price policies | current prices kept: 29.9% (1.1) more costly; prices computed anew every day: 2.8% (1.1) cheaper, not beyond 2.5 standard errors |
+| 10 fleet against lex | 0.0% (0.0) for both values of delta |
+
+Against the earlier text: the saving of about 20% holds for villages that start alike and is much smaller otherwise; the tie-break matters little when villages differ;
+the fleet measure adds nothing to the expected number of trucks lost; charging for loss shifts hunger to the exposed villages.

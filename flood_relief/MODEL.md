@@ -678,6 +678,13 @@ Average relative savings, bootstrap standard errors in brackets.
 
 *Limits.* As in the previous part. Trucks per village and the number of villages were not varied separately.
 
+### Revision: further cases, separate charges and exact tie-breaks
+
+Plan, deviations and a table of results are in `REVISION.md`. They limit what was said above. The saving from pricing vehicle loss comes almost entirely
+from trucks. It is about 20 percent with few trucks and villages that start alike, 7.9 percent when villages start differently and 2.9 percent when the
+parameters vary as well. Ties are frequent only when villages are alike. The exact optimum of 76 small instances replaces the earlier six: the safe price
+policy is 6.1 percent above it on average and 43 percent in the worst instance, and the bound is 36 percent below it on average.
+
 ## 7. Closest work found so far
 
 * Van Steenbergen, Van Heeswijk and Mes (2025; read in full in the arXiv version): multi-period allocation of scarce relief with trucks and drones,
@@ -696,6 +703,7 @@ No paper found combines a common water process for headcounts and roads that can
 that are cut off or lost. This is a search result, not a proof of novelty. The papers above that were not read in full and
 the scenario-based literature, where dependence can enter through the scenarios, must be read before any claim.
 
+(Written before the revision runs; see the subsection on the revision above for the limits found there.)
 **What can be claimed.** The method consists of known parts (Section 5). The candidates for a contribution are the model, the prices of the two kinds of vehicle loss, Proposition 1, and what the
 experiments show about when these matter: in the four data cases tested pricing vehicle loss saves on average 13 to 21 percent (8 to 24 in single cases) when trucks are scarce (two or three for 10 villages, seven for 20), and under 1 percent (-5 to 5 in single cases) with five or seven trucks for 10 villages; when trucks are scarce, price ties should go to the side that keeps trucks. They rest on parameters that are partly assumed, six periods and at most 20 villages, and the distance to optimal is only
 bounded (at most 12 to 36 percent). A referee can hold all of this against the work.

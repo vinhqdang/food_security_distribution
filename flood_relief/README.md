@@ -55,6 +55,8 @@ generate the paths of the run; "tuning" paths are used only to choose charges or
 | `run_tie_cases.py` | Are such ties common, and does breaking them toward safety help? 112 cases: n = 10, four variants, six new village mixes and the reference mix, M = 2 to 5. Needs `--work` | `results/tie_cases.txt`, `tie_cases.csv`, `tie_cases_tuning.csv`, `large_parts/tie_cases.npz` | `results/data_cases.csv` (reference case) | tuning 20261; paths 20268 (SEED + 8) | not recorded |
 | `run_confirm.py` | Confirmation with exact prices: plain, safe, risky and mixed tie-breaks, rule D and the look-ahead on 118 cases. Needs `--work` | `results/confirm.txt`, `confirm.csv`, `large_parts/confirm.npz` | rule D parameters: `results/data_cases.csv`, `urgent_rule.csv`, `fleet_size_tuning.csv` | paths 20269 (SEED + 9) | 6,504 s in all |
 | `run_open_points.py` | Proportional against safe and mixed tie-breaks; prices with and without vehicle loss once ties are settled; lower bounds of the 118 cases. Needs `--work`; `--prices <work folder of run_confirm.py>` reuses its exact prices | `results/open_points.txt`, `open_points.csv`, `large_parts/open_points.npz` | nothing in `results/` | paths 20270 (SEED + 10) | 2,427 s in all with `--prices` |
+| `run_revision.py` | Runs R1 to R5 and R7 of `REVISION.md` with the engine `revision.py`; `--report` writes the tests, `--pack` the costs of every path. Needs `--work` and `--prices` (work folder of `run_confirm.py`) | `results/revision.txt`, `revision.csv`, `large_parts/revision.npz` |
+| `run_exact_small.py` | Exact optimum and exact cost of the price policies for 2 to 4 villages | `results/exact_small.txt`, `exact_small.csv` |
 | `run_diagnosis.py` | Diagnosis paragraph of MODEL.md section 6: fixed prices with at most j trucks to exposed villages in period 0 (j = 0 to M); trucks missing in periods 1 and 2; four cases | `results/diagnosis.txt` | nothing | 20264 (SEED + 4), 400 paths | not recorded |
 
 Library modules, with no output of their own: `model.py` (section 3, the model and simulator), `village.py` (single
@@ -76,6 +78,7 @@ simulator), `large_checks.py` (checks of `large.py`), `fleet.py` (fleet look-ahe
 10. `run_diagnosis.py` (independent).
 11. After steps 4 and 6: `run_confirm.py --work <scratch folder>` (about 2 hours with four processes).
 12. After step 11: `run_open_points.py --work <scratch folder> --prices <work folder of step 11>`.
+13. After step 11: `run_revision.py --work <scratch folder> --prices <work folder of step 11> --bounds needed`, then the same with `--report` and with `--pack`; `run_exact_small.py`. About 8 hours of one core for the first, one hour for the second.
 
 ## Checks
 
@@ -116,6 +119,8 @@ cases) that would write into `results/`.
 | Are such ties common, and does breaking them toward safety help? | `results/tie_cases.txt` |
 | Confirmation with exact prices | `results/confirm.txt`; lower bounds in `results/open_points.csv` |
 | Two open points | `results/open_points.txt` |
+| Revision: separate charges, exact tie-breaks, different starts, joint variation, other price policies | `results/revision.txt`, `revision.csv`; plan and summary in `REVISION.md` |
+| Exact optimum of small instances | `results/exact_small.txt`, `exact_small.csv` |
 
 ## Manuscript
 

@@ -25,6 +25,7 @@ Usage (from the src directory):
   python run_revision.py --work <scratch>/rev/runs --prices <folder> --part R1 --first 1 --paths 50   # smoke test
   python run_revision.py --work <scratch>/rev/runs --prices <folder> --procs 3                       # full run
   python run_revision.py --work <scratch>/rev/runs --report                                          # writes ../results
+  python run_revision.py --work <scratch>/rev/runs --pack                                            # writes ../results/large_parts/revision.npz
 A run with --paths or --out other than the defaults is a trial. Log output goes to stdout; redirect it in the shell.
 """
 from __future__ import annotations
@@ -398,6 +399,51 @@ def run_job(task):
     return results
 
 
+PACK_DIR = "large_parts"
+PACK_FILE = "revision.npz"
+
+
+def pack(work, out_dir, items):
+    """Writes out_dir/large_parts/revision.npz from the job files. Keys: <job>__<policy> = per-path costs (float32 if the
+    round trip is exact to 1e-6 relative, else float64); <job>__day1__<policy> = first-day trips by village kind (int8).
+    The first-day trips must be the same on every path, otherwise the function raises."""
+    arrays, missing = {}, []
+    n32 = n64 = 0
+    for run, job in items:
+        path = job_file(work, run, job["name"])
+        if not os.path.exists(path):
+            missing.append(job["name"])
+            continue
+        z = np.load(path, allow_pickle=False)
+        for pol in job["policies"]:
+            for key in ("cost__" + pol, "trips__" + pol):
+                if key not in z.files:
+                    raise KeyError("%s: no %s in %s" % (job["name"], key, path))
+            c = np.asarray(z["cost__" + pol], dtype=float)
+            c32 = c.astype(np.float32)
+            if np.all(np.abs(c32 - c) <= 1e-6 * np.abs(c)):
+                arrays["%s__%s" % (job["name"], pol)] = c32
+                n32 += 1
+            else:
+                arrays["%s__%s" % (job["name"], pol)] = c
+                n64 += 1
+            tr = np.asarray(z["trips__" + pol])
+            if not np.all(tr == tr[0]):
+                raise RuntimeError("first-day trips differ between paths: %s %s" % (job["name"], pol))
+            if np.any(np.abs(tr[0]) > 127):
+                raise RuntimeError("first-day trips do not fit in int8: %s %s" % (job["name"], pol))
+            arrays["%s__day1__%s" % (job["name"], pol)] = tr[0].astype(np.int8)
+    os.makedirs(os.path.join(out_dir, PACK_DIR), exist_ok=True)
+    path = os.path.join(out_dir, PACK_DIR, PACK_FILE)
+    tmp = path + ".tmp.npz"
+    np.savez_compressed(tmp, **arrays)
+    os.replace(tmp, path)
+    print("missing jobs %d%s" % (len(missing), (": " + ", ".join(missing)) if missing else ""), flush=True)
+    print("arrays %d (float32 %d, float64 %d)" % (len(arrays), n32, n64), flush=True)
+    print("packed file %s, size %.2f MB" % (os.path.abspath(path), os.path.getsize(path) / 1e6), flush=True)
+    return path
+
+
 def make_tasks(items, work, paths_over, bounds, prices_dir, chunk=8):
     """Groups of jobs with the same graphs, in chunks of at most `chunk` jobs (a task runs in one process)."""
     keyed = []
@@ -536,7 +582,7 @@ def report(work, out_dir, items, bounds_label):
     if sub:
         boot_block("  Test 4 (cases differing on day 0)", pairs4s, sub)
     # Test 5
-    r3 = [(nm, j) for r, j in items if r == "R3"]
+    r3 = [(j["name"], j) for r, j in items if r == "R3"]
     names3 = [nm for nm, _ in r3]
     pairs5 = [(get("R3", nm, "lex_1e-06_safe"), get("R3", nm, "lex_1e-06_risky")) for nm in names3]
     d0 = [bool(loaded[("R3", nm)]["cmp_lex1e-06_day0"]) for nm in names3 if loaded.get(("R3", nm))]
@@ -551,7 +597,7 @@ def report(work, out_dir, items, bounds_label):
     w("Test 6: charges with different starts, 11 against 00 over the 40 cases")
     boot_block("  Test 6", pairs6, names3)
     # Test 7 (R4b)
-    r4b = [(nm, j) for r, j in items if r == "R4b"]
+    r4b = [(j["name"], j) for r, j in items if r == "R4b"]
     names4 = [nm for nm, _ in r4b]
     w("Test 7: R4b, jointly varied (60 draws)")
     p7a = [(get("R4b", nm, "p11"), get("R4b", nm, "p00")) for nm in names4]
@@ -580,7 +626,7 @@ def report(work, out_dir, items, bounds_label):
             w("     %-18s 11 vs 00: rho %+.3f (p %.3f); safe vs risky: rho %+.3f (p %.3f)"
               % (lab_in, r1_[0], r1_[1], r2_[0], r2_[1]))
     # Test 8
-    r5 = [(nm, j) for r, j in items if r == "R5"]
+    r5 = [(j["name"], j) for r, j in items if r == "R5"]
     names5 = [nm for nm, _ in r5]
     p8a = [(get("R5", nm, "p11"), get("R5", nm, "p00")) for nm in names5]
     w("Test 8: small consumption c0 = 1/9 (R5) against c0 = 0 (R1 at M = 3; R4a reference for safe against risky)")
@@ -594,7 +640,7 @@ def report(work, out_dir, items, bounds_label):
     p8d = [(get("R4a", ref_name, "p11"), get("R4a", ref_name, "r11"))]
     boot_block("  Test 8 safe against risky, c0 = 0 (reference case only)", p8d, [ref_name])
     # Test 9: R7a (current, safe; 2,000 paths) and R7b (reopt; 200 paths) share the case labels
-    r7a_names = [nm for nm, _ in items if nm.startswith("R7a__")]
+    r7a_names = [j["name"] for r, j in items if r == "R7a"]
     lab7 = [nm.split("__", 1)[1] for nm in r7a_names]
     p9a = [(get("R7a", "R7a__" + lb, "current"), get("R7a", "R7a__" + lb, "p11")) for lb in lab7]
     p9b = []
@@ -692,6 +738,8 @@ def main():
                     help="all: the four price problems in every job; needed: only those the policies use")
     ap.add_argument("--list", action="store_true", help="list the jobs and exit")
     ap.add_argument("--report", action="store_true", help="read the jobs and write the report")
+    ap.add_argument("--pack", action="store_true",
+                    help="read the jobs and write large_parts/revision.npz under --out (costs and first-day trips)")
     ap.add_argument("--out", default=os.path.join(HERE, "..", "results"), help="folder of the report")
     a = ap.parse_args()
     os.makedirs(a.work, exist_ok=True)
@@ -700,6 +748,9 @@ def main():
         for run, j in items:
             print(run, j["name"], j["P"], ",".join(j["policies"]), j["prices"] or "")
         print("jobs", len(items))
+        return
+    if a.pack:
+        pack(a.work, a.out, items)
         return
     if a.report:
         tests, missing = report(a.work, a.out, items, "all four price problems" if a.bounds == "all" else "needed only")

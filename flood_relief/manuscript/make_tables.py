@@ -1,8 +1,10 @@
 """Tables and figures of the manuscript, computed from ../results (confirm and open_points).
 
 Writes tables/*.tex and figures/*.pdf next to this file. Bootstrap: 2,000 draws of path indices, the same draw for all
-cases of a group. Usage: python make_tables.py"""
+cases of a group. The revision tables read large_parts/revision.npz and revision.csv (written by run_revision.py --pack
+and --report) from the folder in the environment variable REVISION_RESULTS (default ../results). Usage: python make_tables.py"""
 import csv
+import math
 import os
 
 import matplotlib
@@ -12,6 +14,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "..", "results")
+REV = os.environ.get("REVISION_RESULTS") or RES
 Z1 = np.load(os.path.join(RES, "large_parts", "confirm.npz"), allow_pickle=False)
 Z2 = np.load(os.path.join(RES, "large_parts", "open_points.npz"), allow_pickle=False)
 with open(os.path.join(RES, "open_points.csv")) as f:
@@ -102,6 +105,191 @@ def table_prices():
     put("prices.tex", "\n".join(out) + "\n")
 
 
+# ---------------------------------------------------------------- revision tables
+REF = dict(n=10, variant="data", M=3, K=7, l=0.25, g_mult=1, food_mult=1, a1_mult=1, b_mult=1, v=0.68, c0=0)
+DELTAS = (("1e-08", "$10^{-8}$"), ("1e-06", "$10^{-6}$"), ("1e-05", "$10^{-5}$"), ("0.001", "$10^{-3}$"))
+JOINT = (("Exposed", 0.05, 0.44), ("Refuge", 0.05, 0.21), ("Safe", 0.02, 0.08))  # (falling, rising) closure rates
+V_RISE, TRUCKS, PHI = 0.68, 3, (1, 2, 4)
+
+
+def load_revision():
+    """Packed per-path costs and first-day trips, the report table (one row per case and policy), and the case metadata
+    (first row of each case). Missing jobs are absent from all three."""
+    Z = np.load(os.path.join(REV, "large_parts", "revision.npz"), allow_pickle=False)
+    with open(os.path.join(REV, "revision.csv")) as f:
+        rows = list(csv.DictReader(f))
+    meta = {}
+    for r in rows:
+        meta.setdefault(r["case"], r)
+    return Z, rows, meta
+
+
+def same(value, want):
+    return value == want if isinstance(want, str) else abs(float(value) - want) < 1e-9
+
+
+def cases(meta, run, **conds):
+    """Cases of a run whose metadata equal conds, in report order."""
+    return [c for c, r in meta.items() if r["run"] == run and all(same(r[k], v) for k, v in conds.items())]
+
+
+def has(Z, cs, *pols):
+    """Cases with every policy stored."""
+    return [c for c in cs if all(f"{c}__{p}" in Z.files for p in pols)]
+
+
+def single_range(s):
+    return f"{num(s.min())} to {num(s.max())}"
+
+
+def table_apart(Z, meta):
+    out = []
+    pairs = (("p10", "p00"), ("p01", "p00"), ("p11", "p00"), ("p11", "p10"))
+    for n, M in ((10, 2), (10, 3), (10, 5), (10, 7), (20, 7)):
+        cs = has(Z, cases(meta, "R1", n=n, M=M), "p00", "p01", "p10", "p11")
+        out.append(f"{n} & {M} & " + " & ".join(cell(saving(Z, cs, a, b)) for a, b in pairs) + " \\\\")
+    put("apart.tex", "\n".join(out) + "\n")
+
+
+def further_row(Z, label, cs):
+    cs = has(Z, cs, "p00", "p11", "r11")
+    a, b = saving(Z, cs, "p11", "p00"), saving(Z, cs, "p11", "r11")
+    return f"{label} & {len(cs)} & {cell(a)} & {single_range(a[2])} & {cell(b)} & {single_range(b[2])} \\\\"
+
+
+def table_further(Z, meta):
+    out = [further_row(Z, "Different starts, 2 trucks", cases(meta, "R3", M=2)),
+           further_row(Z, "Different starts, 3 trucks", cases(meta, "R3", M=3)), "\\addlinespace"]
+    out += [further_row(Z, f"All varied, {M} trucks", cases(meta, "R4b", M=M)) for M in (2, 3, 4, 5)]
+    out.append("\\addlinespace")
+    # one parameter at a time: the cases of R4a that differ from the reference only in that parameter
+    one = [("l", "Storm loss of drones 0 to 0.25"), ("g_mult", "Arrivals $\\times$0.5 to $\\times$1.5"),
+           ("food_mult", "Food $\\times$0.5 to $\\times$1.5"), ("K", "Drones 3 to 9"),
+           ("v", "Water persistence $v$ 0.5 to 0.85")]
+    for key, label in one:
+        cs = [c for c, r in meta.items() if r["run"] == "R4a"
+              and all(same(r[k], v) for k, v in REF.items() if k != key)]
+        out.append(further_row(Z, label, cs))
+    out.append("\\addlinespace")
+    out.append(further_row(Z, "Ten people eat", cases(meta, "R5")))
+    put("further.tex", "\n".join(out) + "\n")
+
+
+def table_delta(Z, meta):
+    cs = has(Z, cases(meta, "R2"), *[f"lex_{d}_{s}" for d, _ in DELTAS for s in ("safe", "risky")])
+    out = []
+    for d, lab in DELTAS:
+        a, b = f"lex_{d}_safe", f"lex_{d}_risky"
+        cs_d = has(Z, cs, a, b)
+        diff = [c for c in cs_d if np.any(Z[f"{c}__day1__{a}"] != Z[f"{c}__day1__{b}"])]
+        whole = saving(Z, cs_d, a, b)
+        part = saving(Z, diff, a, b) if diff else None
+        out.append(f"{lab} & {len(diff)} & {cell(whole)} & " + (cell(part) if part else "--") + " & "
+                   + (single_range(part[2]) if part else "--") + " \\\\")
+    put("delta.tex", "\n".join(out) + "\n")
+
+
+def table_bear(rows):
+    sel = [r for r in rows if r["run"] == "R1" and float(r["n"]) == 10 and float(r["M"]) in (2, 3)]
+    out = []
+    for pol, lab in (("p00", "No charge"), ("p10", "Trucks only"), ("p11", "Trucks and drones")):
+        rs = [r for r in sel if r["policy"] == pol]
+        assert len(rs) == 8, len(rs)
+        vals = [np.mean([float(r[k]) for r in rs]) for k in ("vcost_safe", "vcost_exposed", "vcost_refuge", "mean")]
+        vals += [100 * np.mean([float(r[k]) for r in rs]) for k in ("short3_safe", "short3_exposed", "short3_refuge")]
+        out.append(f"{lab} & " + " & ".join(num(x) for x in vals) + " \\\\")
+    put("bear.tex", "\n".join(out) + "\n")
+
+
+def table_exact():
+    """Exact optimum of the small instances (results/exact_small.csv, feasible rows); gaps in percent."""
+    with open(os.path.join(RES, "exact_small.csv")) as f:
+        rows = [r for r in csv.DictReader(f) if r["feasible"] in ("1", "True")]
+    out = []
+    for key in sorted({(int(r["n"]), int(r["T"])) for r in rows}):
+        g = [r for r in rows if (int(r["n"]), int(r["T"])) == key]
+        parts = [f"{key[0]} & {key[1]} & {len(g)}"]
+        for col in ("gap_11s", "gap_11r", "gap_00"):
+            x = 100 * np.array([float(r[col]) for r in g])
+            parts += [num(x.mean()), num(x.max())]
+        parts.append(num(100 * np.mean([float(r["bound_gap"]) for r in g])))
+        out.append(" & ".join(parts) + "\\\\")
+    put("exact.tex", "\n".join(out) + "\n")
+
+
+def tail(p, n, j):
+    """P(at least j successes in n trials, each with chance p)."""
+    return sum(math.comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(j, n + 1))
+
+
+def table_joint():
+    """Trucks sent on a day of rising water, tomorrow's water rises with chance V_RISE. Cut-off counts L: binomial given
+    the water (with the common water) or binomial with the averaged chance (independently). Cost = sum of PHI[j-1] P(L >= j)."""
+    out = []
+    for lab, fall, rise in JOINT:
+        for k, (mode, common) in enumerate((("with the water", True), ("independently", False))):
+            if common:
+                t = [V_RISE * tail(rise, TRUCKS, j) + (1 - V_RISE) * tail(fall, TRUCKS, j) for j in (1, 2, 3)]
+            else:
+                p = V_RISE * rise + (1 - V_RISE) * fall
+                t = [tail(p, TRUCKS, j) for j in (1, 2, 3)]
+            cost = sum(f * x for f, x in zip(PHI, t))
+            out.append(f"{lab if k == 0 else ''} & {mode} & {sum(t):.2f} & {100 * t[1]:.1f}\\% & {100 * t[2]:.1f}\\% & "
+                       f"{cost:.3f}\\\\")
+    put("joint.tex", "\n".join(out) + "\n")
+
+
+def print_numbers(Z, rows, meta):
+    """Numbers quoted in the text of the revision; single values are in percent."""
+    def show(label, s, extra=""):
+        print(f"{label:58s} {s[0]:7.2f} (s.e. {s[1]:.2f}), cases {len(s[2])}{extra}")
+
+    def spread(label, rs):
+        x = np.array([float(r["cost_over_bound"]) for r in rs])
+        print(f"{label:58s} mean {x.mean():.4f}, min {x.min():.4f}, max {x.max():.4f}, cases {len(x)}")
+
+    r1 = has(Z, [c for c in cases(meta, "R1") if float(meta[c]["n"]) == 10 and float(meta[c]["M"]) in (2, 3)],
+             "p00", "p01", "p10", "p11")
+    show("R1 p11 vs p00 (n = 10, M = 2, 3)", saving(Z, r1, "p11", "p00"))
+    show("R1 p10 vs p00 (n = 10, M = 2, 3)", saving(Z, r1, "p10", "p00"))
+    show("R1 p01 vs p00 (n = 10, M = 2, 3)", saving(Z, r1, "p01", "p00"))
+    show("R1 p11 vs p10 (n = 10, M = 2, 3)", saving(Z, r1, "p11", "p10"))
+    r3 = has(Z, cases(meta, "R3"), "p00", "p11", "r11")
+    show("R3 p11 vs p00 (40 cases)", saving(Z, r3, "p11", "p00"))
+    show("R3 p11 vs r11 (40 cases)", saving(Z, r3, "p11", "r11"))
+    r4 = has(Z, cases(meta, "R4b"), "p00", "p10", "p01", "p11", "r11")
+    for a, b in (("p11", "p00"), ("p10", "p00"), ("p01", "p00"), ("p11", "r11")):
+        s = saving(Z, r4, a, b)
+        x = s[2]
+        show(f"R4b {a} vs {b} (draws)", s, f"; median {np.median(x):.2f}, single values > 0: {np.sum(x > 0)}, "
+                                           f"> 1: {np.sum(x > 1)}")
+    r2 = has(Z, cases(meta, "R2"), "fleet_1e-06", "lex_1e-06_safe", "fleet_0.01", "lex_0.01_safe", "p11")
+    show("R2 fleet_1e-06 vs lex_1e-06_safe (96 cases)", saving(Z, r2, "fleet_1e-06", "lex_1e-06_safe"))
+    show("R2 fleet_0.01 vs lex_0.01_safe (96 cases)", saving(Z, r2, "fleet_0.01", "lex_0.01_safe"))
+    show("R2 p11 vs lex_1e-06_safe (96 cases)", saving(Z, r2, "p11", "lex_1e-06_safe"))
+    r7a = has(Z, cases(meta, "R7a"), "current", "p11")
+    show("R7a current vs p11 (6 cases)", saving(Z, r7a, "current", "p11"))
+    Y, cs7 = {}, []
+    for c in cases(meta, "R7a"):
+        lb = c[len("R7a__"):]
+        if f"R7b__{lb}__reopt" in Z.files and f"{c}__p11" in Z.files:
+            Y[f"{lb}__reopt"] = Z[f"R7b__{lb}__reopt"][:200]
+            Y[f"{lb}__p11"] = Z[f"{c}__p11"][:200]
+            cs7.append(lb)
+    show("R7b reopt vs R7a p11 (first 200 paths)", saving(Y, cs7, "reopt", "p11"))
+    d1 = [Z[f"{c}__p00"].mean() - Z[f"{c}__p11"].mean() for c in r1]
+    print(f"{'absolute mean cost, p00 minus p11, R1 (n = 10, M = 2, 3)':58s} mean {np.mean(d1):.4f}, min {np.min(d1):.4f}, "
+          f"max {np.max(d1):.4f}, cases {len(d1)}")
+    d3 = [Z[f"{c}__p00"].mean() - Z[f"{c}__p11"].mean() for c in r3]
+    print(f"{'absolute mean cost, p00 minus p11, R3':58s} mean {np.mean(d3):.4f}, min {np.min(d3):.4f}, "
+          f"max {np.max(d3):.4f}, cases {len(d3)}")
+    p11 = [r for r in rows if r["policy"] == "p11"]
+    spread("R1 bound gap (mean - bound) / mean, p11 (n = 10, M = 2, 3)",
+           [r for r in p11 if r["run"] == "R1" and float(r["n"]) == 10 and float(r["M"]) in (2, 3)])
+    spread("R3 (mean - bound) / mean, p11", [r for r in p11 if r["run"] == "R3"])
+    spread("R4b (mean - bound) / mean, p11", [r for r in p11 if r["run"] == "R4b"])
+
+
 def figure():
     plt.rcParams.update({"font.size": 9, "font.family": "serif", "axes.spines.top": False, "axes.spines.right": False,
                          "pdf.fonttype": 42})
@@ -135,6 +323,13 @@ if __name__ == "__main__":
     table_loss()
     table_ties()
     table_prices()
+    Z3, REV_ROWS, REV_META = load_revision()
+    table_apart(Z3, REV_META)
+    table_further(Z3, REV_META)
+    table_delta(Z3, REV_META)
+    table_bear(REV_ROWS)
+    table_exact()
+    table_joint()
     figure()
     cs3 = [case(10, v) for v, _ in VAR]
     for lab, Z, cs, a, b in [("safe/rule D n10", Z1, cs3, "safe", "rule_d"),
@@ -158,3 +353,4 @@ if __name__ == "__main__":
     d = [abs(Z2[f"{case(10, v, 5)}__safe"].mean() / Z2[f"{case(10, v, 5)}__plain"].mean() - 1) for v, _ in VAR]
     print("safe against plain, five trucks, largest relative difference:", max(d))
     print("share of cost above the bound:", g[0], g[-1])
+    print_numbers(Z3, REV_ROWS, REV_META)

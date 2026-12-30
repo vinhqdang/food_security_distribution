@@ -683,8 +683,10 @@ Average relative savings, bootstrap standard errors in brackets.
 * Van Steenbergen, Van Heeswijk and Mes (2025; read in full in the arXiv version): multi-period allocation of scarce relief with trucks and drones,
   uncertain supply and demand, and deprivation costs. Deliveries always arrive, vehicles are not limited, past demand and stocks are known, demand varies
   around a mean or a known curve. Disruption of the infrastructure is named as future work.
-* Li, Song and Li (2026; only the title, the start of the introduction and a news report could be read): trucks and drones, with a decision which
-  lifeline roads to verify. How the state of a road changes over time could not be checked.
+* Li, Song and Li (2026; read in full apart from the supplementary files): trucks and drones on a flooded road network known only as a belief, with a
+  decision when a drone flight should inspect a road instead of delivering. Recovery is monotone (their equation 1): a road that has reopened stays open.
+  Demand nodes have a fixed quantity and a release stage, and the model has no loss of vehicles. Non-monotone recovery and stochastic demand release are
+  covered by robustness checks (their Section 6.7), whose details are in supplementary files that were not read.
 * Neugebauer, Otto and Schmidt (2026; partly read): drones find which villages need supplies; roads are not damaged.
 * Escribano Macias et al. (2020; abstract only): drones survey damaged roads, combined with vehicle routing.
 * Castro, Bodur and Song (2026; model part read in the arXiv version): hurricane relief before landfall with a Markov storm state; demand, production cost and transport cost depend on the

@@ -94,3 +94,25 @@ Results: `results/revision.txt` and `revision.csv` (costs of every path in `resu
 
 Against the earlier text: the saving of about 20% holds for villages that start alike and is much smaller otherwise; the tie-break matters little when villages differ;
 the fleet measure adds nothing to the expected number of trucks lost; charging for loss shifts hunger to the exposed villages.
+
+# Second round: plan written before the runs
+
+Written after a further review of the manuscript and before any of the runs below. Paths of the earlier revision runs (seed SEED + 11) are
+used again where a new policy is compared with stored costs; tuning uses separate paths (seed SEED + 1, 500 paths). A difference is called clear beyond
+2.5 standard errors. Results against the present text are reported and the text is changed.
+
+| Run | Cases | Policies |
+|---|---|---|
+| S1 simple rule, villages that differ | the 40 cases of R3 and the 60 of R4b, same paths | simple rule, tuned for every case as in the main cases; proportional assignment |
+| S2 weights on exposed villages | the eight cases of R1 with n = 10, M = 2 and 3, and the 40 of R3 | both charges, eps 0.02, hunger cost of exposed villages times 1.25, 1.5, 2, 3 in the prices and choices (1 is stored); reported costs are unweighted |
+| S3 closure chances that cross | n = 10: five villages with closure chances (0.05, 0.44) for falling and rising water and five with (q, 0.33), q = 0.05, 0.18, 0.31, all with the headcount rates of exposed villages; four data variants; M = 2, 3 (24 cases) | both charges with eps 0.02; lex and fleet with delta 1e-6, 1e-2, 1e-1 |
+| S4 prices computed anew every day | the six cases of R7 | reopt against stored both charges on 1,000 further paths (numbers 200 to 1,199), not looked at before |
+
+Tests. 12. Safe prices against the simple rule: average over the 40 cases, over the 60, and over the draws with M = 2, 3 and M = 4, 5; number of cases with a saving.
+13. Prices without loss charges against the simple rule, same groups. 14. Safe prices against proportional assignment, same groups.
+15. S2: for each weight the change of the total and of the exposed cost against weight 1 and against no charges. 16. S3: number of cases and share of decisions
+in which lex and fleet differ, and the saving of fleet against lex, for each delta. 17. S4: saving of reopt on the further paths alone; the first 200 paths are not added.
+
+Not new runs, computed from stored results and therefore exploratory: hunger cost of exposed villages with and without charges over the 40 and 60 cases;
+median, 90th percentile, absolute and aggregate gaps of the small instances.
+Expected from theory: with statewise ordered closure chances lex and fleet choose alike; they can differ only where the chances cross.

@@ -1,0 +1,6 @@
+*.aux
+*.log
+*.blg
+*.out
+itor.cls
+itor.bst

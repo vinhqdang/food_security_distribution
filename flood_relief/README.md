@@ -116,3 +116,7 @@ cases) that would write into `results/`.
 | Are such ties common, and does breaking them toward safety help? | `results/tie_cases.txt` |
 | Confirmation with exact prices | `results/confirm.txt`; lower bounds in `results/open_points.csv` |
 | Two open points | `results/open_points.txt` |
+
+## Manuscript
+
+`manuscript/` holds the paper written from these results; see its README for how to compile it.

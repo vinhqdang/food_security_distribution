@@ -1,0 +1,192 @@
+\begin{thebibliography}{29}
+\expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
+\expandafter\ifx\csname url\endcsname\relax
+  \def\url#1{\texttt{#1}}\fi
+\expandafter\ifx\csname urlprefix\endcsname\relax\def\urlprefix{URL }\fi
+\providecommand{\eprint}[2][]{\url{#2}}
+%Type = Article
+\bibitem[{Ackerman(2019)}]{ackerman2019}
+Ackerman, E., 2019.
+\newblock Zipline emphasizes safety with its delivery drones in preparation for
+  {U.S.} operations.
+\newblock \textit{IEEE Spectrum}
+\newblock 1 March. Available at
+  \url{https://spectrum.ieee.org/zipline-emphasizes-safety-with-its-delivery-drones-in-preparation-for-us-operations}.
+%Type = Article
+\bibitem[{Adelman and Mersereau(2008)}]{adelman2008}
+Adelman, D., Mersereau, A.J., 2008.
+\newblock Relaxations of weakly coupled stochastic dynamic programs.
+\newblock \textit{Operations Research} 56, 3, 712--727.
+%Type = Article
+\bibitem[{Al~Theeb and Murray(2017)}]{altheeb2017}
+Al~Theeb, N., Murray, C., 2017.
+\newblock Vehicle routing and resource distribution in postdisaster
+  humanitarian relief operations.
+\newblock \textit{International Transactions in Operational Research} 24, 6,
+  1253--1284.
+%Type = Article
+\bibitem[{Balcik et~al.(2008)Balcik, Beamon and Smilowitz}]{balcik2008}
+Balcik, B., Beamon, B.M., Smilowitz, K., 2008.
+\newblock Last mile distribution in humanitarian relief.
+\newblock \textit{Journal of Intelligent Transportation Systems} 12, 2, 51--63.
+%Type = Article
+\bibitem[{Bertsekas and Casta{\~n}on(1999)}]{bertsekas1999}
+Bertsekas, D.P., Casta{\~n}on, D.A., 1999.
+\newblock Rollout algorithms for stochastic scheduling problems.
+\newblock \textit{Journal of Heuristics} 5, 1, 89--108.
+%Type = Article
+\bibitem[{Brown and Smith(2020)}]{brown2020}
+Brown, D.B., Smith, J.E., 2020.
+\newblock Index policies and performance bounds for dynamic selection problems.
+\newblock \textit{Management Science} 66, 7, 3029--3050.
+%Type = Article
+\bibitem[{Brown and Zhang(2022)}]{brown2022}
+Brown, D.B., Zhang, J., 2022.
+\newblock Dynamic programs with shared resources and signals: dynamic fluid
+  policies and asymptotic optimality.
+\newblock \textit{Operations Research} 70, 5, 3015--3033.
+%Type = Article
+\bibitem[{Castro et~al.(2026)Castro, Bodur and Song}]{castro2026}
+Castro, M.P., Bodur, M., Song, Y., 2026.
+\newblock Markov chain-based policies for multistage stochastic integer linear
+  programming with an application to disaster relief logistics.
+\newblock \textit{Manufacturing \& Service Operations Management} 28, 3,
+  956--974.
+%Type = Article
+\bibitem[{{\c{C}}elik et~al.(2015){\c{C}}elik, Ergun and
+  Keskinocak}]{celik2015}
+{\c{C}}elik, M., Ergun, {\"O}., Keskinocak, P., 2015.
+\newblock The post-disaster debris clearance problem under incomplete
+  information.
+\newblock \textit{Operations Research} 63, 1, 65--85.
+%Type = Article
+\bibitem[{Chang et~al.(2004)Chang, Givan and Chong}]{chang2004}
+Chang, H.S., Givan, R., Chong, E.K.P., 2004.
+\newblock Parallel rollout for online solution of partially observable {M}arkov
+  decision processes.
+\newblock \textit{Discrete Event Dynamic Systems} 14, 3, 309--341.
+%Type = Unpublished
+\bibitem[{Dang(2026)}]{dang2026}
+Dang, Q.V., 2026.
+\newblock The price of a drone: state-dependent resource pricing for stochastic
+  search.
+\newblock Manuscript under review.
+%Type = Article
+\bibitem[{Esary et~al.(1967)Esary, Proschan and Walkup}]{esary1967}
+Esary, J.D., Proschan, F., Walkup, D.W., 1967.
+\newblock Association of random variables, with applications.
+\newblock \textit{Annals of Mathematical Statistics} 38, 5, 1466--1474.
+%Type = Article
+\bibitem[{Escribano~Macias et~al.(2020)Escribano~Macias, Goldbeck, Hsu,
+  Angeloudis and Ochieng}]{escribano2020}
+Escribano~Macias, J., Goldbeck, N., Hsu, P.Y., Angeloudis, P., Ochieng, W.,
+  2020.
+\newblock Endogenous stochastic optimisation for relief distribution assisted
+  with unmanned aerial vehicles.
+\newblock \textit{OR Spectrum} 42, 4, 1089--1125.
+%Type = Unpublished
+\bibitem[{Gast et~al.(2022)Gast, Gaujal and Yan}]{gast2022}
+Gast, N., Gaujal, B., Yan, C., 2022.
+\newblock Reoptimization nearly solves weakly coupled {M}arkov decision
+  processes.
+\newblock ArXiv:2211.01961.
+%Type = Article
+\bibitem[{Harrigan et~al.(2020)Harrigan, Zsoter, Alfieri, Prudhomme, Salamon,
+  Wetterhall, Barnard, Cloke and Pappenberger}]{harrigan2020}
+Harrigan, S., Zsoter, E., Alfieri, L., Prudhomme, C., Salamon, P., Wetterhall,
+  F., Barnard, C., Cloke, H., Pappenberger, F., 2020.
+\newblock {GloFAS-ERA5} operational global river discharge reanalysis
+  1979--present.
+\newblock \textit{Earth System Science Data} 12, 3, 2043--2060.
+%Type = Phdthesis
+\bibitem[{Hawkins(2003)}]{hawkins2003}
+Hawkins, J.T., 2003.
+\newblock A {L}angrangian decomposition approach to weakly coupled dynamic
+  optimization problems and its applications.
+\newblock Ph.D. thesis, Massachusetts Institute of Technology.
+%Type = Article
+\bibitem[{Holgu{\'i}n-Veras et~al.(2013)Holgu{\'i}n-Veras, P{\'e}rez, Jaller,
+  Van~Wassenhove and Aros-Vera}]{holguin2013}
+Holgu{\'i}n-Veras, J., P{\'e}rez, N., Jaller, M., Van~Wassenhove, L.N.,
+  Aros-Vera, F., 2013.
+\newblock On the appropriate objective function for post-disaster humanitarian
+  logistics models.
+\newblock \textit{Journal of Operations Management} 31, 5, 262--280.
+%Type = Article
+\bibitem[{Hu et~al.(2019)Hu, Han, Dong and Meng}]{hu2019}
+Hu, S., Han, C., Dong, Z.S., Meng, L., 2019.
+\newblock A multi-stage stochastic programming model for relief distribution
+  considering the state of road network.
+\newblock \textit{Transportation Research Part B: Methodological} 123, 64--87.
+%Type = Article
+\bibitem[{Huang et~al.(2012)Huang, Smilowitz and Balcik}]{huang2012}
+Huang, M., Smilowitz, K., Balcik, B., 2012.
+\newblock Models for relief routing: equity, efficiency and efficacy.
+\newblock \textit{Transportation Research Part E: Logistics and Transportation
+  Review} 48, 1, 2--18.
+%Type = Article
+\bibitem[{Li et~al.(2026)Li, Song and Li}]{li2026}
+Li, H., Song, X., Li, Y., 2026.
+\newblock Bayesian active verification of lifeline roads for risk aware
+  emergency logistics with trucks and drones.
+\newblock \textit{Discover Artificial Intelligence} 6, 962.
+%Type = Article
+\bibitem[{Liu et~al.(2023)Liu, Yang, Zhao and Zhang}]{liu2023}
+Liu, K., Yang, L., Zhao, Y., Zhang, Z.H., 2023.
+\newblock Multi-period stochastic programming for relief delivery considering
+  evolving transportation network and temporary facility relocation/closure.
+\newblock \textit{Transportation Research Part E: Logistics and Transportation
+  Review} 180, 103357.
+%Type = Unpublished
+\bibitem[{Neugebauer et~al.(2026)Neugebauer, Otto and Schmidt}]{neugebauer2026}
+Neugebauer, A., Otto, A., Schmidt, M., 2026.
+\newblock The relief distribution problem with trucks and drones under
+  incomplete demand information.
+\newblock ArXiv:2603.23135.
+%Type = Article
+\bibitem[{Otto et~al.(2018)Otto, Agatz, Campbell, Golden and Pesch}]{otto2018}
+Otto, A., Agatz, N., Campbell, J., Golden, B., Pesch, E., 2018.
+\newblock Optimization approaches for civil applications of unmanned aerial
+  vehicles ({UAVs}) or aerial drones: a survey.
+\newblock \textit{Networks} 72, 4, 411--458.
+%Type = Article
+\bibitem[{Ren et~al.(2026)Ren, Zheng, Wu, Li, Dong, Kang and Zhong}]{ren2026}
+Ren, J., Zheng, W., Wu, Y., Li, X., Dong, Y., Kang, Y., Zhong, P., 2026.
+\newblock A multi-stage stochastic programming model for relief distribution
+  networks considering road collapse.
+\newblock \textit{Operations Research Perspectives} 16, 100386.
+%Type = Article
+\bibitem[{{Van Steenbergen} et~al.(2023){Van Steenbergen}, Mes and {Van
+  Heeswijk}}]{steenbergen2023}
+{Van Steenbergen}, R., Mes, M., {Van Heeswijk}, W., 2023.
+\newblock Reinforcement learning for humanitarian relief distribution with
+  trucks and {UAVs} under travel time uncertainty.
+\newblock \textit{Transportation Research Part C: Emerging Technologies} 157,
+  104401.
+%Type = Article
+\bibitem[{{Van Steenbergen} et~al.(2025){Van Steenbergen}, {Van Heeswijk} and
+  Mes}]{steenbergen2025}
+{Van Steenbergen}, R.M., {Van Heeswijk}, W.J.A., Mes, M.R.K., 2025.
+\newblock The stochastic dynamic postdisaster inventory allocation problem with
+  trucks and {UAVs}.
+\newblock \textit{Transportation Science} 59, 2, 360--390.
+%Type = Techreport
+\bibitem[{{Virginia Department of Transportation}(2022)}]{vdot2022}
+{Virginia Department of Transportation}, 2022.
+\newblock Chapter 978 of the 2020 {Acts of Assembly} ({HB} 1217).
+\newblock Technical report, Commonwealth of Virginia, Report Document 125,
+  January.
+\newblock Available at \url{https://rga.lis.virginia.gov/Published/2022/RD125}.
+%Type = Article
+\bibitem[{Vu et~al.(2022)Vu, Vu, H{\`a} and Nguyen}]{vu2022}
+Vu, L., Vu, D.M., H{\`a}, M.H., Nguyen, V.P., 2022.
+\newblock The two-echelon routing problem with truck and drones.
+\newblock \textit{International Transactions in Operational Research} 29, 5,
+  2968--2994.
+%Type = Article
+\bibitem[{Whittle(1988)}]{whittle1988}
+Whittle, P., 1988.
+\newblock Restless bandits: activity allocation in a changing world.
+\newblock \textit{Journal of Applied Probability} 25, A, 287--298.
+
+\end{thebibliography}

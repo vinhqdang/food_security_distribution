@@ -434,7 +434,7 @@ Besides the versions of the price policy we use the following.
 
 \subsection{Protocol}\label{sec:protocol}
 
-All policies in a comparison run on the same random paths. There are 2,000 paths in the main and fleet cases and 1,000 in the mix cases. We report the \emph{relative saving} of policy A against B, one minus the ratio of mean costs, averaged over the cases named. Standard errors, given in brackets in percentage points, come from a bootstrap over paths with 2,000 draws, where one draw serves all cases together. They cover the random paths and not the choice of cases. Tables are computed in three runs with different paths. The first run (Table~\ref{tab:costs}) compares price policies, simple rule and look-ahead. The second (Table~\ref{tab:loss}) covers vehicle loss and proportional assignment. Table~\ref{tab:ties} uses both. The third run (Tables~\ref{tab:apart} and~\ref{tab:further} and the unweighted rows of Table~\ref{tab:bear}) covers separate charges, exact tie-breaks, the further cases and other uses of the prices. It uses 2,000 paths, and 1,000 in the mix cases and where all is varied. A later extension uses the same paths for proportional assignment in Table~\ref{tab:rule} and for the weights in Table~\ref{tab:bear}, and 1,000 paths for the cases with crossing closure chances and for prices computed every day. The simple rule was tuned and run again last, on the paths of the runs it is compared with.
+All policies in a comparison run on the same random paths. There are 2,000 paths in the main and fleet cases and 1,000 in the mix cases. We report the \emph{relative saving} of policy A against B, one minus the ratio of mean costs, averaged over the cases named. Standard errors, given in brackets in percentage points, come from a bootstrap over paths with 2,000 draws, where one draw serves all cases together. They cover the random paths and not the choice of cases. Tables are computed in three runs with different paths. The first run compares price policies, simple rule and look-ahead. The second covers vehicle loss and proportional assignment. The third covers separate charges, exact tie-breaks, the further cases and other uses of the prices. It uses 2,000 paths, and 1,000 in the mix cases and where all is varied. A later extension uses the same paths for proportional assignment in the further cases and for weights on exposed villages, and 1,000 paths for the cases with crossing closure chances and for prices computed every day. The simple rule was tuned and run again last, on the paths of the runs it is compared with.
 
 Every instance was checked to satisfy the assumptions of Section~\ref{sec:model}, among them $a_i(w)\le1-b(w)$. The comparisons and the thresholds for calling a difference clear were written down before each run (files \texttt{MODEL.md} and \texttt{REVISION.md} in the repository): two standard errors, or 2.4 to 2.6 where several tests answer one question. Splits that were chosen after seeing results are marked as such. The main, fleet and mix cases had been used in earlier rounds with other paths, so the runs confirm findings for these cases. The further cases are new. Planned measures not discussed here are in the repository. The history matters for one point. In an earlier round, plain prices lost to the simple rule with 10 villages, and we first concluded that prices do not help small operations. The cause was a tie that the solver happened to break toward danger. This is what led to Section~\ref{sec:ties}.
 
@@ -476,7 +476,7 @@ Two more points can be read from the table. With 10 villages plain prices are \e
 
 \begin{table}[t]
 \centering
-\caption{Villages that differ (10 villages): savings in percent, average with standard error, range over the cases, and number of cases with a saving. Prices are the safe price policy; proportional assignment uses the same prices and is discussed in Section~\ref{sec:ties}.}\label{tab:rule}
+\caption{Villages that differ (10 villages; third run and its extension): savings in percent, average with standard error, range over the cases, and number of cases with a saving. Prices are the safe price policy; proportional assignment uses the same prices and is discussed in Section~\ref{sec:ties}.}\label{tab:rule}
 \small
 \begin{tabular}{lrrrrrrrr}
 \toprule
@@ -576,7 +576,7 @@ The saving is not shared by all. Table~\ref{tab:bear} splits the hunger cost by 
 
 \begin{table}[t]
 \centering
-\caption{Who bears the hunger (10 villages; alike: two or three trucks): mean hunger cost by type of village, saving in the total against no charge for vehicle loss in percent, and number of cases in which exposed villages are worse off than without a charge. The weight multiplies the hunger of exposed villages in prices and choices; the costs shown are not weighted.}\label{tab:bear}
+\caption{Who bears the hunger (10 villages; alike: two or three trucks; third run and its extension): mean hunger cost by type of village, saving in the total against no charge for vehicle loss in percent, and number of cases in which exposed villages are worse off than without a charge. The weight multiplies the hunger of exposed villages in prices and choices; the costs shown are not weighted.}\label{tab:bear}
 \small
 \begin{tabular}{lllrrrrrr}
 \toprule
@@ -691,8 +691,11 @@ The study uses public aggregate data and simulation, and involves no human parti
 \section*{Declaration of the use of AI}
 The author used Claude (Anthropic), a generative AI tool, to support literature understanding, the development of the method and proofs, coding, data analysis and writing, under the author's direction and supervision. The research problem and the direction of the work are the author's. The author reviewed and edited the content and takes full responsibility for it.
 
-\appendix
-\section*{Appendix A. Public data behind the parameters}
+\sloppy
+\bibliographystyle{itor}
+\bibliography{food_itor}
+
+\appsection{Appendix A. Public data behind the parameters}
 
 \paragraph{Water} We took modelled daily river discharge for seven floods from the Global Flood Awareness System \citep{harrigan2020}, through the interface of Open-Meteo: Taquari--Jacu\'i (Brazil, 2024), Buzi--Pungwe (Mozambique, 2019), Vu Gia--Thu Bon, Huong and Gianh (Viet Nam, 2020), Red River (Viet Nam, 2024) and Kabul--Indus (Pakistan, 2022). A day counts as rising if discharge is higher than the day before. Over 297 pairs of days this gives $u=0.20$ and $v=0.68$. The data are modelled and not gauged, and we chose dates and points by hand.
 
@@ -703,9 +706,5 @@ The author used Claude (Anthropic), a generative AI tool, to support literature 
 \paragraph{Drones} The chief executive of a delivery company put parachute landings in Rwanda at about one in a thousand flights \citep{ackerman2019}. Reading this as a loss rate in good weather is our choice. These drones carry far less than the 90 rations assumed here.
 
 \paragraph{Arrivals} The International Organization for Migration tracked displacement sites daily after Cyclone Idai (Mozambique, 2019). Site sizes range from about 110 people (10\% quantile) to about 2,100 (90\%). Tracking starts 39 days after landfall; from then on a site at least doubled from one day to the next in only 1.3\% of cases. The first days, which matter here, are missing, so the arrival probabilities are assumed.
-
-\sloppy
-\bibliographystyle{itor}
-\bibliography{food_itor}
 
 \end{document}

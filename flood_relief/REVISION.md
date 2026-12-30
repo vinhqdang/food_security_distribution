@@ -70,7 +70,7 @@ the number of the trucks sent today that are cut off tomorrow, computed with the
 
 ## Notes written after the runs
 
-* R6 was extended: n = 2 up to T = 6, n = 4 with T = 3, five sets of random starts per size. Eight of the 84 instances (n = 3, T = 4) did not fit into memory and were skipped.
+* R6 was extended: n = 2 up to T = 6, n = 4 with T = 3, five sets of random starts per size. Eight of the 84 instances (n = 3, T = 4) did not fit into memory and were skipped; they were solved in the second round with a higher memory limit.
 * R2 also ran `lex(1e-2)` on the safe side, needed for test 10. R7b (`reopt`) used 200 paths, because it computes prices on every day.
 * c0: a village of ten that uses its last unit on a day is not counted as hungry on that day.
 * The bounds of the price problems not used by a policy were not computed in R2, R3, R5 and R7.
@@ -116,3 +116,19 @@ in which lex and fleet differ, and the saving of fleet against lex, for each del
 Not new runs, computed from stored results and therefore exploratory: hunger cost of exposed villages with and without charges over the 40 and 60 cases;
 median, 90th percentile, absolute and aggregate gaps of the small instances.
 Expected from theory: with statewise ordered closure chances lex and fleet choose alike; they can differ only where the chances cross.
+
+### Notes and results of the second round
+
+* Proportional assignment groups villages by type and start. With a common start this is the assignment used before (0 differences in 2,000 paths).
+* In S2 the policies with weight 1 and without charges were run again to get the cost by type of village on every path; their costs equal the stored ones on every path.
+* The eight small instances left out of R6 for lack of memory were solved. The numbers of the 76 others did not change.
+* Not planned: the splits of S3 by q, the number of cases in which exposed villages are worse off, and the cost by type of village at ties.
+* S4 is not finished at the time of this note; `round2.txt` lists its jobs as missing, and the manuscript keeps the result on 200 paths.
+
+| Test | Result (saving, standard error) |
+|---|---|
+| 12 safe prices against the simple rule | 40 cases 2.5% (0.2), cheaper in 35; 60 cases 4.4% (0.2), cheaper in 55; with M = 2, 3 2.8% (0.2), with M = 4, 5 6.0% (0.2) |
+| 13 no loss charge against the simple rule | 40 cases -6.0% (0.3); 60 cases 1.4% (0.2); with M = 2, 3 -2.3% (0.3), with M = 4, 5 5.1% (0.2) |
+| 14 safe prices against proportional assignment | 40 cases 0.4% (0.1); 60 cases 0.2% (0.1); with M = 4, 5 -0.1% (0.1) |
+| 15 weight on exposed villages, 48 cases, total and exposed cost against no charge | 1.25: -8.5% and +1.2%; 1.5: -6.5% and -6.3%; 2: -2.1% and -20.2%; 3: +2.5% and -28.9% |
+| 16 fleet against lex, crossing chances (q = 0.05 is ordered and a control) | first day differs in 5, 6, 8 of 24 cases (delta 1e-6, 1e-2, 1e-1); saving 0.3% (0.2), 0.5% (0.2), 0.7% (0.3), not clear |

@@ -84,7 +84,7 @@ def table_ties():
     ties = [c for c, _ in MIX if any(r["case"] == c and r["tie"] == "1" for r in ROWS)]
     groups = [("All mixes", [c for c, _ in MIX])]
     groups += [(f"\\quad {M} trucks", [c for c, m in MIX if m == M]) for M in (2, 3, 4, 5)]
-    groups += [("With a tie on day 1", ties), ("Without a tie on day 1", [c for c, _ in MIX if c not in ties])]
+    groups += [("With a tie on the first day", ties), ("Without a tie on the first day", [c for c, _ in MIX if c not in ties])]
     out = []
     for lab, cs in groups:
         r = [saving(Z1, cs, "safe", "plain"), saving(Z1, cs, "safe", "risky"), saving(Z2, cs, "safe", "mixed"),
@@ -108,7 +108,8 @@ def table_prices():
 # ---------------------------------------------------------------- revision tables
 REF = dict(n=10, variant="data", M=3, K=7, l=0.25, g_mult=1, food_mult=1, a1_mult=1, b_mult=1, v=0.68, c0=0)
 DELTAS = (("1e-08", "$10^{-8}$"), ("1e-06", "$10^{-6}$"), ("1e-05", "$10^{-5}$"), ("0.001", "$10^{-3}$"))
-JOINT = (("Exposed", 0.05, 0.44), ("Refuge", 0.05, 0.21), ("Safe", 0.02, 0.08))  # (falling, rising) closure rates
+JOINT = (("Exposed", 0.05, 0.44), ("Refuge", 0.05, 0.21), ("Safe", 0.02, 0.08),
+         ("Steady", 0.31, 0.33))  # (falling, rising) closure rates
 V_RISE, TRUCKS, PHI = 0.68, 3, (1, 2, 4)
 
 
@@ -189,15 +190,70 @@ def table_delta(Z, meta):
     put("delta.tex", "\n".join(out) + "\n")
 
 
-def table_bear(rows):
-    sel = [r for r in rows if r["run"] == "R1" and float(r["n"]) == 10 and float(r["M"]) in (2, 3)]
+def load_round2():
+    """Second round: packed per-path costs and the report table."""
+    Y = np.load(os.path.join(RES, "large_parts", "round2.npz"), allow_pickle=False)
+    with open(os.path.join(RES, "round2.csv")) as f:
+        return Y, list(csv.DictReader(f))
+
+
+def table_rule(Z, meta, Y):
+    """Safe prices and prices without loss charges against the simple rule and proportional assignment, villages that differ."""
+    few, many = (2, 3), (4, 5)
+    groups = (("Different starts, 2 trucks", cases(meta, "R3", M=2)), ("Different starts, 3 trucks", cases(meta, "R3", M=3)),
+              ("Different starts, all", cases(meta, "R3")), None,
+              ("All varied, 2 or 3 trucks", [c for c in cases(meta, "R4b") if float(meta[c]["M"]) in few]),
+              ("All varied, 4 or 5 trucks", [c for c in cases(meta, "R4b") if float(meta[c]["M"]) in many]),
+              ("All varied, all", cases(meta, "R4b")))
     out = []
-    for pol, lab in (("p00", "No charge"), ("p10", "Trucks only"), ("p11", "Trucks and drones")):
-        rs = [r for r in sel if r["policy"] == pol]
-        assert len(rs) == 8, len(rs)
-        vals = [np.mean([float(r[k]) for r in rs]) for k in ("vcost_safe", "vcost_exposed", "vcost_refuge", "mean")]
-        vals += [100 * np.mean([float(r[k]) for r in rs]) for k in ("short3_safe", "short3_exposed", "short3_refuge")]
-        out.append(f"{lab} & " + " & ".join(num(x) for x in vals) + " \\\\")
+    for g in groups:
+        if g is None:
+            out.append("\\addlinespace")
+            continue
+        lab, cs = g
+        D = {f"{c}__{p}": Z[f"{c}__{p}"] for c in cs for p in ("p00", "p11")}
+        D.update({f"{c}__{p}": Y[f"S1__{c}__{p}"] for c in cs for p in ("rule_d", "prop")})
+        a, b, q = saving(D, cs, "p11", "rule_d"), saving(D, cs, "p00", "rule_d"), saving(D, cs, "p11", "prop")
+        out.append(f"{lab} & {len(cs)} & {cell(a)} & {single_range(a[2])} & {int((a[2] > 0).sum())} & {cell(b)} & "
+                   f"{int((b[2] > 0).sum())} & {cell(q)} & {single_range(q[2])} \\\\")
+        print(f"simple rule: {lab}: safe {a[0]:.2f} ({a[1]:.2f}), no charge {b[0]:.2f} ({b[1]:.2f}), prop {q[0]:.2f} ({q[1]:.2f})")
+    put("rule.tex", "\n".join(out) + "\n")
+
+
+WEIGHTS = ("1.25", "1.5", "2", "3")
+
+
+def table_bear(Z, rows, Y, rows2):
+    """Hunger cost by type of village without a charge for loss, with it, and with a weight on the hunger of exposed villages
+    in prices and choices. The costs themselves are unweighted. Rows without a charge or with weight 1 are the stored
+    policies p00, p10 and p11."""
+    few = lambda r: float(r["M"]) in (2, 3)
+    groups = (("Alike", 8, lambda r: r["run"] == "R1" and float(r["n"]) == 10 and few(r), True, True),
+              ("Different starts", 40, lambda r: r["run"] == "R3", False, True),
+              ("All varied", 60, lambda r: r["run"] == "R4b", False, False))
+    out = []
+    for g, (name, size, keep, single, weighted) in enumerate(groups):
+        if g:
+            out.append("\\addlinespace")
+        first = [r for r in rows if keep(r)]
+        cs = sorted({r["case"] for r in first})
+        assert len(cs) == size, (name, len(cs))
+        cost = {(r["case"], r["policy"]): r for r in first}
+        lines = [("none", "--", "p00")] + ([("trucks", "1", "p10")] if single else []) + [("both", "1", "p11")]
+        none = {c: float(cost[c, "p00"]["vcost_exposed"]) for c in cs}
+        for k, (charge, weight, pol) in enumerate(lines + ([("both", w, "w" + w) for w in WEIGHTS] if weighted else [])):
+            if pol[0] == "p":
+                v = np.array([[float(cost[c, pol][x]) for x in ("vcost_safe", "vcost_exposed", "vcost_refuge", "mean")] for c in cs])
+                D = {f"{c}__{p}": Z[f"{c}__{p}"] for c in cs for p in (pol, "p00")}
+            else:
+                new = {r["case"][4:]: r for r in rows2 if r["part"] == "S2" and r["policy"] == pol}
+                v = np.array([[float(new[c][x]) for x in ("vk_safe", "vk_exposed", "vk_refuge", "mean")] for c in cs])
+                D = {f"{c}__p00": Z[f"{c}__p00"] for c in cs}
+                D.update({f"{c}__{pol}": Y[f"S2__{c}__{pol}"] for c in cs})
+            sv = "--" if pol == "p00" else cell(saving(D, cs, pol, "p00"))
+            worse = "--" if pol == "p00" else str(sum(v[i, 1] > none[c] + 1e-9 for i, c in enumerate(cs)))
+            out.append(f"{name + f' ({size})' if k == 0 else ''} & {charge} & {weight} & " + " & ".join(num(x) for x in v.mean(0))
+                       + f" & {sv} & {worse} \\\\")
     put("bear.tex", "\n".join(out) + "\n")
 
 
@@ -235,7 +291,7 @@ def table_joint():
                 t = [tail(p, TRUCKS, j) for j in (1, 2, 3)]
             cost = sum(f * x for f, x in zip(PHI, t))
             out.append(f"{lab if k == 0 else ''} & {mode} & {sum(t):.2f} & {100 * t[1]:.1f}\\% & {100 * t[2]:.1f}\\% & "
-                       f"{cost:.3f}\\\\")
+                       f"{cost:.3f} & {sum((2 * j + 1) * x for j, x in enumerate(t)):.3f}\\\\")
     put("joint.tex", "\n".join(out) + "\n")
 
 
@@ -327,7 +383,9 @@ if __name__ == "__main__":
     table_apart(Z3, REV_META)
     table_further(Z3, REV_META)
     table_delta(Z3, REV_META)
-    table_bear(REV_ROWS)
+    R2COSTS, R2ROWS = load_round2()
+    table_rule(Z3, REV_META, R2COSTS)
+    table_bear(Z3, REV_ROWS, R2COSTS, R2ROWS)
     table_exact()
     table_joint()
     figure()

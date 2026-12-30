@@ -19,8 +19,8 @@ n   T   M   inst | 11 safe mean/max       11 risky mean/max      11 lex mean/max
 2   6   2   6    |   0.07271 /   0.20886    0.07309 /   0.21004    0.07283 /   0.20950    0.09390 /   0.21068    3.08505 /   4.49021  |   0.28910 /   0.37489 
 3   3   1   6    |   0.05510 /   0.25861    0.32241 /   1.16834    0.05510 /   0.25861    0.22811 /   0.70229    9.93777 /  18.19656  |   0.38629 /   0.50606 
 3   3   2   6    |   0.01245 /   0.04455    0.04161 /   0.17878    0.01181 /   0.04455    0.01311 /   0.04455   28.15394 /  50.93471  |   0.34486 /   0.49947 
-3   4   1   2    |   0.00943 /   0.01669    0.37684 /   0.40623    0.00943 /   0.01669    0.40812 /   0.41055    3.02059 /   3.14138  |   0.32822 /   0.36361 
-3   4   2   2    |   0.04065 /   0.07877    0.04065 /   0.07877    0.04065 /   0.07877    0.04065 /   0.07877    5.58730 /   5.83895  |   0.35622 /   0.40281 
+3   4   1   6    |   0.07587 /   0.31852    0.26827 /   0.48439    0.07260 /   0.31852    0.20456 /   0.41055    5.51242 /   8.66069  |   0.41976 /   0.53655 
+3   4   2   6    |   0.04179 /   0.10110    0.02656 /   0.07877    0.04161 /   0.10110    0.04243 /   0.10110   10.79173 /  16.42893  |   0.35828 /   0.48661 
 4   3   1   6    |   0.01900 /   0.07565    0.01493 /   0.07505    0.01882 /   0.07565    0.09705 /   0.39676    4.66470 /  10.11290  |   0.27061 /   0.43529 
 4   3   2   6    |   0.00589 /   0.02697    0.00593 /   0.02697    0.00589 /   0.02697    0.01309 /   0.05078   15.57437 /  37.71625  |   0.38943 /   0.59700 
 
@@ -81,24 +81,24 @@ Instances and sizes:
   n3_M1_K1_T3_safe-exposed-refuge rand3        feasible 1, dense states per layer 26/16416/8905600, reachable under 11 safe 1/4/44, seconds 0.92, note 
   n3_M1_K1_T3_safe-exposed-refuge rand4        feasible 1, dense states per layer 26/16416/9310400, reachable under 11 safe 1/8/168, seconds 1.13, note 
   n3_M1_K1_T3_safe-exposed-refuge rand5        feasible 1, dense states per layer 26/16416/7022400, reachable under 11 safe 1/8/132, seconds 1.05, note 
-  n3_M1_K1_T4_safe-exposed-refuge common       feasible 0, dense states per layer , reachable under 11 safe , seconds , note dense arrays 8.7 GB above the limit
-  n3_M1_K1_T4_safe-exposed-refuge rand1        feasible 1, dense states per layer 26/7296/5961600/359324100, reachable under 11 safe 1/8/168/3132, seconds 42.14, note 
-  n3_M1_K1_T4_safe-exposed-refuge rand2        feasible 0, dense states per layer , reachable under 11 safe , seconds , note dense arrays 5.0 GB above the limit
-  n3_M1_K1_T4_safe-exposed-refuge rand3        feasible 0, dense states per layer , reachable under 11 safe , seconds , note dense arrays 4.9 GB above the limit
-  n3_M1_K1_T4_safe-exposed-refuge rand4        feasible 1, dense states per layer 26/16416/9310400/502902088, reachable under 11 safe 1/4/60/1824, seconds 62.47, note 
-  n3_M1_K1_T4_safe-exposed-refuge rand5        feasible 0, dense states per layer , reachable under 11 safe , seconds , note dense arrays 5.3 GB above the limit
+  n3_M1_K1_T4_safe-exposed-refuge common       feasible 1, dense states per layer 26/16416/8518400/1083985184, reachable under 11 safe 1/8/168/5166, seconds 132.06, note 
+  n3_M1_K1_T4_safe-exposed-refuge rand1        feasible 1, dense states per layer 26/7296/5961600/359324100, reachable under 11 safe 1/8/168/3132, seconds 43.98, note 
+  n3_M1_K1_T4_safe-exposed-refuge rand2        feasible 1, dense states per layer 26/10944/6019200/616165920, reachable under 11 safe 1/8/152/3914, seconds 74.35, note 
+  n3_M1_K1_T4_safe-exposed-refuge rand3        feasible 1, dense states per layer 26/16416/8905600/601101904, reachable under 11 safe 1/4/44/1422, seconds 73.96, note 
+  n3_M1_K1_T4_safe-exposed-refuge rand4        feasible 1, dense states per layer 26/16416/9310400/502902088, reachable under 11 safe 1/4/60/1824, seconds 61.40, note 
+  n3_M1_K1_T4_safe-exposed-refuge rand5        feasible 1, dense states per layer 26/16416/7022400/650248064, reachable under 11 safe 1/8/142/3500, seconds 75.61, note 
   n3_M2_K1_T3_safe-exposed-refuge common       feasible 1, dense states per layer 26/16416/8518400, reachable under 11 safe 1/8/180, seconds 1.17, note 
   n3_M2_K1_T3_safe-exposed-refuge rand1        feasible 1, dense states per layer 26/7296/5961600, reachable under 11 safe 1/8/128, seconds 0.90, note 
   n3_M2_K1_T3_safe-exposed-refuge rand2        feasible 1, dense states per layer 26/10944/6019200, reachable under 11 safe 1/8/126, seconds 0.85, note 
   n3_M2_K1_T3_safe-exposed-refuge rand3        feasible 1, dense states per layer 26/16416/8905600, reachable under 11 safe 1/4/60, seconds 1.20, note 
   n3_M2_K1_T3_safe-exposed-refuge rand4        feasible 1, dense states per layer 26/16416/9310400, reachable under 11 safe 1/8/148, seconds 1.31, note 
   n3_M2_K1_T3_safe-exposed-refuge rand5        feasible 1, dense states per layer 26/16416/7022400, reachable under 11 safe 1/8/120, seconds 1.10, note 
-  n3_M2_K1_T4_safe-exposed-refuge common       feasible 0, dense states per layer , reachable under 11 safe , seconds , note dense arrays 8.7 GB above the limit
-  n3_M2_K1_T4_safe-exposed-refuge rand1        feasible 1, dense states per layer 26/7296/5961600/359324100, reachable under 11 safe 1/8/110/4760, seconds 83.29, note 
-  n3_M2_K1_T4_safe-exposed-refuge rand2        feasible 0, dense states per layer , reachable under 11 safe , seconds , note dense arrays 5.0 GB above the limit
-  n3_M2_K1_T4_safe-exposed-refuge rand3        feasible 0, dense states per layer , reachable under 11 safe , seconds , note dense arrays 4.9 GB above the limit
-  n3_M2_K1_T4_safe-exposed-refuge rand4        feasible 1, dense states per layer 26/16416/9310400/502902088, reachable under 11 safe 1/8/132/5990, seconds 118.96, note 
-  n3_M2_K1_T4_safe-exposed-refuge rand5        feasible 0, dense states per layer , reachable under 11 safe , seconds , note dense arrays 5.3 GB above the limit
+  n3_M2_K1_T4_safe-exposed-refuge common       feasible 1, dense states per layer 26/16416/8518400/1083985184, reachable under 11 safe 1/8/180/10760, seconds 252.89, note 
+  n3_M2_K1_T4_safe-exposed-refuge rand1        feasible 1, dense states per layer 26/7296/5961600/359324100, reachable under 11 safe 1/8/110/4760, seconds 83.98, note 
+  n3_M2_K1_T4_safe-exposed-refuge rand2        feasible 1, dense states per layer 26/10944/6019200/616165920, reachable under 11 safe 1/8/120/6314, seconds 146.46, note 
+  n3_M2_K1_T4_safe-exposed-refuge rand3        feasible 1, dense states per layer 26/16416/8905600/601101904, reachable under 11 safe 1/4/44/2160, seconds 145.34, note 
+  n3_M2_K1_T4_safe-exposed-refuge rand4        feasible 1, dense states per layer 26/16416/9310400/502902088, reachable under 11 safe 1/8/132/5990, seconds 118.65, note 
+  n3_M2_K1_T4_safe-exposed-refuge rand5        feasible 1, dense states per layer 26/16416/7022400/650248064, reachable under 11 safe 1/8/120/3562, seconds 144.03, note 
   n4_M1_K1_T3_safe-safe-exposed-refuge common  feasible 1, dense states per layer 34/129600/494748672, reachable under 11 safe 1/8/168, seconds 47.13, note 
   n4_M1_K1_T3_safe-safe-exposed-refuge rand1   feasible 1, dense states per layer 34/86400/368831232, reachable under 11 safe 1/8/168, seconds 33.12, note 
   n4_M1_K1_T3_safe-safe-exposed-refuge rand2   feasible 1, dense states per layer 34/28800/148313088, reachable under 11 safe 1/8/168, seconds 15.34, note 

@@ -11,6 +11,7 @@
 \usetikzlibrary{positioning}
 \newtheorem{proposition}{Proposition}
 \newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
 \theoremstyle{definition}
 \newtheorem{example}{Example}
 \makeatletter
@@ -37,7 +38,7 @@
 \historydate{Received DD MMMM YYYY; received in revised form DD MMMM YYYY; accepted DD MMMM YYYY}
 
 \begin{abstract}
-In a flood, roads close and reopen, people arrive without warning, and a vehicle that delivers today may be missing tomorrow. We study how a depot should share scarce food by truck and drone when it sees a village only once a vehicle reaches it. We price trucks, drones and food, so that a trip also pays for days on which its vehicle may be missing. In simulations with parameters partly from public flood records, this costs 4.6 to 6.5\% less than a tuned rule if price ties go to safety, but can cost more if they do not. With few trucks and similar villages, pricing vehicle loss saves about 20\%, nearly all from trucks. The saving falls to 8\% when villages start differently and to 5\% when several parameters vary too, and exposed villages pay for it. For two periods we show when ties should go to safety.
+In a flood, roads close and reopen, people arrive without warning, and today's vehicle may be missing tomorrow. We study how a depot should share scarce food by truck and drone when only visits reveal a village's state. A Lagrangian relaxation prices food and vehicles, so a trip also pays for days when its vehicle may be missing. Price ties go to the plan that loses fewer trucks; for two periods we show when this is right. In simulations with parameters partly from public flood records, this policy costs on average 2.5 to 6.5\% less than a tuned rule. With few trucks, pricing vehicle loss saves about 20\% when villages are alike, 8\% when they start differently and 5\% when parameters also vary. Villages with the worst roads then go hungrier. Where tested, a modest weight on their hunger undid most of this but kept most of the saving.
 \end{abstract}
 
 \keywords{humanitarian logistics; food distribution; flood relief; drones; vehicle loss; partial information; Lagrangian relaxation; dynamic programming}
@@ -52,7 +53,7 @@ Three features make this harder than sharing a stock of food. Roads flood, reope
 
 This paper asks how to share the food when all three are present, and in particular \emph{when it matters to charge a trip for the vehicle it may lose}. There is much work on relief with trucks and drones, but in our search we found no allocation model in which vehicles that leave may be cut off or lost (Section~\ref{sec:lit}).
 
-We model the problem as a finite-horizon dynamic program with partial information. A common water process drives roads, headcounts and drone losses. The villages share trucks, drones and food. We relax the shared limits with prices that depend on the day and the water. The problem then splits into one small problem per village, and the prices take on a plain meaning: sending a truck costs its price today plus its price on each day on which it is expected to be cut off, and losing a drone costs all its future prices. Prices are in units of hunger, so a vehicle has a value in meals. The relaxed problem gives a lower bound on the cost of every policy, and its prices drive a policy that chooses all deliveries of a day together within the true limits.
+We model the problem as a finite-horizon dynamic program with partial information. A common water process drives roads, headcounts and drone losses. The villages share trucks, drones and food. We relax the shared limits with prices that depend on the day and the water. The problem then splits into one small problem per village, and the prices take on a plain meaning: sending a truck costs its price today plus its price on each day on which it is expected to be cut off, and losing a drone costs all its future prices. Prices are in units of hunger cost. The relaxed problem gives a lower bound on the cost of every policy, and its prices drive a policy that chooses all deliveries of a day together within the true limits.
 
 Prices alone can leave the decision open. In one of our cases with three trucks, a plan sends all three to villages whose roads are about to close, and another sends one there and two to safer villages. Counting the charges for trucks, drones and food, the plans are priced at 53.242507 and 53.242509, so a planner would call them equal. Over 1,000 simulated floods the first costs 38.8 and the second 37.0. The prices do not show the difference. The first plan loses more trucks on average, and more of them together.
 
@@ -60,12 +61,13 @@ The relaxation itself is a known technique. Our contributions are the following.
 \begin{enumerate}
 \item \emph{A model} of emergency food distribution in which roads can flood again, headcounts surge with the same water, news is old, trucks are cut off and drones are lost (Section~\ref{sec:model}).
 \item \emph{Prices for the two kinds of vehicle loss}, within a relaxation that yields both a bound and a policy (Section~\ref{sec:method}).
-\item \emph{A result on trucks that are lost together} (Proposition~\ref{prop:joint}). A price per truck charges the expected number of trucks lost. Common water makes joint losses more likely than independent closures would, and more costly if each further truck lost weighs more; a price per truck cannot tell the two apart. In a two-period setting the result gives a condition under which a tie should go to the plan with the smaller loss, and an example in which it should not.
-\item \emph{Evidence on when the prices matter.} With two or three trucks for 10 villages that start alike, charging for vehicle loss lowers the hunger cost by about 20\%. Trucks account for nearly all of this. The saving is 7.9\% when villages start differently and 4.9\% when several parameters vary as well. It is close to zero on average when trucks are not the bottleneck, with a cost increase of 5\% in one case (Sections~\ref{sec:loss} and~\ref{sec:further}).
+\item \emph{A result on trucks that are lost together} (Proposition~\ref{prop:joint}). A price per truck charges the expected number of trucks lost. Common water makes joint losses more likely than independent closures would, and more costly if each further truck lost weighs more; a price per truck cannot tell the two apart. In a two-period setting the result gives a condition under which a tie should go to the plan with the smaller loss, and Corollary~\ref{cor:dom} says when a rule that looks only at the average loss finds this plan. Two examples show how each can fail.
+\item \emph{Evidence on when the prices matter.} With two or three trucks for 10 villages that start alike, charging for vehicle loss lowers the hunger cost by about 20\%. Trucks account for nearly all of this. The saving is 7.9\% when villages start differently and 4.9\% when several parameters vary as well. It is close to zero on average when trucks are not the bottleneck, with a cost increase of 5\% in one case (Sections~\ref{sec:loss} and~\ref{sec:further}). Without the charge and with few trucks, prices do worse than a tuned simple rule when villages differ.
+\item \emph{Evidence on who pays.} The saving comes with more hunger in the villages with the worst roads. Where we tested it, a weight on their hunger removes most of this shift and keeps most of the saving (Section~\ref{sec:who}).
 \item \emph{Evidence on ties.} An exact tie-break toward safety saves cost when many villages are alike. When villages differ, ties lose most of their weight (Section~\ref{sec:ties}).
 \end{enumerate}
 
-The evidence has limits that we state here rather than only at the end. Some parameters are assumed because we found no data for them, the horizon is six days, and there are at most 20 villages. The comparison with the simple rule uses villages that start alike. The bound leaves a gap of 12 to 36\% of the cost in the larger cases; in small instances solved exactly, most of the gap comes from the bound (Section~\ref{sec:gap}).
+The evidence has limits that we state here rather than only at the end. Some parameters are assumed because we found no data for them, the horizon is six days, and there are at most 20 villages. The bound leaves a gap of 12 to 36\% of the cost in the larger cases; in small instances solved exactly, most of the gap comes from the bound (Section~\ref{sec:gap}).
 
 \section{Related work}\label{sec:lit}
 
@@ -79,7 +81,7 @@ The evidence has limits that we state here rather than only at the end. Some par
 
 \paragraph{Pricing shared resources} Problems made of many small dynamic programs tied by shared limits are called weakly coupled. Relaxing the limits with prices splits them, as in the restless bandit of \citet{whittle1988}, and gives bounds and policies \citep{hawkins2003,adelman2008}. \citet{brown2022} treat the case with a common random signal; our water is such a signal. Prices often leave ties, and the way ties are broken matters. \citet{brown2020} show that breaking them at random can keep a policy a fixed fraction away from the bound however large the problem, and that an optimal mixture of the relaxed problem is the right tie-breaker as the problem grows. We test two forms of their remedy in Section~\ref{sec:ties}. \citet{gast2022} study solving the relaxation again in every period. Improving a policy by simulating the future after each candidate decision is known as rollout \citep{bertsekas1999,chang2004}.
 
-Table~\ref{tab:lit} compares the closest models. We do not claim that any single feature is new. What we did not find is an allocation model in which temporary and permanent loss of vehicles is priced under the same observed cause that closes roads and brings people. This statement rests on our search and not on a systematic review.
+Table~\ref{tab:lit} compares the closest models. We do not claim that any single feature is new. What we did not find is a dynamic model for the allocation of relief goods in which vehicles can be away for a while or lost for good, and in which both are priced under the same observed cause that closes roads and brings people. This statement rests on our search and not on a systematic review.
 
 \begin{table}[t]
 \centering
@@ -179,7 +181,10 @@ where the load of a truck that turned back does not count as used.
 All dependence between villages, and between the roads and the headcount of one village, comes from the water. Given the water path, drone losses, roads and headcounts of different villages are independent, and villages are linked only by \eqref{eq:M}--\eqref{eq:F}.
 
 \begin{lemma}\label{lem:fact}
-Under any policy, given what the depot knows on day $t$, the states of the villages are independent. The distribution of the state of village $i$ depends only on the water so far and on the actions and reports at village $i$.
+Under any policy, given what the depot knows on day $t$, the states of the villages are independent. The distribution of the state of village $i$ depends only on the water so far and on the actions and reports at village $i$. With $X^i_t$ the state of village $i$, $I_t$ all that the depot knows, and $A^i_{<t}$, $Y^i_{\le t}$ the actions and reports at village $i$,
+\[
+\Prob(X^1_t=x_1,\dots,X^n_t=x_n\mid I_t)=\prod_{i=1}^n\Prob\bigl(X^i_t=x_i\mid W_0,\dots,W_t,\,A^i_{<t},\,Y^i_{\le t}\bigr).
+\]
 \end{lemma}
 
 \begin{proof}
@@ -273,7 +278,7 @@ A feasible policy satisfies the limits on every path. Adding price times (use mi
 
 The bound \eqref{eq:bound} is concave and piecewise linear in the prices. We maximise it by cutting planes with a trust region. Each evaluation solves \eqref{eq:V} once per village type and yields the slope needed for the next cut, the expected use minus capacity. With $T=6$ there are 36 prices. In the reference case below a village type has about 5,000 to 5,200 information states (distinct beliefs that can arise) over the horizon.
 
-Proposition~\ref{prop:bound} stays valid, with the same proof, if prices depend on the whole water path. \citet{brown2022} state that prices restricted to the current signal in general leave a gap that grows with the number of projects, which here are villages. We use the current water only, for its simplicity, and accept this limit.
+The bound remains valid if the prices are adapted to the observed water history. The village problem \eqref{eq:V} must then carry this history in its state, and $\bar\nu_t$ and $\bar\eta_t$ become expectations given the history. \citet{brown2022} state that prices restricted to the current signal in general leave a gap that grows with the number of projects, which here are villages. We use the current water only, for its simplicity, and accept this limit.
 
 \subsection{Policy}\label{sec:policy}
 
@@ -288,7 +293,7 @@ C_i(x)=h_\beta(x)+f^\beta_t(x,W_t)+\E\bigl[V^i_{t+1}(W_{t+1},z',\beta')\bigr];
 \end{enumerate}
 The charges for the current day are left out of \eqref{eq:cost}, because step 3 respects the current limits exactly. This is a heuristic that turns a solution of the relaxation into a feasible plan and not an exact step of the relaxed problem. The charges for later days stay in: the program of step 3 cannot see that a truck sent today may be missing tomorrow. Section~\ref{sec:other} tests a version that keeps the current prices, and one that computes new prices every day.
 
-Step 3 is a multiple-choice knapsack problem with three resources, solved exactly by dynamic programming over what is left. With four actions per village its work is of the order $4n(M+1)(K+1)(D+1)$, where $D$ is the food at the depot, so it is linear in the number of villages for given resources. The village problems \eqref{eq:V} are solved once per village type and price vector.
+Step 3 is a multiple-choice knapsack problem with three resources, solved exactly by dynamic programming over what is left. With at most four actions per village (none, two truck loads, a drone; fewer where a truck is cut off) its work is of the order $4n(M+1)(K+1)(D+1)$, where $D$ is the food at the depot, so it is linear in the number of villages for given resources. The village problems \eqref{eq:V} are solved once per village type and price vector.
 
 \begin{figure}[t]
 \centering
@@ -311,16 +316,16 @@ Step 3 is a multiple-choice knapsack problem with three resources, solved exactl
 
 \subsection{Trucks that are lost together}\label{sec:joint}
 
-A price charges every truck separately, so the charge for a day's trips depends only on the \emph{expected} number of trucks cut off. All roads respond to the same water, however, and several trucks can be cut off at once. The following result isolates this effect in a simplified setting with two periods.
+The charges of Table~\ref{tab:charges} add up over trucks. They account for the days on which each truck is expected to be missing, given the water. They do not capture the additional cost of losing several trucks at once when the value of the fleet is not linear in its size. All roads respond to the same water, so several trucks can be cut off at once. The following result isolates this effect in a simplified setting with two periods.
 
-Trucks are sent to $m\le M$ villages with open roads. Let $W$ be tomorrow's water, $p_i(w)$ the chance that the road to village $i$ is cut if $W=w$, and $L$ the number of trucks cut off, where roads close independently given $W$. Let $V(k)$ be the least cost from tomorrow on with $k$ trucks. We assume that $V(k)$ depends only on the number $k$ of trucks, not on $W$ or on which villages hold the missing trucks, that it is the same for all plans compared, and that it is non-increasing and convex, so that each further truck is worth no more than the one before. This is a simplification. In the full model the value of a truck also depends on the water, on which villages have been served and on where the missing trucks are. Let $d_j=V(M-j)-V(M-j+1)$ be the value of the $j$-th truck lost, so that $0\le d_1\le d_2\le\dots$, and let $\varphi(j)=V(M-j)-V(M)=d_1+\dots+d_j$. The loss of trucks costs $\E\varphi(L)$, while a price $\mu$ per truck charges $\mu\,\E L$. For two random variables, $X$ is smaller than $Y$ in the \emph{increasing convex order} if $\E f(X)\le\E f(Y)$ for all non-decreasing convex $f$ for which both exist \citep{shaked1997}.
+Trucks are sent to $m\le M$ villages with open roads. Let $W$ be tomorrow's water, $p_i(w)$ the chance that the road to village $i$ is cut if $W=w$, and $L$ the number of trucks cut off, where roads close independently given $W$. Let $V_w(k)$ be the least cost from tomorrow on with $k$ trucks if $W=w$. We assume that it depends on the plan only through $k$, and that it is non-increasing and convex in $k$, so that each further truck is worth no more than the one before. This is a simplification: in the full model the value of a truck also depends on which villages have been served and on where the missing trucks are. Let $d_j(w)=V_w(M-j)-V_w(M-j+1)$ be the value of the $j$-th truck lost, so that $0\le d_1(w)\le d_2(w)\le\dots$, and let $\varphi_w(j)=d_1(w)+\dots+d_j(w)$. The loss of trucks costs $\E\varphi_W(L)$, while prices $\mu(w)$ charge $\E[\mu(W)L]$. We write $\varphi$, $d_j$ and $\mu$ when they do not depend on the water. For two random variables, $X$ is smaller than $Y$ in the \emph{increasing convex order} if $\E f(X)\le\E f(Y)$ for all non-decreasing convex $f$ for which both exist \citep{shaked1997}.
 
 \begin{proposition}\label{prop:joint}
 In the setting above:
 \begin{enumerate}
-\item[(a)] Let all $p_i$ be non-decreasing in $w$, and let $L'$ be the number of trucks cut off if the roads closed independently with the same probabilities $\E p_i(W)$. Then $\E L=\E L'$ and $\E\varphi(L)\ge\E\varphi(L')$.
-\item[(b)] Let two plans each send $m$ trucks to villages that are alike, with chances $p(W)$ and $q(W)$, where $\E f(p(W))\ge\E f(q(W))$ for all convex $f$. Then both lose the same number of trucks on average, and the loss costs at least as much under the first plan.
-\item[(c)] Let two plans have the same priced cost, and let the number of trucks lost under plan A be smaller in the increasing convex order than under plan B. If $\mu\le d_1$, plan A costs no more than plan B once $\mu\,\E L$ is replaced by $\E\varphi(L)$.
+\item[(a)] Let $\varphi$ not depend on the water and all $p_i$ be non-decreasing in $w$, and let $L'$ be the number of trucks cut off if the roads closed independently with the same probabilities $\E p_i(W)$. Then $\E L=\E L'$ and $\E\varphi(L)\ge\E\varphi(L')$.
+\item[(b)] Let $\varphi$ not depend on the water. Let two plans each send $m$ trucks to villages that are alike, with chances $p(W)$ and $q(W)$, where $\E f(p(W))\ge\E f(q(W))$ for all convex $f$. Then both lose the same number of trucks on average, and the loss costs at least as much under the first plan.
+\item[(c)] Let two plans have the same priced cost, and for each $w$ let the number of trucks lost given $W=w$ be smaller in the increasing convex order under plan A than under plan B. If $\mu(w)\le d_1(w)$ for each $w$, plan A costs no more than plan B once $\E[\mu(W)L]$ is replaced by $\E\varphi_W(L)$. If $\mu$ and $\varphi$ do not depend on the water, it is enough that the unconditional numbers are ordered in this way.
 \end{enumerate}
 \end{proposition}
 
@@ -331,28 +336,36 @@ For $p\in[0,1]^m$ let $G(p)=\E\varphi(B_1+\dots+B_m)$ with independent indicator
 
 (b) With all $p_i$ equal to $x$, the second derivative of $G$ in $x$ is a sum of mixed second derivatives of $G$, which are non-negative by the first paragraph. So $x\mapsto G(x,\dots,x)$ is convex. The means agree because $f(x)=x$ and $f(x)=-x$ are both convex.
 
-(c) Let $K_A$ and $K_B$ be the costs of the plans without any charge for lost trucks, so that $K_A+\mu\,\E L_A=K_B+\mu\,\E L_B$. The function $\varphi(j)-\mu j$ has increments $d_j-\mu\ge0$, which are non-decreasing, so it is non-decreasing and convex. Therefore
-\begin{align*}
-K_A+\E\varphi(L_A)&=K_A+\mu\,\E L_A+\E[\varphi(L_A)-\mu L_A]\\
-&\le K_B+\mu\,\E L_B+\E[\varphi(L_B)-\mu L_B]=K_B+\E\varphi(L_B).\qedhere
-\end{align*}
+(c) Let $K_A$ and $K_B$ be the costs of the plans without any charge for lost trucks, so that $K_A+\E[\mu(W)L_A]=K_B+\E[\mu(W)L_B]$. For each $w$ the function $r_w(j)=\varphi_w(j)-\mu(w)j$ has increments $d_j(w)-\mu(w)\ge0$, which are non-decreasing in $j$, so it is non-decreasing and convex. Hence $\E[r_w(L_A)\mid W=w]\le\E[r_w(L_B)\mid W=w]$ for each $w$, and so $\E r_W(L_A)\le\E r_W(L_B)$. Adding this to the equality of priced costs gives $K_A+\E\varphi_W(L_A)\le K_B+\E\varphi_W(L_B)$. If $\mu$ and $\varphi$ do not depend on the water, $r_w$ is one function and the unconditional order suffices.
 \end{proof}
 
-Table~\ref{tab:joint} gives numbers for three trucks and the closure rates used below. Sent to three exposed villages, all three are cut off with probability 5.8\%, against 3.1\% if the roads closed independently with the same average rate. The average number lost is 0.95 in both cases, so no price per truck tells them apart. The refuge villages have closure rates no higher than the exposed ones in either state of the water. The number lost is then smaller in the usual stochastic order and hence in the increasing convex order. So (c) applies to two such plans of equal priced cost if $\mu\le d_1$.
+The condition in (c) concerns the whole distribution of $L$. The following case can be checked trip by trip.
+
+\begin{corollary}\label{cor:dom}
+Let the trucks of plans A and B be matched one to one, where a truck that stays at the depot counts as a trip with closure chance zero. If $p^A_i(w)\le p^B_i(w)$ for all matched trips $i$ and all $w$, then the order in Proposition~\ref{prop:joint}(c) holds for each $w$, and $\E L_A\le\E L_B$ and $\E L_A^2\le\E L_B^2$. If one plan is so related to every other plan of least priced cost, it has both the smallest $\E L$ and the smallest $\E L^2$ among them, and if $\mu(w)\le d_1(w)$ for each $w$, none of them costs less in the sense of (c).
+\end{corollary}
+
+\begin{proof}
+Let $U_1,\dots,U_m$ be independent and uniform on $[0,1]$ and independent of $W$, and let trip $i$ of plan A or B be cut off if $U_i\le p^A_i(W)$ or $U_i\le p^B_i(W)$. This gives both plans the right distributions, and $L_A\le L_B$ always. All claims follow.
+\end{proof}
+
+Table~\ref{tab:joint} gives numbers for three trucks. Sent to three exposed villages, all three are cut off with probability 5.8\%, against 3.1\% if the roads closed independently with the same average rate. The average number lost is 0.95 in both cases. In our data cases, refuge and safe villages have closure chances no higher than exposed ones in either state of the water. By the corollary, replacing trips to exposed villages by trips to these can only improve the distribution of losses, and between plans related in this way the average number lost is enough to choose.
 
 \begin{table}[t]
 \centering
-\caption{Three trucks sent on a day of rising water: number cut off the next day. The last column is $\E\varphi(L)$ for the invented values $(d_1,d_2,d_3)=(1,2,4)$.}\label{tab:joint}
-\begin{tabular}{llrrrr}
+\caption{Three trucks sent on a day of rising water: number cut off the next day. The closure chances for falling and rising water are (0.05, 0.44) for exposed, (0.05, 0.21) for refuge and, as an invented contrast, (0.31, 0.33) for steady villages. The last two columns are $\E\varphi(L)$ for the invented values $(d_1,d_2,d_3)=(1,2,4)$, and $\E L^2$.}\label{tab:joint}
+\begin{tabular}{llrrrrr}
 \toprule
-Villages & Roads close & Expected & Two or more & All three & Cost\\
+Villages & Roads close & Expected & Two or more & All three & Cost & $\E L^2$\\
 \midrule
 \tabin{tables/joint.tex}
 \bottomrule
 \end{tabular}
 \end{table}
 
-The condition $\mu\le d_1$ says that the price does not exceed the value of the first truck lost. It can fail. If one or two trucks can be spared, the first losses cost nothing, and a positive price overcharges them. With $M=3$, $(d_1,d_2,d_3)=(0,0,10)$ and $\mu=5$, plans that send three trucks to exposed or to refuge villages have $\E[\varphi(L)-\mu L]=-4.15$ and $-2.32$. At equal priced cost the \emph{risky} plan is then the better one. Preferring safety at a tie is therefore justified when trucks are scarce and not in general. The proposition also leaves out food, drones and the ways in which the value of a truck depends on more than their number, so for the full model it offers an explanation and no guarantee. Section~\ref{sec:ties} tests what it suggests.
+\paragraph{When the average misleads} Without this order the average is not enough, because $\E L_A\le\E L_B$ does not imply the condition in (c). The steady villages of Table~\ref{tab:joint} are cut off more often than exposed ones when water falls, and less often when it rises. Their closure chances also increase with the water, but the chances of the two types cross. Three trucks sent to exposed villages lose 0.95 on average and three sent to steady villages lose 0.97, so a rule based on the average prefers the exposed ones. Yet all three trucks are lost with probability 5.8\% there and only 3.4\% in the steady villages, and $\E L^2$ is 8.8\% higher (1.74 against 1.60). With $\varphi(j)=j^2$ and $\mu=1=d_1$, two such plans of equal priced cost thus differ in favour of the steady villages by $0.795-0.629=0.166$. A rule that looks at the average and one that looks at joint losses can disagree only between plans of which neither dominates the other as in the corollary. Chances that cross are one way in which this happens; plans that send different numbers of trucks are another.
+
+\paragraph{When safety misleads} The condition $\mu(w)\le d_1(w)$ says that the price does not exceed the value of the first truck lost. If one or two trucks can be spared, the first losses cost nothing, and a positive price overcharges them. With $M=3$, $(d_1,d_2,d_3)=(0,0,10)$ and $\mu=5$, plans that send three trucks to exposed or to refuge villages have $\E[\varphi(L)-\mu L]=-4.15$ and $-2.32$. At equal priced cost the \emph{risky} plan is then the better one. Preferring safety at a tie is therefore justified when trucks are scarce and not in general. The proposition also leaves out food, drones and closures of several days, so for the full model it offers an explanation and no guarantee. Section~\ref{sec:ties} tests what it suggests.
 
 \subsection{Ties, and a rule for them}\label{sec:tierule}
 
@@ -360,12 +373,12 @@ At optimal prices several plans can have the same priced cost. This is expected 
 \begin{itemize}
 \item \emph{Plain:} the solver decides, by the order in which it lists the actions.
 \item \emph{Safe and risky:} we add $\varepsilon P$ to the priced cost, with $\varepsilon=0.02$ for safe and $\varepsilon=-0.02$ for risky. With $M$ trucks this can overrule differences of up to $0.02M$, so it settles near-ties as well as ties. It is a heuristic and not a pure tie-break, and it is the version used in the main comparisons.
-\item \emph{Exact safe and exact risky:} among all joint plans whose priced cost is within $\delta$ of the least, we take the one with the smallest (safe) or largest (risky) $P$. The choice is exact. A dynamic program keeps all pairs of cost and $P$ that are not dominated.
-\item \emph{Fleet:} among the same plans we take the one with the smallest $\E[L^2]$, where $L$ is the number of the trucks sent today that are cut off tomorrow and the roads share the water. This is the loss of Proposition~\ref{prop:joint} with $\varphi(j)=j^2$. It grows when losses come together, which $P=\E L$ does not.
+\item \emph{Exact safe and exact risky:} among all joint plans whose priced cost is within $\delta$ of the least, we take the one with the smallest (safe) or largest (risky) $P$. This second step is solved exactly, by a dynamic program that keeps all pairs of cost and $P$ that are not dominated.
+\item \emph{Fleet:} among the same plans we take the one with the smallest $\E[L^2]$, where $L$ is the number of the trucks sent today that are cut off tomorrow and the roads share the water. This is the loss of Proposition~\ref{prop:joint} with $\varphi(j)=j^2$. It grows when losses come together, which $P=\E L$ does not. In the mix cases below a decision takes on average 1.3 times as long with the exact safe rule as with the $\varepsilon$ rule, and 2.6 to 3.6 times as long with the fleet rule.
 \item \emph{Markov mixing:} the multipliers of the final linear program of the price search define a mixture of village plans that uses each resource within its capacity on average. Every day each village draws an action from this mixture, given its state, and the drawn action gets a bonus of 0.01 in step 3 \citep[one of the forms described by][]{brown2020}. In a state that the mixture never reaches, no action is drawn.
 \item \emph{Proportional assignment:} at the start each village is given one plan of the mixture for the whole horizon, in proportion to the weights within each village type, and the action of its plan gets the same bonus. \citet{brown2020} use this form in their numerical examples.
 \end{itemize}
-For these comparisons prices must be exact, since a small error can decide a tie. All prices behind Section~\ref{sec:results} have a relative optimality gap below $10^{-5}$, except those computed anew every day in Section~\ref{sec:other}, where it is $10^{-3}$.
+For these comparisons prices must be accurate, since a small error can decide a tie. All prices behind Section~\ref{sec:results} have a relative optimality gap below $10^{-5}$, except those computed anew every day in Section~\ref{sec:other}, where it is $10^{-3}$. A \emph{tie} here means that priced costs cannot be told apart at this accuracy. It does not mean that they are proved equal at an exact optimum of the relaxation. The word \emph{exact} refers to the choice among the plans within $\delta$.
 
 \section{Design of the experiments}\label{sec:design}
 
@@ -406,7 +419,7 @@ In all of these the villages start alike and few parameters change. Four further
 \item \emph{Different starts:} 40 cases with the reference parameters, 20 each with two and three trucks. Every village draws its own known start: 10 or 180 people with equal chances, 0 to 6 units of stock, and an open road with probability 0.9.
 \item \emph{All varied:} 60 cases from a Latin hypercube, with starts drawn as before, 2 to 5 trucks, 3 to 9 drones, storm loss of drones 0 to 0.25, arrival rates and food supply 0.5 to 1.5 times the reference values, closure rates while water rises and reopening rates 0.5 to 1.5 times, and $v$ from 0.5 to 0.85.
 \item \emph{One at a time:} the reference case with three trucks and one of these changed: storm loss of drones, arrival rates, food, drones or $v$, 17 cases.
-\item \emph{Ten people eat:} in the main cases a village of ten draws no stock. Here it uses one unit per day with probability $1/9$, which matches its need on average, in the four data cases with three trucks.
+\item \emph{Ten people eat:} in the main cases a village of ten draws no stock. Here it uses one unit per day with probability $1/9$, which matches its need on average, in the four data cases with three trucks. This is another coarse description and not an exact account of what ten people eat: one unit lasts them nine days, but here it can be gone after the first.
 \end{itemize}
 
 \subsection{Policies compared}
@@ -421,9 +434,9 @@ Besides the versions of the price policy we use the following.
 
 \subsection{Protocol}\label{sec:protocol}
 
-All policies in a comparison run on the same random paths. There are 2,000 paths in the main and fleet cases and 1,000 in the mix cases. We report the \emph{relative saving} of policy A against B, one minus the ratio of mean costs, averaged over the cases named. Standard errors, given in brackets in percentage points, come from a bootstrap over paths with 2,000 draws, where one draw serves all cases together. They cover the random paths and not the choice of cases. Tables are computed in three runs with different paths. The first run (Table~\ref{tab:costs}) compares price policies, simple rule and look-ahead. The second (Table~\ref{tab:loss}, Figure~\ref{fig:sav}) covers vehicle loss and proportional assignment. Table~\ref{tab:ties} uses both. The third run (Tables~\ref{tab:apart} to~\ref{tab:delta}) covers separate charges, exact tie-breaks, the further cases and other uses of the prices. It uses 2,000 paths, and 1,000 in the mix cases and where all is varied.
+All policies in a comparison run on the same random paths. There are 2,000 paths in the main and fleet cases and 1,000 in the mix cases. We report the \emph{relative saving} of policy A against B, one minus the ratio of mean costs, averaged over the cases named. Standard errors, given in brackets in percentage points, come from a bootstrap over paths with 2,000 draws, where one draw serves all cases together. They cover the random paths and not the choice of cases. Tables are computed in three runs with different paths. The first run (Table~\ref{tab:costs}) compares price policies, simple rule and look-ahead. The second (Table~\ref{tab:loss}, Figure~\ref{fig:sav}) covers vehicle loss and proportional assignment. Table~\ref{tab:ties} uses both. The third run (Tables~\ref{tab:apart}, \ref{tab:further}, \ref{tab:delta} and the unweighted rows of Table~\ref{tab:bear}) covers separate charges, exact tie-breaks, the further cases and other uses of the prices. It uses 2,000 paths, and 1,000 in the mix cases and where all is varied. A later extension, planned after the third run, uses the same paths for the simple rule and proportional assignment in Table~\ref{tab:rule} and for the weights in Table~\ref{tab:bear}, and 1,000 paths for the cases with crossing closure chances.
 
-The comparisons and the thresholds for calling a difference clear were written down before each run: two standard errors, or 2.4 to 2.6 where several tests answer one question. Splits that were chosen after seeing results are marked as such. The main, fleet and mix cases had been used in earlier rounds with other paths, so the runs confirm findings for these cases. The further cases are new. Measures that were planned but not discussed here, such as the longest shortage and the chance of no delivery, are in the repository. The history matters for one point. In an earlier round, plain prices lost to the simple rule with 10 villages, and we first concluded that prices do not help small operations. The cause was a tie that the solver happened to break toward danger. This is what led to Section~\ref{sec:ties}.
+Every instance was checked to satisfy the assumptions of Section~\ref{sec:model}, among them $a_i(w)\le1-b(w)$. The comparisons and the thresholds for calling a difference clear were written down before each run (files \texttt{MODEL.md} and \texttt{REVISION.md} in the repository): two standard errors, or 2.4 to 2.6 where several tests answer one question. Splits that were chosen after seeing results are marked as such. The main, fleet and mix cases had been used in earlier rounds with other paths, so the runs confirm findings for these cases. The further cases are new. Measures that were planned but not discussed here, such as the longest shortage and the chance of no delivery, are in the repository. The history matters for one point. In an earlier round, plain prices lost to the simple rule with 10 villages, and we first concluded that prices do not help small operations. The cause was a tie that the solver happened to break toward danger. This is what led to Section~\ref{sec:ties}.
 
 The code is in Python. On one core of a 2.1~GHz server processor, computing the prices takes 4 to 28 seconds when villages start alike and 5 to 122 seconds when each has its own start. The safe policy then takes about 1.6 seconds per 100 simulated paths of six days, and the look-ahead about 21 seconds, setup included.
 
@@ -458,6 +471,24 @@ $n$ & Parameters & rule & plain & mixing & safe & ahead & bound\\
 \end{table}
 
 Two more points can be read from the table. With 10 villages plain prices are \emph{worse} than the simple rule in all four data cases, by 8.2\% on average, although they use the same prices as the safe version. The whole difference is in how ties are broken. And the look-ahead improves on the safe rule only a little here; we return to it in Section~\ref{sec:look}.
+
+\paragraph{Villages that differ} In these cases all villages start alike. Table~\ref{tab:rule} repeats the comparison for the 40 cases with different starts and the 60 in which rates and limits vary too, again with the simple rule tuned for every case. The advantage is smaller: 2.5\% (0.2) and 4.4\% (0.2) on average. Safe prices are cheaper in 35 of the 40 cases and in 55 of the 60, and cost up to 3.7\% more in the others. Without the charges for vehicle loss the prices are 6.0\% (0.3) \emph{worse} than the simple rule with different starts, and 2.3\% (0.3) worse with two or three trucks where all is varied. The simple rule has its own, cruder, penalties for a truck that is cut off and a drone that is lost. When trucks are few, prices that ignore these losses are thus worse than a rule of thumb that allows for them. With four or five trucks the charges matter little, and prices beat the rule by 5 to 6\% with or without them.
+
+\begin{table}[t]
+\centering
+\caption{Villages that differ (10 villages): savings in percent, average with standard error, range over the cases, and number of cases with a saving. Prices are the safe price policy; proportional assignment uses the same prices and is discussed in Section~\ref{sec:ties}.}\label{tab:rule}
+\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+& & \multicolumn{3}{c}{Prices against} & \multicolumn{2}{c}{No loss charge} & \multicolumn{2}{c}{Prices against}\\
+& & \multicolumn{3}{c}{simple rule} & \multicolumn{2}{c}{against simple rule} & \multicolumn{2}{c}{proportional}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Cases & Number & average & range & $>0$ & average & $>0$ & average & range\\
+\midrule
+\tabin{tables/rule.tex}
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{When does pricing vehicle loss matter?}\label{sec:loss}
 
@@ -522,22 +553,6 @@ Figure~\ref{fig:days} shows, for the reference case, what the charge changes. Th
 \caption{Averages per day with and without a charge for vehicle loss (reference case, 10 villages, 3 trucks, 2,000 paths of the second run, both with the safe tie-break). (a) Trucks cut off at the start of the day. (b) Drones lost up to and including the day. (c) People who go hungry on the day. Bars are two standard errors.}\label{fig:days}
 \end{figure}
 
-\paragraph{Who gains and who pays} The saving is not shared by all. Table~\ref{tab:bear} splits the hunger cost by type of village. With the charge, trucks avoid villages with dangerous roads. The cost falls in safe and refuge villages and rises by about 80\% in exposed ones, and the chance that an exposed village goes hungry for three days or more in a row rises from 6 to 16\%. The share of the hunger cost that falls on the worst-off village rises from 60 to 64\%. The total is lower, but the villages that are hardest to reach pay for it. (Cost by type and the worst-off village were planned measures; the three-day threshold and the choice of these eight cases were not.) The objective weighs days without food and does not ask who goes without. A planner who cannot accept this shift would need a further constraint or weight.
-
-\begin{table}[t]
-\centering
-\caption{Who bears the hunger: averages over the eight cases with 10 villages and two or three trucks (third run).}\label{tab:bear}
-\begin{tabular}{lrrrrrrr}
-\toprule
-& \multicolumn{4}{c}{Hunger cost} & \multicolumn{3}{c}{Villages hungry for 3 days or more (\%)}\\
-\cmidrule(lr){2-5}\cmidrule(lr){6-8}
-Charge for & safe & exposed & refuge & all & safe & exposed & refuge\\
-\midrule
-\tabin{tables/bear.tex}
-\bottomrule
-\end{tabular}
-\end{table}
-
 \subsection{Does the saving hold in other cases?}\label{sec:further}
 
 The cases so far share one start and one set of rates per case. Table~\ref{tab:further} drops this. The direction of the effect holds. With different starts, charging for loss lowers the cost in all 40 cases. The size does not hold. The average saving is 7.9\% (0.2) instead of about 20\%, and 2.9\% (0.1) when the parameters vary as well, where it is positive in 47 of 60 cases, above 1\% in 33, zero in 8 and negative in 5, down to $-1.2$\%. It is again concentrated where trucks are few: 4.9\% with two and three trucks and 0.9\% with four and five. Across the 60 cases the saving falls with the number of trucks (rank correlation $-0.61$) and of drones ($-0.36$) and rises with the storm loss of drones ($0.33$). The other inputs show no clear relation.
@@ -561,6 +576,27 @@ Cases & Number & average & range & average & range\\
 
 Changing one input at a time leaves the saving between 13 and 27\%, with two exceptions. With three quarters of the food it is 11.8\%, and with half the food it is zero. Food then runs out before trucks do, and a truck that is cut off is no loss. This agrees with the pattern in the number of trucks: the charge matters when trucks are what is short. The loss rate of drones in storms, which we do not know, changes the size of the saving but not its direction. From no loss to one drone in four the saving is 13 to 27\%, and at zero loss it comes from trucks alone. Letting ten people eat changes little.
 
+\subsection{Who pays for the saving?}\label{sec:who}
+
+The saving is not shared by all. Table~\ref{tab:bear} splits the hunger cost by type of village. With the charge, trucks avoid villages with dangerous roads. When villages are alike, the cost falls in safe and refuge villages and rises by about 80\% in exposed ones, and the chance that an exposed village goes hungry for three days or more in a row rises from 6 to 16\%. The share of the hunger cost that falls on the worst-off village rises from 60 to 64\%. When villages differ, the shift is in the same direction but much smaller. The hunger cost of exposed villages rises by 7\% with different starts, in 31 of 40 cases, and by 5\% where all is varied, in 36 of 60. The total is lower, but the villages that are hardest to reach pay for it. (Cost by type was a planned measure; the three-day threshold and these groups of cases were chosen later.)
+
+\begin{table}[t]
+\centering
+\caption{Who bears the hunger (10 villages; alike: two or three trucks): mean hunger cost by type of village, saving in the total against no charge for vehicle loss in percent, and number of cases in which exposed villages are worse off than without a charge. The weight multiplies the hunger of exposed villages in prices and choices; the costs shown are not weighted.}\label{tab:bear}
+\small
+\begin{tabular}{lllrrrrrr}
+\toprule
+& Charge & & \multicolumn{4}{c}{Hunger cost} & & Exposed\\
+\cmidrule(lr){4-7}
+Cases & for & Weight & safe & exposed & refuge & all & Saving & worse\\
+\midrule
+\tabin{tables/bear.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+The objective weighs days without food and does not ask who goes without. A planner who cannot accept the shift can say so in the objective. We multiplied the hunger cost of exposed villages by a weight, both in the computation of prices and in the choice of trips. A weight of 1.25 already undoes most of the shift. When villages are alike, the cost of exposed villages falls from 18.5 to 12.2, against 10.2 without a charge, and 16.0\% of the total cost is still saved instead of 22.6\%. With different starts exposed villages are on average better off than without a charge, and the saving is 7.0\% instead of 7.9\%. Refuge and safe villages give up part of their gain. We did not run weights in the 60 cases where all is varied. Larger weights cost more: at 2 most of the saving is gone, and at 3 the total is as high as without a charge or higher. The weight does not guarantee a level of service, and its value is a decision for the planner. What the table offers is the price of that decision.
+
 \subsection{How should ties be broken?}\label{sec:ties}
 
 In the four data cases with 10 villages and three trucks, the plans ``all trucks to exposed villages'' and ``all trucks to refuge villages'' on the first day had priced costs within 0.001 of each other when the tie was found, out of totals of 35 to 59. In simulation the policy that breaks the tie toward refuge villages costs 7 to 17\% less in the first run. We say that a case has a tie if the safe and the risky version ($\varepsilon=\pm0.02$) send different numbers of trucks to exposed villages on the first day while the priced costs of their choices differ by less than 0.01. By this measure 29 of the 96 mix cases have one: 5, 20, 4 and 0 of 24 with two, three, four and five trucks. In this design ties are mostly a matter of three trucks, and we do not claim that they are common in general.
@@ -581,7 +617,7 @@ Cases & Number & With tie & plain & risky & mixing & proportional\\
 
 Table~\ref{tab:ties} shows what the safe rule is worth. In the cases with a tie, safety beats risk by 8.8\%, and in none of the 29 is it clearly worse. This does not depend on the cases with three trucks: in the other nine it is 11.6\% (1.3), a split made after the runs. The gain against plain prices is 1.7\% over all cases. It is concentrated in ties that the solver happens to break the wrong way, and is close to zero elsewhere. The rule is a cheap protection against an occasional large loss.
 
-\paragraph{Exact ties} The $\varepsilon$ rule could owe its gain to near-ties that it overrules. Table~\ref{tab:delta} therefore uses the exact tie-break. At $\delta=10^{-6}$ the safe and the risky choice differ on the first day in 29 cases, and safety saves 9.2\% there, about as much as with the $\varepsilon$ rule. Over all cases the two safe versions differ by 0.1\% on average, and by up to 3\% in single cases. A wider $\delta$ changes little. At $10^{-8}$ only five cases differ, presumably because the remaining differences are within the accuracy of the computed prices. From here on we use $\delta=10^{-6}$ for exact ties.
+\paragraph{Exact ties} The $\varepsilon$ rule could owe its gain to near-ties that it overrules. Table~\ref{tab:delta} therefore uses the exact choice among plans within $\delta$. At $\delta=10^{-6}$ the safe and the risky choice differ on the first day in 29 cases, and safety saves 9.2\% there, about as much as with the $\varepsilon$ rule. Over all cases the two safe versions differ by 0.1\% on average, and by up to 3\% in single cases. A wider $\delta$ changes little. At $10^{-8}$ only five cases differ, presumably because the remaining differences are within the accuracy of the computed prices. From here on we use $\delta=10^{-6}$ for exact ties.
 
 \begin{table}[t]
 \centering
@@ -597,17 +633,21 @@ $\delta$ & Differ & cases & average & range\\
 \end{tabular}
 \end{table}
 
-\paragraph{Is it the joint loss that matters?} Proposition~\ref{prop:joint} says that what hurts is losing several trucks at once. The fleet rule targets exactly this. It makes no difference: over the 96 cases its average cost equals that of the exact safe rule to within 0.01\%, with $\delta=10^{-6}$ and with $10^{-2}$. The two choose the same trips by type of village on the first day in every case, and later choices change the cost of a case by at most 0.2\%. A likely reason is that the plan that loses fewer trucks on average here also loses fewer at once, since refuge and safe villages have closure rates no higher than exposed ones when water falls, and lower ones when it rises. In our cases the expected number of trucks lost is enough to break ties, and the experiments do not separate the effect of joint loss from that of the average loss.
+\paragraph{Joint or average loss} Proposition~\ref{prop:joint} says that what hurts is losing several trucks at once. The fleet rule targets exactly this. It makes no difference: over the 96 cases its average cost equals that of the exact safe rule to within 0.01\%, with $\delta=10^{-6}$ and with $10^{-2}$. The two choose the same trips by type of village on the first day in every case, and later choices change the cost of a case by at most 0.2\%. A likely reason is that the plan that loses fewer trucks on average here also loses fewer at once, since refuge and safe villages have closure rates no higher than exposed ones when water falls, and lower ones when it rises. Plans that are ordered in this way are the situation of Corollary~\ref{cor:dom}.
+
+To separate the two we built 24 cases. In each, all ten villages have the headcount rates of exposed villages. Five also have their closure chances, and five have chances of $q$ when water falls and 0.33 when it rises, with $q=0.05$, 0.18 or 0.31, in the four variants and with two or three trucks. The chances cross for the last two values; the eight cases with $q=0.05$ are ordered and serve as a control. For $q=0.05$ and 0.18 the two rules agree on all but at most 0.2\% of the decisions. For $q=0.31$, the steady villages of Table~\ref{tab:joint}, they differ on the first day in five of the eight cases at $\delta=10^{-6}$, in six at $10^{-2}$ and in all eight at $0.1$. In a typical case with three trucks the fleet rule then accepts a slightly higher average loss (0.96 instead of 0.95 trucks) for a smaller $\E L^2$ (1.59 instead of 1.74). Over the 24 cases it saves 0.3\% (0.2), 0.5\% (0.2) and 0.7\% (0.3), and over the 16 in which chances cross, a split made after the runs, 0.5\% (0.3), 0.7\% (0.3) and 1.0\% (0.4). None of this is clear at our threshold, and single cases range from $-1.2$ to 5.3\%. The average number of trucks lost can thus be the wrong guide, as the example in Section~\ref{sec:joint} shows, but it took constructed cases to see it, and the gain from looking at joint losses remains uncertain.
+
+\paragraph{Ties and equity} Breaking ties toward safety shifts hunger in the same direction as the charge for loss. In the 29 cases in which the exact safe and risky choices differ, the total falls from 41.5 to 37.6, while the cost of exposed villages rises from 12.1 to 19.3, and it rises in each of the 29. This split was not planned.
 
 \paragraph{Different villages, fewer ties} With different starts the exact safe and risky choices differ on the first day in only 7 of 40 cases and on some day of some path in 18. Safety saves 0.6\% on average, at most 8.6\%. Where all is varied, the $\varepsilon$ version saves 0.5\%. A plausible reason is that ties arise between villages that are alike and can be exchanged for one another. A real operation will rarely have ten villages in the same state. The safe rule then does little, and against the risky one it costs at most 0.5\% in any of these cases.
 
-\paragraph{Against mixing} The two forms of mixing are the more serious competitors. Over all 96 cases the safe rule saves 1.2\% (0.3) against proportional assignment, and 4.7\% (0.7) in the cases with a tie. Against Markov mixing the savings are 1.6\% (0.4) and 5.8\% (0.8); in the first run they were 1.5\% (0.4) and 4.3\% (1.0). In splits by number of trucks, made after seeing the results, the advantage is confined to few trucks, as Figure~\ref{fig:sav}(b) shows. In the mix cases with five trucks proportional assignment is 0.8\% (0.4) cheaper, which is not beyond the threshold of 2.4 standard errors. In the four data cases with five trucks and the main mix of villages the safe rule costs 1.7\% (0.7) more than proportional assignment and 1.9\% (0.7) more than Markov mixing. With five trucks the safe and the plain version are practically the same, so this is a gain from mixing and not a cost of preferring safety. With 20 villages there is no clear difference to proportional assignment, 0.2\% (0.8). In single cases the safe rule costs up to 9.8\% more.
+\paragraph{Against mixing} The two forms of mixing are the more serious competitors. Over all 96 cases the safe rule saves 1.2\% (0.3) against proportional assignment, and 4.7\% (0.7) in the cases with a tie. Against Markov mixing the savings are 1.6\% (0.4) and 5.8\% (0.8); in the first run they were 1.5\% (0.4) and 4.3\% (1.0). In splits by number of trucks, made after seeing the results, the advantage is confined to few trucks, as Figure~\ref{fig:sav}(b) shows. In the mix cases with five trucks proportional assignment is 0.8\% (0.4) cheaper, which is not beyond the threshold of 2.4 standard errors. In the four data cases with five trucks and the main mix of villages the safe rule costs 1.7\% (0.7) more than proportional assignment and 1.9\% (0.7) more than Markov mixing. With five trucks the safe and the plain version are practically the same, so this is a gain from mixing and not a cost of preferring safety. With 20 villages there is no clear difference to proportional assignment, 0.2\% (0.8). In single cases the safe rule costs up to 9.8\% more. When villages differ, little separates the two (Table~\ref{tab:rule}): the safe rule saves 0.4\% (0.1) and 0.2\% (0.1) on average and is cheaper in 24 of 40 and 36 of 60 cases.
 
 A likely explanation is that a mixture keeps the use of trucks within capacity on average, and at a tie still sends some of them where they are more likely to be cut off. This does not contradict \citet{brown2020}: their result is for problems in which the number of items grows, with one shared resource that is not lost.
 
 \subsection{Other ways to use the prices}\label{sec:other}
 
-Two choices in Section~\ref{sec:policy} are open to doubt. The first is to leave the prices of the current day out of \eqref{eq:cost}. Keeping them raises the cost by 18 to 36\% in all six cases tested, the data cases with three trucks and the reference case with two and five. They hold back trucks and food that the day's limits would allow. The second is to compute the prices only once. Computing them again every day from the actual state lowers the cost by 2.8\% (1.1) on average over the same cases, with single values from 0.6 to 4.1\%. This is just short of our threshold of 2.5 standard errors. The test has only 200 paths and not the 2,000 we had planned as the rule, since each decision takes 0.5 to 1.5 seconds. That is no obstacle in practice, and new prices each day deserve a larger test.
+Two choices in Section~\ref{sec:policy} are open to doubt. The first is to leave the prices of the current day out of \eqref{eq:cost}. Keeping them raises the cost by 18 to 36\% in all six cases tested, the data cases with three trucks and the reference case with two and five. They hold back trucks and food that the day's limits would allow. The second is to compute the prices only once. Computing them again every day from the actual state lowers the cost by 2.82\% (1.15) on average over the same cases, with single values from 0.6 to 4.1\%. This is just short of our threshold of 2.5 standard errors. The test has only 200 paths and not the 2,000 we had planned as the rule, since each decision takes 0.5 to 1.5 seconds. That is no obstacle in practice, and new prices each day deserve a larger test.
 
 \subsection{Is it worth looking ahead with the whole fleet?}\label{sec:look}
 
@@ -617,7 +657,7 @@ Prices charge each truck separately and do not see how many are left. The look-a
 
 In the 22 main and fleet cases, the bound is 12 to 36\% below the estimated cost of the best policy of the first run. The gap is largest with two trucks. It has two parts that these cases cannot separate: the policy costs more than the optimum, and the optimum costs more than the bound.
 
-To see both parts we solved small instances exactly. By Lemma~\ref{lem:fact} the joint state consists of one information state per village, the food left and the drones left, and backward recursion over all of them is possible for two to four villages. The rates are those of the reference case, with one drone, one or two trucks, $4n$ units of food at the start and $2n$ per day. Each size is solved for the common start and for five random starts, in which villages differ in headcount, stock and road. The costs of the policies are also computed exactly, without simulation. Of 84 instances, 76 fitted into memory.
+To see both parts we solved small instances exactly. By Lemma~\ref{lem:fact} the joint state consists of one information state per village, the food left and the drones left, and backward recursion over all of them is possible for two to four villages. The rates are those of the reference case, with one drone, one or two trucks, $4n$ units of food at the start and $2n$ per day. Each size is solved for the common start and for five random starts, in which villages differ in headcount, stock and road. The costs of the policies are also computed exactly, without simulation. There are 84 instances; the largest needs 9~GB of memory.
 
 \begin{table}[t]
 \centering
@@ -633,26 +673,26 @@ $n$ & $T$ & Instances & mean & max & mean & max & mean & max & mean\\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:exact} shows that most of the gap comes from the bound, which lies 36\% below the optimum on average. The safe price policy costs 6.1\% more than the optimum on average, and 43\% more in the worst instance. The policy is thus far from optimal in some small instances. Charging for vehicle loss saves 2.9\% on average here, but raises the cost in 15 of the 76 instances, by up to 7.4\%. With four villages the risky version is slightly better than the safe one on average. Whether the same split holds with 10 or 20 villages is unknown.
+Table~\ref{tab:exact} shows that most of the gap comes from the bound, which lies 37\% below the optimum on average. The safe price policy costs 6.3\% more than the optimum on average. The median is 2.7\% and the 90\% quantile 18\%. The mean absolute gap is 0.43, and the summed costs of all instances are 5.0\% above the summed optima. The worst instance, 43\%, has two villages, two trucks and three days. The optimum there costs 0.16 and the policy 0.23. The ratio is large because the cost is small, and the risky version and the version without loss prices cost the same, so neither ties nor loss prices are the reason. Charging for vehicle loss saves 2.6\% on average here, but raises the cost in 18 of the 84 instances, by up to 7.4\%. With four villages the risky version is slightly better than the safe one on average. Whether the same split holds with 10 or 20 villages is unknown.
 
 \section{Discussion}\label{sec:discussion}
 
-\paragraph{What a relief manager can take from this} First, find out what is short. If food runs out before trucks do, or there are trucks to spare, the danger of losing a truck should not hold back deliveries. If trucks are the bottleneck, a trip to a village whose road may close behind the truck should be judged by the deliveries that the truck will miss. How much this saves depends on how alike the villages are, from about 20\% down to a few percent in our cases. Second, when trucks are scarce and two plans look equally good, take the one after which more trucks are still there. In our cases this rarely cost much compared with the opposite choice, and it mattered most when many villages were in the same state. Third, both pieces of advice lower total hunger by serving the villages with the worst roads less. Whether that is acceptable is not a question of cost, and it should be decided openly. Finally, news and food travel together: each trip also updates what the depot knows. The model takes this into account, but the experiments reported here do not measure its value.
+\paragraph{What a relief manager can take from this} First, find out what is short. If food runs out before trucks do, or there are trucks to spare, the danger of losing a truck should not hold back deliveries. If trucks are the bottleneck, a trip to a village whose road may close behind the truck should be judged by the deliveries that the truck will miss. How much this saves depends on how alike the villages are, from about 20\% down to a few percent in our cases. Second, when trucks are scarce and two plans look equally good, take the one after which more trucks are still there. In our cases this rarely cost much compared with the opposite choice, and it mattered most when many villages were in the same state. It, too, shifts hunger toward villages with bad roads. Third, charging for lost vehicles lowers total hunger by serving the villages with the worst roads less. Whether that is acceptable is not a question of cost, and it should be decided openly. Where we tested it, a weight of 1.25 on the hunger of these villages gave back most of what they lost at a moderate cost in the total. Finally, news and food travel together: each trip also updates what the depot knows. The model takes this into account, but the experiments reported here do not measure its value.
 
 \paragraph{What the results do not show}
 \begin{itemize}
 \item \emph{Parameters.} Several parameters are assumed because we found no usable data; Table~\ref{tab:par} shows which. The closure data come from city streets that flood with the tide, the reopening data from rural Australia. Arrival probabilities and storm losses of drones are assumed. The five sets vary some of these values but not all, and the depot is assumed to know them.
-\item \emph{Scale.} There are at most 20 villages and six days, and nothing after the sixth day has a value, not even a truck that is back. The number of trucks was varied only with 10 villages; with 20 villages there is a single fleet. The comparisons with the simple rule, with mixing and with looking ahead use villages that start alike, and Section~\ref{sec:further} shows that such cases can overstate a saving. Regions with 30 to 50 villages were not tested.
-\item \emph{Optimality.} The bound leaves 12 to 36\%, and prices on the current water only may leave more as the number of villages grows. In small instances the policy is up to 43\% above the optimum. Finer prices or a tighter relaxation could improve both bound and policy.
+\item \emph{Scale.} There are at most 20 villages and six days, and nothing after the sixth day has a value, not even a truck that is back. The number of trucks was varied only with 10 villages; with 20 villages there is a single fleet. The comparisons with Markov mixing and with looking ahead use villages that start alike, and Section~\ref{sec:further} shows that such cases can overstate a saving. Regions with 30 to 50 villages were not tested.
+\item \emph{Optimality.} The bound leaves 12 to 36\%, and prices on the current water only may leave more as the number of villages grows. In small instances the policy is 6\% above the optimum on average and 43\% in the worst case. Finer prices or a tighter relaxation could improve both bound and policy.
 \item \emph{Cases.} The cases share parameters and random numbers and are not independent pieces of evidence. The random starts and rates of Section~\ref{sec:further} are drawn from ranges that we chose. Cases built with a relief organisation would be stronger.
-\item \emph{Comparison.} The simple rule is the best we found. We improved it several times after finding weaknesses in earlier versions, and a better one may exist.
+\item \emph{Comparison.} The simple rule is the best we found. We improved it several times after finding weaknesses in earlier versions, and a better one may exist. In the 100 cases of Table~\ref{tab:rule} its food charge was tuned to the upper end of its grid in 32.
 \end{itemize}
 
 \paragraph{Extensions} The model leaves out people who leave a village, several kinds of food, trips with several stops, and learning the arrival and closure rates during the flood. The last seems the most useful, since in practice these rates are not known at the start. Records of headcounts in the first days of a flood and of drone flights in bad weather would help more than any refinement of the method.
 
 \section{Conclusion}
 
-We studied how to share scarce food among flooded villages when roads close and reopen, people arrive suddenly and vehicles may not come back. Pricing trucks, drones and food splits the problem by village and makes the cost of a missing vehicle explicit. The charge that matters is the one for trucks, and it matters when trucks are what is short. With two or three trucks for 10 villages it saves about 20\% when villages start alike, about 8\% when they do not, and about 5\% when several parameters vary too. A price per truck does not show that common water can take several trucks at once. In a simplified setting this gives a reason to break ties toward safety, provided that even the first truck lost is valuable enough. In the experiments safety was the better side on average, and the average number of trucks lost was a sufficient guide. Such ties occurred mainly with three trucks and like villages. The villages with the worst roads pay for the saving: their hunger rises. These statements rest on partly assumed parameters and small instances, and they need to be tested with better data on the first days of floods.
+We studied how to share scarce food among flooded villages when roads close and reopen, people arrive suddenly and vehicles may not come back. Pricing trucks, drones and food splits the problem by village and makes the cost of a missing vehicle explicit. The charge that matters is the one for trucks, and it matters when trucks are what is short. With two or three trucks for 10 villages it saves about 20\% when villages start alike, about 8\% when they do not, and about 5\% when several parameters vary too. A price per truck does not show that common water can take several trucks at once. In a simplified setting this gives a reason to break ties toward safety, provided that even the first truck lost is valuable enough. In the experiments safety was the better side on average, and the average number of trucks lost was a sufficient guide; where closure chances were made to cross, looking at joint losses gave no clear gain. Such ties occurred mainly with three trucks and like villages. Against a tuned simple rule the policy saves 4.6 to 6.5\% on average when villages start alike and 2.5 to 4.4\% when they differ; without the charge for lost vehicles it does worse than that rule when trucks are few. The villages with the worst roads pay for the saving, and where we tested it a modest weight on their hunger gave most of it back to them. These statements rest on partly assumed parameters and small instances, and they need to be tested with better data on the first days of floods.
 
 \section*{Data and code availability}
 The code, the simulated costs of every path and the estimates from public data are available at \url{https://github.com/vinhqdang/food_security_distribution}, folder \texttt{flood\_relief}. The raw public data are not redistributed; a script downloads them from their providers.

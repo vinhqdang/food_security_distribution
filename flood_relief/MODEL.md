@@ -682,8 +682,15 @@ Average relative savings, bootstrap standard errors in brackets.
 
 Plan, deviations and a table of results are in `REVISION.md`. They limit what was said above. The saving from pricing vehicle loss comes almost entirely
 from trucks. It is about 20 percent with few trucks and villages that start alike, 7.9 percent when villages start differently and 2.9 percent when the
-parameters vary as well. Ties are frequent only when villages are alike. The exact optimum of 76 small instances replaces the earlier six: the safe price
-policy is 6.1 percent above it on average and 43 percent in the worst instance, and the bound is 36 percent below it on average.
+parameters vary as well. Ties are frequent only when villages are alike. The exact optimum of 84 small instances replaces the earlier six: the safe price
+policy is 6.3 percent above it on average and 43 percent in the worst instance, and the bound is 37 percent below it on average.
+
+### Second round: villages that differ, weights, crossing closure chances
+
+Plan and results are in `REVISION.md`, section "Second round". Against the simple rule, tuned for every case, safe prices save 2.5 percent with different starts and
+4.4 percent where all is varied; prices without loss charges are 6.0 percent worse than the rule in the first group. The gain against proportional assignment is
+below half a percent. Charging for loss shifts hunger to exposed villages; a weight of 1.25 on their hunger undoes most of the shift and keeps most of the saving.
+Looking at joint losses instead of the average loss changes decisions noticeably only where closure chances cross, and its gain there is not clear.
 
 ## 7. Closest work found so far
 

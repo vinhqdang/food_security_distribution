@@ -43,7 +43,7 @@ REV_SEED = RV.REV_SEED
 KINDS = {2: ("exposed", "refuge"), 3: ("safe", "exposed", "refuge"), 4: ("safe", "safe", "exposed", "refuge")}
 MK_LIST = ((1, 1), (2, 1))
 T_LIST = {2: (3, 4, 5, 6), 3: (3, 4), 4: (3,)}
-MEM_LIMIT = 4.5e9                                        # bytes for the dense arrays of one instance
+MEM_LIMIT = 9.5e9                                        # bytes for the dense arrays of one instance
 QARR = np.array(LOAD, dtype=np.int64)
 POLICY_NAMES = ("11s", "11r", "11lex", "00", "never")
 

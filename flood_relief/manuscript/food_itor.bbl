@@ -1,4 +1,4 @@
-\begin{thebibliography}{28}
+\begin{thebibliography}{35}
 \expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
 \expandafter\ifx\csname url\endcsname\relax
   \def\url#1{\texttt{#1}}\fi
@@ -85,6 +85,12 @@ Gast, N., Gaujal, B., Yan, C., 2022.
   processes.
 \newblock ArXiv:2211.01961.
 %Type = Article
+\bibitem[{Goyal et~al.(2025)Goyal, Iyengar and Udwani}]{goyal2025}
+Goyal, V., Iyengar, G., Udwani, R., 2025.
+\newblock Asymptotically optimal competitive ratio for online allocation of
+  reusable resources.
+\newblock \textit{Operations Research} 73, 4, 1897--1915.
+%Type = Article
 \bibitem[{Harrigan et~al.(2020)Harrigan, Zsoter, Alfieri, Prudhomme, Salamon,
   Wetterhall, Barnard, Cloke and Pappenberger}]{harrigan2020}
 Harrigan, S., Zsoter, E., Alfieri, L., Prudhomme, C., Salamon, P., Wetterhall,
@@ -125,6 +131,16 @@ Li, H., Song, X., Li, Y., 2026.
   emergency logistics with trucks and drones.
 \newblock \textit{Discover Artificial Intelligence} 6, 962.
 %Type = Article
+\bibitem[{Li et~al.(2007)Li, Mirchandani and Borenstein}]{li2007}
+Li, J.Q., Mirchandani, P.B., Borenstein, D., 2007.
+\newblock The vehicle rescheduling problem: model and algorithms.
+\newblock \textit{Networks} 50, 3, 211--229.
+%Type = Article
+\bibitem[{Li et~al.(2009)Li, Mirchandani and Borenstein}]{li2009}
+Li, J.Q., Mirchandani, P.B., Borenstein, D., 2009.
+\newblock Real-time vehicle rerouting problems with time windows.
+\newblock \textit{European Journal of Operational Research} 194, 3, 711--727.
+%Type = Article
 \bibitem[{Liu et~al.(2023)Liu, Yang, Zhao and Zhang}]{liu2023}
 Liu, K., Yang, L., Zhao, Y., Zhang, Z.H., 2023.
 \newblock Multi-period stochastic programming for relief delivery considering
@@ -138,6 +154,12 @@ Neugebauer, A., Otto, A., Schmidt, M., 2026.
   incomplete demand information.
 \newblock ArXiv:2603.23135.
 %Type = Article
+\bibitem[{Noorizadegan et~al.(2026)Noorizadegan, Fattahi, Keyvanshokooh and
+  Stauffer}]{noorizadegan2026}
+Noorizadegan, M., Fattahi, M., Keyvanshokooh, E., Stauffer, J.M., 2026.
+\newblock Last-mile humanitarian logistics planning with isolated communities.
+\newblock \textit{Manufacturing \& Service Operations Management}
+%Type = Article
 \bibitem[{Otto et~al.(2018)Otto, Agatz, Campbell, Golden and Pesch}]{otto2018}
 Otto, A., Agatz, N., Campbell, J., Golden, B., Pesch, E., 2018.
 \newblock Optimization approaches for civil applications of unmanned aerial
@@ -149,6 +171,19 @@ Ren, J., Zheng, W., Wu, Y., Li, X., Dong, Y., Kang, Y., Zhong, P., 2026.
 \newblock A multi-stage stochastic programming model for relief distribution
   networks considering road collapse.
 \newblock \textit{Operations Research Perspectives} 16, 100386.
+%Type = Article
+\bibitem[{Shaked and Shanthikumar(1997)}]{shaked1997}
+Shaked, M., Shanthikumar, J.G., 1997.
+\newblock Supermodular stochastic orders and positive dependence of random
+  vectors.
+\newblock \textit{Journal of Multivariate Analysis} 61, 1, 86--101.
+%Type = Article
+\bibitem[{T{\"u}reci-I{\c{s}}{\i}k et~al.(2026)T{\"u}reci-I{\c{s}}{\i}k,
+  {\c{C}}elik and Sanci}]{tureci2026}
+T{\"u}reci-I{\c{s}}{\i}k, G., {\c{C}}elik, M., Sanci, E., 2026.
+\newblock The stochastic location-routing problem with parallel truck--drone
+  operations for humanitarian aid delivery.
+\newblock \textit{European Journal of Operational Research} 331, 1, 242--259.
 %Type = Article
 \bibitem[{{Van Steenbergen} et~al.(2023){Van Steenbergen}, Mes and {Van
   Heeswijk}}]{steenbergen2023}
@@ -182,5 +217,11 @@ Vu, L., Vu, D.M., H{\`a}, M.H., Nguyen, V.P., 2022.
 Whittle, P., 1988.
 \newblock Restless bandits: activity allocation in a changing world.
 \newblock \textit{Journal of Applied Probability} 25, A, 287--298.
+%Type = Article
+\bibitem[{Xie et~al.(2025)Xie, Gurvich and K{\"u}{\c{c}}{\"u}kyavuz}]{xie2025}
+Xie, X., Gurvich, I., K{\"u}{\c{c}}{\"u}kyavuz, S., 2025.
+\newblock Dynamic allocation of reusable resources: logarithmic regret in
+  overloaded networks.
+\newblock \textit{Operations Research} 73, 4, 2097--2124.
 
 \end{thebibliography}

@@ -1,0 +1,69 @@
+# Revision of the manuscript: plan written before the runs
+
+This file lists the further experiments, the policies and the tests. It was written before any of these runs. Path seed: SEED + 11
+(not used before), 2,000 paths unless noted. "Saving of A against B" is 1 - mean(A)/mean(B). Averages over cases use one
+bootstrap draw of path indices for all cases (2,000 draws). A difference is called clear beyond 2.5 standard errors.
+
+## Engine (`src/revision.py`)
+
+One village type per distinct (a, g, initial state), with any number of types. Every village may start in its own known state.
+
+* **Prices.** `price(S, zc, lf)` maximises the bound to a relative gap of 1e-5 with truck cut-off charges on or off (zc) and
+  drone loss charges on or off (lf).
+* **Policies.** Option costs are the continuation costs at these prices without current prices (equation 6 of the paper). The joint
+  choice respects the true limits. With p = the sum over trips of P(truck cut off tomorrow):
+  * `perturb(eps)`: minimise cost + eps p (0.02 safe, 0 plain, -0.02 risky);
+  * `lex(delta, sign)`: minimise p (sign +1, safe) or -p (sign -1, risky) over all joint actions with cost at most the minimum + delta;
+    exact, by dynamic programming over sets of undominated (cost, p) pairs;
+  * `current`: the current prices are kept in the option costs, with eps = 0.02;
+  * `reopt`: the prices are maximised again on every day from the actual state (relative gap 1e-3), with eps = 0.02.
+* **Simulation** returns, per path: cost, hunger cost per village, longest run of days with shortage per village, units delivered per
+  village, trucks cut off per day, drones lost.
+* **Small consumption** (`c0`): a village of class 0 with stock uses one unit with probability c0 on each day. c0 = 0 is the model of
+  the paper; c0 = 1/9 matches the consumption of 10 people from units of 90 rations in expectation. The planner knows c0.
+
+## Runs
+
+| Run | Cases | Policies |
+|---|---|---|
+| R1 truck and drone charges apart | four data cases with n = 10, M = 2, 3, 5, 7; four with n = 20 | charges (truck, drone) = 00, 10, 01, 11, all with eps 0.02 |
+| R2 exact tie-break | the 96 mix cases, 1,000 paths | lex(delta) for delta 1e-8, 1e-6, 1e-5, 1e-3, safe and risky; perturb 0.02, 0, -0.02 |
+| R3 different starts | 40 random starts: classes 0 or 1 with probability 1/2, stock 0 to 6 uniform, road open with probability 0.9; reference parameters, M = 2 or 3 (20 each) | 00, 11, perturb safe, plain, risky, lex 1e-6 safe and risky |
+| R4a one at a time | reference case, M = 3: storm drone loss 0, .01, .05, .10, .15, .25; arrivals x 0.5, 1, 1.5; food x 0.5, 0.75, 1, 1.25, 1.5; drones 3, 5, 7, 9; v = .5, .68, .85 | 00, 10, 01, 11; safe and risky |
+| R4b jointly | 60 Latin hypercube draws over the ranges of R4a, a(1) and b x 0.5 to 1.5, M = 2 to 5, starts as in R3, 1,000 paths | as R4a |
+| R5 small consumption | four data cases, n = 10, M = 3, c0 = 1/9 | 00, 11, safe, risky |
+| R6 exact optimum | n = 2 with T = 3 to 5, n = 3 with T = 3 to 4 as far as they can be solved; data parameters and random starts | exact optimum, 11 safe, 11 risky, 00; expected costs computed exactly, no simulation |
+| R7 other price policies | four data cases, n = 10, M = 3, and M = 2 and 5 of the reference | current, reopt, 11 safe |
+| R8 who bears the shortage | all runs above | per village type: hunger cost, longest shortage, probability of no delivery, worst village |
+
+## Tests
+
+1. Trucks alone: saving of 10 against 00, average over the eight cases with n = 10, M = 2 and 3. 2. Drones alone: 01 against 00, same
+cases. 3. Both against the better single charge, same cases.
+4. Exact tie-break: lex(1e-6) safe against lex(1e-6) risky over the 96 mix cases, and over the cases where the two differ on the first day.
+5. Different starts: lex(1e-6) safe against risky over the 40 cases; share of cases in which the two differ on the first day and
+on any day of any path. 6. Charges with different starts: 11 against 00 over the 40 cases.
+7. R4b: 11 against 00 and safe against risky, average, share of positive cases, and the linear rank correlation with each input.
+8. Small consumption: same sign and size of the savings as with c0 = 0.
+9. R7: reopt and current against 11 safe.
+
+Results that go against the present text are reported and the text is changed.
+
+## Theory to be tested (two days)
+
+Let V(m) be the least cost from tomorrow on with m trucks, L the number of trucks cut off, d_j = V(M-j) - V(M-j+1) the value of the
+j-th truck lost, and let V be convex and non-increasing (it is if tomorrow is the last day and trucks are the only limit). Then the
+cost of the losses is the sum over j of d_j P(L >= j), and d_1 <= d_2 <= ... A price mu charges mu E[L].
+
+* (a) For roads whose chance of closing rises with the water, common water gives at least the expected cost of independent closures
+  with the same single chances.
+* (b) For k trucks in like villages with the same mean chance of closing, a larger contrast between low and high water costs at least
+  as much.
+* (c) If the price mu is at most d_1, then of two plans with the same priced cost the one whose loss is smaller in the increasing
+  convex order costs no more. If mu > d_1 this can fail.
+
+This leads to a further policy, `fleet(delta)`: among the joint actions with cost at most the minimum + delta, minimise E[L^2], with L
+the number of the trucks sent today that are cut off tomorrow, computed with the common water. Added to R2, R3 (delta 1e-6 and 1e-2).
+
+10. `fleet(1e-6)` against `lex(1e-6)` safe, and `fleet(1e-2)` against `lex(1e-2)` safe, over the 96 mix cases.
+11. Two-day example with exact numbers: equal expected loss, different contrast.

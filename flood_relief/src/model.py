@@ -66,6 +66,7 @@ class Params:
     truck_loads: tuple = (6, 12)
     init: tuple = (1, 0, 1, 0)   # (R, N, S, H) of every village at t = 0, known to the depot
     label: str = "base"
+    c0: float = 0.0              # P(a class-0 village with stock > 0 after delivery uses one unit on a day)
 
     def cumF(self, t):
         return self.F0 + self.F * t
@@ -129,9 +130,15 @@ def kernel(p: Params, d: int, w2: int):
     for i in range(NX):
         R, N, S, H = int(R_OF[i]), int(N_OF[i]), int(S_OF[i]), int(H_OF[i])
         Sp = min(S + d, CAP)
-        _, Sn, Hn = hunger_cost(N, Sp, H)
-        for pr, (r2, n2) in rn_trans(p, R, N, w2):
-            K[i, xidx(r2, n2, Sn, Hn)] += pr
+        if p.c0 > 0 and N == 0 and Sp > 0:
+            # small consumption: one unit is used with probability c0 (no hunger either way)
+            splits = ((p.c0, Sp - 1, 0), (1 - p.c0, Sp, 0))
+        else:
+            _, Sn, Hn = hunger_cost(N, Sp, H)
+            splits = ((1.0, Sn, Hn),)
+        for pc, Sn, Hn in splits:
+            for pr, (r2, n2) in rn_trans(p, R, N, w2):
+                K[i, xidx(r2, n2, Sn, Hn)] += pr if pc == 1.0 else pr * pc
     return K
 
 

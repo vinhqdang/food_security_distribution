@@ -10,6 +10,7 @@
 \usepackage{tikz}
 \usetikzlibrary{positioning}
 \newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
 \theoremstyle{definition}
 \newtheorem{example}{Example}
 \makeatletter
@@ -27,7 +28,7 @@
 
 \begin{document}
 
-\title{Sharing scarce food in a flood when trucks and drones may not come back}
+\title{Pricing vehicle unavailability in stochastic humanitarian relief allocation with trucks and drones}
 
 \author[Q.-V. Dang]{Quang-Vinh Dang\affmark{a,$\ast$}}
 \affil{\affmark{a}British University Vietnam, Hung Yen, Vietnam}
@@ -47,7 +48,7 @@ In a flood, roads close and reopen, people arrive at villages without warning, a
 
 A depot holds food for villages in a flooded area. It has a few trucks and a few drones. A truck carries much but needs a road, and the road that was open this morning may be under water tonight. A drone needs no road but carries little and may be lost in a storm. A village that reported ten people may hold several hundred two days later, because people move to higher ground. What the depot knows about a village is what the last driver or drone reported. Each day it must decide how much food goes where.
 
-Three features make this harder than sharing a stock of food. Roads flood, reopen and flood again, so the chance to deliver by truck comes and goes. Headcounts jump, and they jump for the same reason that roads close: the water rises. And a delivery can cost more than the food it carries. A truck that unloads in a village and finds the road closed behind it is missing until the water falls, and a drone lost in a storm is gone. Tomorrow's villages pay for today's trip.
+Three features make this harder than sharing a stock of food. Roads flood, reopen and flood again, so the chance to deliver by truck comes and goes. Headcounts jump, and they jump for the same reason that roads close: the water rises. And a delivery can cost more than the food it carries. A truck that unloads in a village and finds the road closed behind it is missing until the water falls, and a drone lost in a storm is gone. A trip today therefore reduces what can be delivered tomorrow, to any village.
 
 This paper asks how to share the food when all three are present, and in particular \emph{when it matters to charge a trip for the vehicle it may lose}. There is much work on relief with trucks and drones, but in our search we found no allocation model in which vehicles that leave may be cut off or lost (Section~\ref{sec:lit}).
 
@@ -69,11 +70,34 @@ The evidence has limits that we state here rather than only at the end. Some par
 
 \paragraph{Damaged and changing roads} \citet{altheeb2017} route relief vehicles through a network in which some roads are impassable. \citet{hu2019} let the state of the road network enter a multi-stage stochastic program for relief distribution, \citet{liu2023} plan multi-period relief delivery in an evolving transport network, and \citet{ren2026} consider road collapse. \citet{celik2015} clear debris when its amount is known only in part. \citet{castro2026} plan hurricane relief before landfall with a Markov model of the storm, on which demand and costs depend. In that paper roads do not close and vehicles are not lost. The shared storm state is close to our common water.
 
-\paragraph{Trucks and drones in relief} \citet{otto2018} survey civil uses of drones. \citet{vu2022} study a two-echelon routing problem with trucks and drones. For relief, \citet{steenbergen2023} consider trucks and drones under uncertain travel times, and \citet{steenbergen2025} allocate scarce goods over several periods with deprivation costs. The latter is the closest work to ours. There, deliveries always arrive, the number of vehicles is not limited, stocks are known, and demand varies around a mean or a known curve; the authors name disruption of the infrastructure as future work. \citet{escribano2020} combine drone surveys of damaged roads with relief distribution, and \citet{neugebauer2026} use drones to find out which villages need supplies. \citet{li2026} come close to our setting on the side of information. They route trucks and drones over a flooded road network whose state is known only as a belief, and decide when a drone flight is better spent on inspecting a road than on a delivery. In their main model a road that has reopened stays open, each demand is a fixed quantity, and the loss of vehicles is not modelled; recovery that is not monotone and random release of demand appear only among their robustness checks. In our model every vehicle brings both food and news, and may not return.
+\paragraph{Trucks and drones in relief} \citet{otto2018} survey civil uses of drones. \citet{vu2022} study a two-echelon routing problem with trucks and drones. For relief, \citet{steenbergen2023} consider trucks and drones under uncertain travel times, and \citet{steenbergen2025} allocate scarce goods over several periods with deprivation costs. The latter is the closest work to ours. There, deliveries always arrive, the number of vehicles is not limited, stocks are known, and demand varies around a mean or a known curve; the authors name disruption of the infrastructure as future work. \citet{escribano2020} combine drone surveys of damaged roads with relief distribution, and \citet{neugebauer2026} use drones to find out which villages need supplies. \citet{li2026} come close to our setting on the side of information. They route trucks and drones over a flooded road network whose state is known only as a belief, and decide when a drone flight is better spent on inspecting a road than on a delivery. In their main model a road that has reopened stays open, each demand is a fixed quantity, and the loss of vehicles is not modelled; recovery that is not monotone and random release of demand appear only among their robustness checks. In our model every vehicle brings both food and news, and may not return. \citet{tureci2026} locate and route trucks and drones when road links may be disrupted, and \citet{noorizadegan2026} plan deliveries to communities that a disaster may isolate.
+
+\paragraph{Vehicles that become unavailable} Losing the use of a vehicle is not new as such. In the vehicle rescheduling problem, trips are reassigned after a breakdown \citep{li2007,li2009}. There the breakdown has happened, and the question is how to repair a schedule. In the allocation of reusable resources, a unit that is given out comes back after a random time \citep{goyal2025,xie2025}. A cut-off truck is such a unit. In those models the time away typically depends on the resource and the request, and requests arrive one by one. Here the time away depends on a hidden road and on the same water that raises the needs, the decision for all villages is taken together, and drones may never return.
 
 \paragraph{Pricing shared resources} Problems made of many small dynamic programs tied by shared limits are called weakly coupled. Relaxing the limits with prices splits them, as in the restless bandit of \citet{whittle1988}, and gives bounds and policies \citep{hawkins2003,adelman2008}. \citet{brown2022} treat the case with a common random signal; our water is such a signal. Prices often leave ties, and the way ties are broken matters. \citet{brown2020} show that breaking them at random can keep a policy a fixed fraction away from the bound however large the problem, and that an optimal mixture of the relaxed problem is the right tie-breaker as the problem grows. We test two forms of their remedy in Section~\ref{sec:ties}. \citet{gast2022} study solving the relaxation again in every period. Improving a policy by simulating the future after each candidate decision is known as rollout \citep{bertsekas1999,chang2004}.
 
-In sum, we found no model that combines a common cause for road closures and arrivals, roads that flood again, old news, and vehicles that are cut off or lost. This statement rests on our search and not on a systematic review.
+Table~\ref{tab:lit} compares the closest models. We do not claim that any single feature is new. What we did not find is an allocation model in which temporary and permanent loss of vehicles is priced under the same observed cause that closes roads and brings people. This statement rests on our search and not on a systematic review.
+
+\begin{table}[t]
+\centering
+\caption{Features of the closest models as we read them. Repeated: decisions over several periods. Reclosing: a road that has reopened can close again. Hidden: the state of roads or needs is known only in part when decisions are taken. $\circ$ marks a feature that is present in part or only in a robustness check.}\label{tab:lit}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+& Drones & Repeated & Reclosing & Hidden & Vehicle & Vehicle\\
+& & & roads & state & away & lost\\
+\midrule
+\citet{hu2019} & & $\bullet$ & & & & \\
+\citet{castro2026} & & $\bullet$ & & & & \\
+\citet{escribano2020} & $\bullet$ & & & $\bullet$ & & \\
+\citet{steenbergen2025} & $\bullet$ & $\bullet$ & & & & \\
+\citet{li2026} & $\bullet$ & $\bullet$ & $\circ$ & $\bullet$ & & \\
+\citet{li2009} & & & & & & $\bullet$\\
+\citet{xie2025} & & $\bullet$ & & & $\bullet$ & \\
+This paper & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{The model}\label{sec:model}
 
@@ -126,11 +150,21 @@ where the load of a truck that turned back does not count as used.
 
 \paragraph{Information and objective} The depot knows the parameters, the state of every village on day 0, the water so far, its own actions and the reports. A policy maps this information to actions. The aim is to minimise the expected total hunger cost over the $T$ days. There is no cost or value after the last day.
 
-All dependence between villages, and between the roads and the headcount of one village, comes from the water. Given the water path, villages are linked only by \eqref{eq:M}--\eqref{eq:F}.
+All dependence between villages, and between the roads and the headcount of one village, comes from the water. Given the water path, drone losses, roads and headcounts of different villages are independent, and villages are linked only by \eqref{eq:M}--\eqref{eq:F}.
+
+\begin{lemma}\label{lem:fact}
+Under any policy, given what the depot knows on day $t$, the states of the villages are independent. The distribution of the state of village $i$ depends only on the water so far and on the actions and reports at village $i$.
+\end{lemma}
+
+\begin{proof}
+The states on day 0 are known. Suppose the claim holds on day $t$ before the actions. The actions are a function of what the depot knows. Given the water path, the loss of a drone and the moves of road and headcount are drawn independently for each village, and the reports of village $i$ depend on its own state, action and draws only. The probability of all reports of the day given the states is thus a product over villages, and so is the transition to day $t+1$. A product distribution updated by a product likelihood is again a product.
+\end{proof}
+
+The depot can thus follow one belief per village. Two features of the water are simplifications. It records whether water rises or falls and not how high it stands, so a road can reopen while water is still rising, only less often. And hunger is counted per village and not per person: newcomers to a village that has gone short share its hunger level.
 
 \subsection{Why roads and arrivals must be modelled together}
 
-High water closes roads and brings people. A planner who estimates the two separately misses that the village with a sudden need tends to be the one that cannot be reached. The following result makes this precise for one load.
+High water closes roads and brings people. A planner who estimates the two separately misses that the village with a sudden need tends to be the one that cannot be reached. The following supporting result makes this precise for one load.
 
 A truck is at a village on day $t$ and leaves $q$ units beyond what is eaten that day, at a cost $k>0$ per unit. Let $L\ge0$ be the number of consecutive days, starting with day $t+1$ and counted up to the end of the horizon, on which the road is cut, let $N_s$ now denote the need in units on day $t+1+s$, and let $D=\sum_{s<L}N_s$ be the need that arises while the village cannot be reached. Unmet need costs $p>k$ per unit, so the expected cost is $kq+p\,\E\pos{D-q}$. Let $D'$ be the same sum when the needs $(N_s)$ and $L$ are independent but have unchanged distributions.
 
@@ -160,19 +194,19 @@ and the finite sum over $l$ proves (a). For (b), $D=N_0\ind{L=1}$, so for $q\ge0
 The smallest optimal load is $\min\{q\ge0:\Prob(D>q)\le k/p\}$, which is no smaller for $D$ than for $D'$.
 \end{proof}
 
-Part (b) does not extend to longer closures by this argument, because (a) orders expected shortages and not quantiles.
+Part (b) does not extend to longer closures by this argument, because (a) orders expected shortages and not the chances of exceeding a given load. The result motivates the common water in the model; the method below does not rely on it.
 
 \begin{example}
 In a stylised case, the road is cut tomorrow with probability 0.2, and exactly then the headcount rises from 10 to 180, so that the need rises from 0 to 2 units. Let $k/p=0.1$. The chance of a surge in a cut-off village is $0.2>0.1$, so 2 units should be left. Under independence it is $0.2\times0.2=0.04<0.1$, and nothing is left.
 \end{example}
 
-The result concerns one load with a linear penalty and without drones. It shows the direction of the error and not its size in the full model. In early runs with three villages and invented parameters, where the depot saw the water every day, a planner who believed in separate water processes for roads and headcounts lost at most 0.4\%. The common water is therefore part of the model but not the main source of the gains reported below.
+The result concerns one load with a linear penalty and without drones. It gives the direction of the error in this simplified setting and not its size in the full model. In early runs with three villages and invented parameters, where the depot saw the water every day, a planner who believed in separate water processes for roads and headcounts lost at most 0.4\%. The common water is therefore part of the model but not the main source of the gains reported below.
 
 \section{Pricing trucks, drones and food}\label{sec:method}
 
 \subsection{Relaxation and bound}
 
-We replace the limits \eqref{eq:M}--\eqref{eq:F} by non-negative prices that depend on the day and the water: $\mu_t(w)$ for a truck, $\nu_t(w)$ for a drone and $\eta_t(w)$ for a unit of food. Write $\E_t^w$ for the expectation given $W_t=w$, and
+We replace the limits \eqref{eq:M}--\eqref{eq:F} by non-negative prices that depend on the day and on the water observed on that day: $\mu_t(w)$ for a truck, $\nu_t(w)$ for a drone and $\eta_t(w)$ for a unit of food. Write $\E_t^w$ for the expectation given $W_t=w$, and
 \[
 \bar\nu_t(w)=\E_t^w\Bigl[\sum_{s>t}\nu_s(W_s)\Bigr],\qquad
 \bar\eta_t(w)=\E_t^w\Bigl[\sum_{s>t}\eta_s(W_s)\Bigr].
@@ -226,7 +260,52 @@ C_i(x)=h_\beta(x)+f^\beta_t(x,W_t)+\E\bigl[V^i_{t+1}(W_{t+1},z',\beta')\bigr];
 \end{equation}
 \item chooses all actions together to minimise $\sum_iC_i(x_i)$ subject to the trucks, drones and food that are actually there.
 \end{enumerate}
-The charges for the current day are left out of \eqref{eq:cost}, because step 3 respects the current limits exactly. The charges for later days stay in: the program of step 3 cannot see that a truck sent today may be missing tomorrow. Step 3 is a multiple-choice knapsack problem with three resources, solved exactly by dynamic programming over what is left.
+The charges for the current day are left out of \eqref{eq:cost}, because step 3 respects the current limits exactly. This is a heuristic that turns a solution of the relaxation into a feasible plan and not an exact step of the relaxed problem. The charges for later days stay in: the program of step 3 cannot see that a truck sent today may be missing tomorrow. Step 3 is a multiple-choice knapsack problem with three resources, solved exactly by dynamic programming over what is left.
+
+\subsection{Trucks that are lost together}\label{sec:joint}
+
+A price charges every truck separately, so the charge for a day's trips depends only on the \emph{expected} number of trucks cut off. All roads respond to the same water, however, and several trucks can be cut off at once. The following result isolates this effect in a simplified setting with two periods.
+
+Trucks are sent to $m\le M$ villages with open roads. Let $W$ be tomorrow's water, $p_i(w)$ the chance that the road to village $i$ is cut if $W=w$, and $L$ the number of trucks cut off, where roads close independently given $W$. Let $V(k)$ be the least cost from tomorrow on with $k$ trucks. We assume that $V$ does not depend on the water and is non-increasing and convex, so that each further truck is worth no more than the one before. This holds, for example, if tomorrow is the last day and trucks are the only limit, since $V(k)$ is then a constant minus the $k$ largest gains among the villages. Let $d_j=V(M-j)-V(M-j+1)$ be the value of the $j$-th truck lost, so that $0\le d_1\le d_2\le\dots$, and let $\varphi(j)=V(M-j)-V(M)=d_1+\dots+d_j$. The loss of trucks costs $\E\varphi(L)$, while a price $\mu$ per truck charges $\mu\,\E L$. For two random variables, $X$ is smaller than $Y$ in the \emph{increasing convex order} if $\E f(X)\le\E f(Y)$ for all non-decreasing convex $f$ for which both exist \citep{shaked1997}.
+
+\begin{proposition}\label{prop:joint}
+In the setting above:
+\begin{enumerate}
+\item[(a)] Let all $p_i$ be non-decreasing in $w$, and let $L'$ be the number of trucks cut off if the roads closed independently with the same probabilities $\E p_i(W)$. Then $\E L=\E L'$ and $\E\varphi(L)\ge\E\varphi(L')$.
+\item[(b)] Let two plans each send $m$ trucks to villages that are alike, with chances $p(W)$ and $q(W)$, where $\E f(p(W))\ge\E f(q(W))$ for all convex $f$. Then both lose the same number of trucks on average, and the loss costs at least as much under the first plan.
+\item[(c)] Let two plans have the same priced cost, and let the number of trucks lost under plan A be smaller in the increasing convex order than under plan B. If $\mu\le d_1$, plan A costs no more than plan B once $\mu\,\E L$ is replaced by $\E\varphi(L)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For $p\in[0,1]^m$ let $G(p)=\E\varphi(B_1+\dots+B_m)$ with independent indicators $B_i$ of probability $p_i$. $G$ is linear in each $p_i$, with slope $\E[\varphi(1+\sum_{k\ne i}B_k)-\varphi(\sum_{k\ne i}B_k)]$. The increments of $\varphi$ are non-decreasing, so this slope is non-decreasing in every other $p_k$.
+
+(a) Write $G(p)=G_0(p_{-1})+p_1G_1(p_{-1})$. Both $p_1(W)$ and $G_1(p_{-1}(W))$ are non-decreasing in $W$, hence non-negatively correlated, and $\E[p_1(W)G_1(p_{-1}(W))]\ge\E[p_1(W)]\,\E[G_1(p_{-1}(W))]$. Replacing $p_1(W)$ by its mean thus does not raise $\E G$. We do the same for villages $2,\dots,m$ in turn. The result is $G(\E p_1(W),\dots,\E p_m(W))=\E\varphi(L')$.
+
+(b) With all $p_i$ equal to $x$, the second derivative of $G$ in $x$ is a sum of mixed second derivatives of $G$, which are non-negative by the first paragraph. So $x\mapsto G(x,\dots,x)$ is convex. The means agree because $f(x)=x$ and $f(x)=-x$ are both convex.
+
+(c) Let $K_A$ and $K_B$ be the costs of the plans without any charge for lost trucks, so that $K_A+\mu\,\E L_A=K_B+\mu\,\E L_B$. The function $\varphi(j)-\mu j$ has increments $d_j-\mu\ge0$, which are non-decreasing, so it is non-decreasing and convex. Therefore
+\begin{align*}
+K_A+\E\varphi(L_A)&=K_A+\mu\,\E L_A+\E[\varphi(L_A)-\mu L_A]\\
+&\le K_B+\mu\,\E L_B+\E[\varphi(L_B)-\mu L_B]=K_B+\E\varphi(L_B).\qedhere
+\end{align*}
+\end{proof}
+
+Table~\ref{tab:joint} gives numbers for three trucks and the closure rates used below. Sent to three exposed villages, all three are cut off with probability 5.8\%, against 3.1\% if the roads closed independently with the same average rate. The average number lost is 0.95 in both cases, so no price per truck tells them apart. The refuge villages have closure rates no higher than the exposed ones in either state of the water. The number lost is then smaller in the usual stochastic order and hence in the increasing convex order, and (c) applies.
+
+\begin{table}[t]
+\centering
+\caption{Three trucks sent on a day of rising water: number cut off the next day. The last column is $\E\varphi(L)$ for the invented values $(d_1,d_2,d_3)=(1,2,4)$.}\label{tab:joint}
+\begin{tabular}{llrrrr}
+\toprule
+Villages & Roads close & Expected & Two or more & All three & Cost\\
+\midrule
+\tabin{tables/joint.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+The condition $\mu\le d_1$ says that the price does not exceed the value of the first truck lost. It can fail. If one or two trucks can be spared, the first losses cost nothing, and a positive price overcharges them. With $M=3$, $(d_1,d_2,d_3)=(0,0,10)$ and $\mu=5$, plans that send three trucks to exposed or to refuge villages have $\E[\varphi(L)-\mu L]=-4.15$ and $-2.32$. At equal priced cost the \emph{risky} plan is then the better one. Preferring safety at a tie is therefore justified when trucks are scarce and not in general. The proposition also leaves out food, drones, the current water and the days after tomorrow, so for the full model it offers an explanation and no guarantee. Section~\ref{sec:ties} tests what it suggests.
 
 \subsection{Ties, and a rule for them}\label{sec:tierule}
 
@@ -305,7 +384,7 @@ Figure~\ref{fig:flood} shows one simulated flood under the safe price policy in 
 
 \subsection{Overall comparison}
 
-Table~\ref{tab:costs} gives the mean costs in the main cases. With ties broken toward safety, prices beat the simple rule in all ten cases. The average saving over the four data cases is 4.6\% (0.8) with 10 villages, with single values from 3.2 to 5.5\%, and 6.5\% (0.6) with 20 villages, from 5.0 to 8.0\%. In the Assumed case it is 5.4\% (0.9) and 4.8\% (0.7). Each of these ten savings is clear. The simple rule was tuned for every case. The price policy has one number, $\varepsilon$, which was fixed beforehand for all cases.
+Table~\ref{tab:costs} gives the mean costs in the main cases. With ties broken toward safety, prices beat the simple rule in all ten cases. The average saving over the four data cases is 4.6\% (0.8) with 10 villages, with single values from 3.2 to 5.5\%, and 6.5\% (0.6) with 20 villages, from 5.0 to 8.0\%. In the Assumed case it is 5.4\% (0.9) and 4.8\% (0.7). Each of these ten savings is clear. The simple rule was tuned for every case. The price policy uses the same tie-breaking parameter in all cases, fixed before the runs.
 
 \begin{table}[t]
 \centering
@@ -339,7 +418,7 @@ $n$ & Trucks & Reference & Slow & Fast & Calm & Average (s.e.)\\
 \end{tabular}
 \end{table}
 
-With five trucks for 10 villages the average is 0.8\%, and in the Slow case pricing loss \emph{costs} 5.1\%. With seven trucks nothing is left. Table~\ref{tab:prices} suggests why. A charge for a missing truck matters if the truck would be needed later. With two or three trucks the price of a truck stays high after the first day. With five trucks it falls to almost nothing after the first day, and with seven it is zero throughout, because other limits bind first. A truck that is cut off then costs the plan little or nothing. We did not trace the loss in the Slow case with five trucks. Since the truck price is close to zero there too after the first day, it cannot come from overcharging trucks alone.
+With five trucks for 10 villages the average is 0.8\%, and in the Slow case pricing loss \emph{costs} 5.1\%. With seven trucks the difference is zero in all four cases. Table~\ref{tab:prices} suggests why. A charge for a missing truck matters if the truck would be needed later. With two or three trucks the price of a truck stays high after the first day. With five trucks it falls to almost nothing after the first day, and with seven it is zero throughout, because other limits bind first. A truck that is cut off then costs the plan little or nothing. The cause of the extra cost in the Slow case with five trucks remains unresolved. Since the truck price is close to zero there too after the first day, it cannot come from overcharging trucks alone.
 
 \begin{table}[t]
 \centering
@@ -401,7 +480,25 @@ Prices charge each truck separately and do not see how many are left. The look-a
 
 \subsection{Distance to the optimum}\label{sec:gap}
 
-In the 22 main and fleet cases, the bound is 12 to 36\% below the cost of the best policy of the first run. The gap is largest with two trucks. At most this share of the cost could still be saved. We do not know how much of it could be saved in fact. For orientation, in an early run with invented parameters and less exact prices we solved six very small instances exactly, with two villages and three or four days. There the bound was 18 to 50\% below the optimum, while a price policy was within 2.2\% of it. So the bound can be far too low. These instances are too small to say the same of the cases above.
+In the 22 main and fleet cases, the bound is 12 to 36\% below the estimated cost of the best policy of the first run. The gap is largest with two trucks. It has two parts that these cases cannot separate: the policy costs more than the optimum, and the optimum costs more than the bound.
+
+To see both parts we solved small instances exactly. By Lemma~\ref{lem:fact} the joint state consists of one information state per village, the food left and the drones left, and backward recursion over all of them is possible for two to four villages. The rates are those of the reference case, with one drone, one or two trucks, $4n$ units of food at the start and $2n$ per day. Each size is solved for the common start and for five random starts, in which villages differ in headcount, stock and road. The costs of the policies are also computed exactly, without simulation. Of 84 instances, 76 fitted into memory.
+
+\begin{table}[t]
+\centering
+\caption{Cost above the exact optimum in small instances, in percent (mean and largest value over the instances), and distance of the bound below the optimum, in percent of the optimum.}\label{tab:exact}
+\begin{tabular}{rrrrrrrrrr}
+\toprule
+& & & \multicolumn{2}{c}{Safe} & \multicolumn{2}{c}{Risky} & \multicolumn{2}{c}{No loss prices} & Bound\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+$n$ & $T$ & Instances & mean & max & mean & max & mean & max & mean\\
+\midrule
+\tabin{tables/exact.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:exact} shows that most of the gap comes from the bound, which lies 36\% below the optimum on average. The safe price policy costs 6.1\% more than the optimum on average, and 43\% more in the worst instance. The policy is thus far from optimal in some small instances. Whether the same split holds with 10 or 20 villages is unknown.
 
 \section{Discussion}\label{sec:discussion}
 
@@ -409,7 +506,7 @@ In the 22 main and fleet cases, the bound is 12 to 36\% below the cost of the be
 
 \paragraph{What the results do not show}
 \begin{itemize}
-\item \emph{Parameters.} Table~\ref{tab:par} mixes estimates, values guided by data from other places, and assumptions. The closure data come from city streets that flood with the tide, the reopening data from rural Australia. Arrival probabilities and storm losses of drones are assumed. The five sets vary some of these values but not all, and the depot is assumed to know them.
+\item \emph{Parameters.} Several parameters are assumed because we found no usable data; Table~\ref{tab:par} shows which. The closure data come from city streets that flood with the tide, the reopening data from rural Australia. Arrival probabilities and storm losses of drones are assumed. The five sets vary some of these values but not all, and the depot is assumed to know them.
 \item \emph{Scale.} There are at most 20 villages, six days and one starting state. The number of trucks was varied only with 10 villages; with 20 villages there is a single fleet.
 \item \emph{Optimality.} The bound leaves 12 to 36\%, and prices on the current water only may leave more as the number of villages grows. Finer prices or a tighter relaxation could improve both bound and policy.
 \item \emph{Cases.} The cases share parameters and random numbers and are not independent pieces of evidence. They were known from earlier rounds. A test on a new family of cases, ideally built with a relief organisation, would be stronger.

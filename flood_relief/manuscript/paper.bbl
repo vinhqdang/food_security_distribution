@@ -1,4 +1,4 @@
-\begin{thebibliography}{29}
+\begin{thebibliography}{28}
 \expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
 \expandafter\ifx\csname url\endcsname\relax
   \def\url#1{\texttt{#1}}\fi
@@ -65,12 +65,6 @@ Chang, H.S., Givan, R., Chong, E.K.P., 2004.
 \newblock Parallel rollout for online solution of partially observable {M}arkov
   decision processes.
 \newblock \textit{Discrete Event Dynamic Systems} 14, 3, 309--341.
-%Type = Unpublished
-\bibitem[{Dang(2026)}]{dang2026}
-Dang, Q.V., 2026.
-\newblock The price of a drone: state-dependent resource pricing for stochastic
-  search.
-\newblock Manuscript under review.
 %Type = Article
 \bibitem[{Esary et~al.(1967)Esary, Proschan and Walkup}]{esary1967}
 Esary, J.D., Proschan, F., Walkup, D.W., 1967.

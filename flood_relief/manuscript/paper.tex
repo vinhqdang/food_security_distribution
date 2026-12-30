@@ -73,8 +73,6 @@ The evidence has limits that we state here rather than only at the end. Some par
 
 \paragraph{Pricing shared resources} Problems made of many small dynamic programs tied by shared limits are called weakly coupled. Relaxing the limits with prices splits them, as in the restless bandit of \citet{whittle1988}, and gives bounds and policies \citep{hawkins2003,adelman2008}. \citet{brown2022} treat the case with a common random signal; our water is such a signal. Prices often leave ties, and the way ties are broken matters. \citet{brown2020} show that breaking them at random can keep a policy a fixed fraction away from the bound however large the problem, and that an optimal mixture of the relaxed problem is the right tie-breaker as the problem grows. We test two forms of their remedy in Section~\ref{sec:ties}. \citet{gast2022} study solving the relaxation again in every period. Improving a policy by simulating the future after each candidate decision is known as rollout \citep{bertsekas1999,chang2004}.
 
-\paragraph{Charging for a lost vehicle} In a separate paper, \citet{dang2026} prices drones that may be lost while they search for one missing person. That problem has one task, no goods, no roads and no trucks, and its price depends on the state of the search. Here the question is who gets food, vehicles can be lost for good or for some days, and one price system covers trucks, drones and food for many villages.
-
 In sum, we found no model that combines a common cause for road closures and arrivals, roads that flood again, old news, and vehicles that are cut off or lost. This statement rests on our search and not on a systematic review.
 
 \section{The model}\label{sec:model}
@@ -403,6 +401,10 @@ The code, the simulated costs of every path and the estimates from public data a
 
 \section*{Declarations}
 The study uses public aggregate data and simulation, and involves no human participants. The author declares no competing interests. The research received no specific grant from any funding agency in the public, commercial or not-for-profit sectors.
+
+\section*{Declaration of the use of AI}
+The author used Claude (Anthropic), a generative AI tool, in the preparation of this work. It was used to search and summarise literature, to develop the model, the pricing method and the proofs, to write and run the code of the experiments, to collect and analyse the public data, to draft and edit the text, and to check the manuscript against the results. The tool therefore influenced the arguments and conclusions of the paper. The author chose the problem and the direction of the work and takes full responsibility for the content.
+% To be completed by the author before submission: how the AI-assisted content was personally reviewed and verified.
 
 \appendix
 \section*{Appendix A. Public data behind the parameters}
